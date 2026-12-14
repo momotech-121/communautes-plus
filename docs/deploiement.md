@@ -5,7 +5,7 @@ Ce guide suit l'ordre dans lequel les choses doivent exister : la base, le bucke
 ## 1. Base PostgreSQL sur Neon
 
 1. Créer un projet Neon dans la région `AWS Europe Central 1 (Frankfurt)`. Les fonctions Vercel sont réglées sur Francfort (`fra1` dans `vercel.json`) : application et base restent proches, chaque requête SQL coûte quelques millisecondes au lieu d'un aller et retour transatlantique.
-2. Copier l'URL de connexion **pooled** (l'hôte contient `-pooler`). Elle se termine par `?sslmode=require` : la garder telle quelle.
+2. Copier l'URL de connexion **pooled** (l'hôte contient `-pooler`). Elle se termine par `?sslmode=require` : remplacer `require` par `verify-full`, qui est le comportement actuel du pilote `pg` et le restera dans sa prochaine version majeure (sans ce changement, chaque commande affiche un avertissement).
 3. Depuis un poste de l'équipe, appliquer les migrations sur cette base :
 
    ```
@@ -28,11 +28,11 @@ Pour les déploiements de prévisualisation, l'intégration Neon de Vercel crée
 
 ## 2. Bucket privé pour les fichiers
 
-Sur Vercel, le disque des fonctions est éphémère : les pièces jointes et les conventions doivent aller dans un stockage compatible S3. Cloudflare R2 convient (pas de frais de sortie), AWS S3 aussi.
+Sur Vercel, le disque des fonctions est éphémère : les pièces jointes et les conventions doivent aller dans un stockage compatible S3. Trois fournisseurs conviennent. **Supabase Storage** : offre gratuite de 1 Go sans moyen de paiement, c'est celui retenu pour la démonstration ; le projet gratuit se met en pause après une semaine sans activité et se réactive d'un clic. **Cloudflare R2** : 10 Go gratuits, mais un moyen de paiement est exigé pour l'activer. **AWS S3** : facturé à l'usage.
 
 1. Créer un bucket **privé**, sans accès public ni domaine public. L'application relit chaque fichier elle-même après contrôle des droits ; aucune URL de fichier n'est jamais donnée au navigateur.
 2. Créer une clé d'API limitée à ce seul bucket, en lecture et écriture.
-3. Noter les valeurs. Pour R2 : `S3_ENDPOINT=https://<identifiant-de-compte>.r2.cloudflarestorage.com` et `S3_REGION=auto`. Pour AWS : `S3_ENDPOINT=https://s3.<région>.amazonaws.com` et la région correspondante.
+3. Noter les valeurs. Pour Supabase (Storage, Settings, S3 Connection, protocole S3 activé) : `S3_ENDPOINT=https://<identifiant-du-projet>.storage.supabase.co/storage/v1/s3` et `S3_REGION` égale à la région du projet, par exemple `eu-central-1`. Pour R2 : `S3_ENDPOINT=https://<identifiant-de-compte>.r2.cloudflarestorage.com` et `S3_REGION=auto`. Pour AWS : `S3_ENDPOINT=https://s3.<région>.amazonaws.com` et la région correspondante.
 4. Vérifier le bucket depuis un poste, avant tout déploiement :
 
    ```
