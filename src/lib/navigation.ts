@@ -11,11 +11,13 @@ export const SECTIONS: readonly Section[] = [
   { href: "/evenements", libelle: "Événements", court: "Agenda", roles: ["admin", "responsable"] },
   { href: "/conventions", libelle: "Conventions", court: "Conventions", roles: ["admin"] },
   { href: "/utilisateurs", libelle: "Utilisateurs", court: "Comptes", roles: ["admin"] },
+  { href: "/journal", libelle: "Journal d'audit", court: "Journal", roles: ["admin"] },
 ];
 
 export const RACCOURCIS: readonly Raccourci[] = [
   { href: "/evenements/nouveau", libelle: "Déclarer un événement", motsCles: "nouvel atelier meetup formation créer", roles: ["admin", "responsable"] },
   { href: "/evenements?avalider=1", libelle: "Événements à valider", motsCles: "bilan validation compte rendu", roles: ["admin"] },
+  { href: "/journal?resultat=refuse", libelle: "Refus d'accès récents", motsCles: "audit sécurité journal tentative", roles: ["admin"] },
   { href: "/conventions/nouvelle", libelle: "Nouvelle convention", motsCles: "partenariat accord signer", roles: ["admin"] },
   { href: "/conventions?statut=expire_bientot", libelle: "Conventions à échéance", motsCles: "expiration alerte renouveler", roles: ["admin"] },
   { href: "/communautes/nouvelle", libelle: "Nouvelle communauté", motsCles: "créer ajouter répertoire", roles: ["admin"] },

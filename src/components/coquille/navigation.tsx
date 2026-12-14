@@ -37,16 +37,26 @@ export function NavigationRail({ entrees }: { entrees: Entree[] }) {
   );
 }
 
-/** Barre d'onglets fixée en bas, sur téléphone. */
+const ONGLETS_MAX = 4;
+
+/**
+ * Barre d'onglets fixée en bas, sur téléphone. Quatre onglets au plus pour rester lisible
+ * sur 360 px : les autres sections passent par « Plus », qui ouvre la palette (toutes les pages
+ * y figurent). Si la page courante est l'une d'elles, elle prend la quatrième place.
+ */
 export function NavigationMobile({ entrees, onRecherche }: { entrees: Entree[]; onRecherche?: () => void }) {
   const chemin = usePathname();
+  const debordement = entrees.length > ONGLETS_MAX;
+  let visibles = debordement ? entrees.slice(0, ONGLETS_MAX) : entrees;
+  const courante = entrees.find((e) => estActive(chemin, e.href));
+  if (debordement && courante && !visibles.includes(courante)) visibles = [...visibles.slice(0, ONGLETS_MAX - 1), courante];
   return (
     <nav
       aria-label="Navigation principale"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-trait bg-papier/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="flex">
-        {entrees.map((e) => {
+        {visibles.map((e) => {
           const actif = estActive(chemin, e.href);
           return (
             <li key={e.href} className="flex-1">
@@ -68,8 +78,9 @@ export function NavigationMobile({ entrees, onRecherche }: { entrees: Entree[]; 
               type="button"
               onClick={onRecherche}
               className="flex h-14 w-full flex-col items-center justify-center border-t-2 border-transparent text-xs font-semibold text-gris"
+              aria-label={debordement ? "Plus de pages et recherche" : "Aller à une page"}
             >
-              Aller à…
+              {debordement ? "Plus" : "Aller à…"}
             </button>
           </li>
         )}

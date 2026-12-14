@@ -205,6 +205,9 @@ export default async function PageConvention({ params, searchParams }: { params:
               })}
               {f.historique.length === 0 && <li className="text-sm text-gris">Aucune action depuis la mise en service du journal.</li>}
             </ol>
+            <Link href={`/journal?ressource=convention&id=${c.id}`} className="lien mt-4 inline-block text-sm">
+              Tout l&apos;historique, consultations comprises
+            </Link>
           </section>
         </div>
       </div>

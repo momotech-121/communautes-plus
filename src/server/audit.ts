@@ -36,6 +36,7 @@ export const ACTIONS_AUDIT = {
   conventionArchivee: "convention.archivee",
   conventionRestauree: "convention.restauree",
   seuilsModifies: "reglages.seuils_alerte",
+  journalExporte: "journal.exporte",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];

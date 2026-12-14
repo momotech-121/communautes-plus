@@ -6,7 +6,7 @@ Projet réalisé pour le hackathon du Portail des Communautés. Les données de 
 
 ## Où en est le projet
 
-Étapes 1 à 7 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, puis espace confidentiel des conventions. Viennent ensuite le journal d'audit, les statistiques, les rapports et l'IA. Le détail est dans `docs/decisions.md`.
+Étapes 1 à 8 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, puis consultation du journal d'audit. Viennent ensuite les statistiques, les rapports et l'IA. Le détail est dans `docs/decisions.md`.
 
 ## Prérequis
 
@@ -79,7 +79,8 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 5. Le répertoire `/communautes` propose recherche, filtres par domaine et statut, pagination et, pour l'administrateur, la consultation des archives. La fiche réunit chiffres clés, présentation, contacts, derniers événements, responsables et, pour l'Institut seulement, l'historique des actions. L'administrateur crée, modifie, archive, restaure et attribue les responsables ; un responsable ne modifie que la présentation, le lieu, l'effectif et les contacts de ses communautés.
 6. `/evenements` présente un agenda par mois avec recherche et filtres (communauté, type, statut, période). Un responsable déclare un événement pour ses communautés, complète le bilan (participants, jeunes, résultats, compte rendu) et joint des fichiers. L'Institut traite la file « à valider » : un bilan validé n'est plus modifiable par le responsable, sauf si l'Institut le rouvre.
 7. `/conventions` est l'espace confidentiel de l'Institut : compteurs par statut (en préparation, active, expire bientôt, expirée, résiliée), échéancier, seuils d'alerte réglables (90, 30 et 7 jours au départ), fiche avec notes internes, fichier signé (PDF ou Word) remplaçable et historique. Consultation, ajout, remplacement, téléchargement, changement de statut et archivage sont journalisés. Un responsable reçoit une page introuvable et sa tentative est tracée.
-8. `Ctrl K` (ou « Aller à… » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
+8. `/journal` (administrateur) affiche le journal d'audit par jour, avec filtres par famille, résultat, acteur, période et ressource, une synthèse des sept derniers jours, les comptes qui accumulent des refus sur 24 heures, et un export CSV des lignes filtrées (lui-même journalisé). Les fiches communauté et convention y renvoient pour leur historique complet.
+9. `Ctrl K` (ou « Plus » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
 
 ## Variables d'environnement
 

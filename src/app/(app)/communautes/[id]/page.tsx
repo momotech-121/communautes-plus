@@ -251,6 +251,9 @@ export default async function PageCommunaute({
                   ))}
                 </ol>
               )}
+              <Link href={`/journal?ressource=communaute&id=${c.id}`} className="lien mt-4 inline-block text-sm">
+                Voir dans le journal d&apos;audit
+              </Link>
             </section>
           )}
         </div>

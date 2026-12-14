@@ -19,7 +19,7 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 
 ## Plan
 
-1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées (fait). 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
+1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées (fait). 8 Journal d'audit (fait). 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
 
 ## Décisions des étapes 2 et 3
 
@@ -82,6 +82,17 @@ Limite connue : sur Vercel, le pilote local ne conserve pas les fichiers. Le dé
 Vérifié à l'étape 7 : 12 tests (règles de statut et de seuil, transitions, onze fonctions refusées à un responsable même pour sa propre communauté, répartition du seed par statut, doublon de référence sans tenir compte de la casse, activation sans signature, suivi confié à un responsable refusé, fichier PNG ou faux PDF refusé, remplacement qui ne garde qu'un fichier, journal complet sans note ni clé, archivage, seuils, signature S3 et adressage). Test de mutation : retirer le contrôle d'accès du téléchargement fait échouer un test. Navigateur : création, échéance calculée, activation refusée sans signature, dépôt, téléchargement et en-têtes, activation, historique ; en responsable, 404 sur la liste, la fiche, la modification, la création et le fichier, menu sans conventions, aucune référence dans ses pages ; les trois refus apparaissent dans l'historique vu par l'administrateur.
 
 Non vérifié : le pilote S3 contre un vrai bucket, faute d'identifiants. Il faudra le tester au déploiement (dépôt, lecture, suppression d'un fichier).
+
+## Décisions de l'étape 8
+
+1. Le journal reste en ajout seul (déclencheur PostgreSQL de l'étape 2). La couche `src/server/journal.ts` ne fait que lire, filtrer et exporter, et chaque fonction exige `peutConsulterAudit` (administrateur actif).
+2. Libellés et familles (sécurité, comptes, communautés, événements, conventions, réglages) sont définis une seule fois dans `src/lib/audit-libelles.ts`. Un test vérifie que chaque action déclarée dans `ACTIONS_AUDIT` y a un libellé : une action ajoutée sans libellé fait échouer la suite.
+3. Signaux : un compte (ou l'absence de compte, pour les tentatives sur des adresses inconnues) qui cumule au moins trois refus d'accès ou de connexion sur 24 heures est signalé en tête de page, avec un lien vers ses refus et vers sa fiche.
+4. Export CSV : séparateur « ; » et BOM pour Excel en français, heure de Lomé, 5000 lignes au plus, mêmes filtres que l'écran. Les cellules qui commencent par `=`, `+`, `-` ou `@` sont neutralisées contre l'injection de formules. L'export est journalisé (nombre de lignes et noms des filtres), un refus aussi. Pas d'adresse e-mail dans l'export : le nom et le rôle suffisent.
+5. Pas de journalisation de la simple lecture du journal : elle n'apporte rien et noierait les entrées utiles. L'export, lui, sort des données et il est tracé.
+6. Navigation mobile : quatre onglets au plus, la page courante prend la quatrième place si elle est ailleurs, « Plus » ouvre la palette qui liste toutes les pages. Avec le journal, l'administrateur avait sept entrées et les libellés se chevauchaient sur 375 px.
+
+Vérifié à l'étape 8 : 7 tests (quatre fonctions refusées à un responsable, mise à jour et suppression refusées par la base, filtres par famille, résultat, acteur, absence d'acteur, ressource et date, signal de refus répétés, libellé pour chaque action, neutralisation CSV, export journalisé). Navigateur : synthèse et signaux sur des données réelles, filtre « refus » d'un acteur, historique d'une convention, export CSV filtré et ses en-têtes ; en responsable, 404 sur la page et l'export et pas d'entrée de menu ; affichage mobile et onglet « Plus ».
 
 ## Ce qui est vérifié et ce qui ne l'est pas
 
