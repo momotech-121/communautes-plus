@@ -7,7 +7,7 @@ export const CATEGORIES_AUDIT = {
   communautes: "Communautés",
   evenements: "Événements",
   conventions: "Conventions",
-  reglages: "Réglages et exports",
+  reglages: "Réglages, exports et IA",
 } as const;
 export type CategorieAudit = keyof typeof CATEGORIES_AUDIT;
 
@@ -48,6 +48,7 @@ export const DEFINITIONS_AUDIT: Record<string, Definition> = {
   "reglages.seuils_alerte": { libelle: "Seuils d'alerte modifiés", categorie: "reglages" },
   "journal.exporte": { libelle: "Journal exporté", categorie: "reglages" },
   "rapport.exporte": { libelle: "Rapport exporté", categorie: "reglages" },
+  "ia.generation": { libelle: "Génération IA demandée", categorie: "reglages" },
 };
 
 export const libelleAction = (action: string) => DEFINITIONS_AUDIT[action]?.libelle ?? action;

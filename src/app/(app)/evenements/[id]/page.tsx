@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { actionResumerCompteRendu } from "@/app/actions-ia";
+import { AssistantResume } from "@/components/assistant-ia";
 import { Alerte } from "@/components/formulaire";
 import { Monogramme } from "@/components/monogramme";
 import { getDb } from "@/db";
+import { peutUtiliserIa } from "@/lib/authz";
 import { LIBELLES_STATUT_EVENEMENT, LIBELLES_TYPE_EVENEMENT } from "@/lib/constantes";
+import { getEnv } from "@/lib/env";
+import { aiConfiguree } from "@/lib/env-schema";
 import { tailleLisible } from "@/lib/fichiers";
 import { schemaUuid } from "@/lib/validation/comptes";
 import { chargerEvenement } from "@/server/evenements";
+import { donneesResume } from "@/server/ia";
 import { ouIntrouvable } from "@/server/page";
 import { exigerActeurPage } from "@/server/session";
 import { STYLE_STATUT } from "../statut";
@@ -39,6 +45,9 @@ export default async function PageEvenement({ params, searchParams }: { params: 
   const f = await ouIntrouvable({ acteurId: acteur.id, ressource: "evenement", idRessource: id }, () => chargerEvenement(getDb(), acteur, id));
   const e = f.evenement;
   const memeJour = fmtJour.format(e.startsAt) === fmtJour.format(e.endsAt);
+  // Aperçu des données IA : calculé par le même code que l'envoi réel.
+  const ia = e.reportText.trim() && peutUtiliserIa(acteur) ? await donneesResume(getDb(), acteur, e.id) : null;
+  const env = getEnv();
   const taux = e.attendanceCount && e.youthCount !== null ? Math.round((e.youthCount / e.attendanceCount) * 100) : null;
 
   return (
@@ -131,6 +140,16 @@ export default async function PageEvenement({ params, searchParams }: { params: 
               <p className="mt-4 text-gris">{e.status === "realise" ? "Compte rendu pas encore transmis." : "Le compte rendu se rédige une fois l'événement réalisé."}</p>
             )}
           </section>
+          {ia && (
+            <AssistantResume
+              action={actionResumerCompteRendu.bind(null, e.id)}
+              configuree={aiConfiguree(env)}
+              modele={env.AI_MODEL}
+              apercu={JSON.stringify(ia.donnees, null, 2)}
+              masques={ia.masques}
+              tronque={ia.tronque}
+            />
+          )}
         </div>
 
         <section className="carte flex flex-col gap-5 self-start p-6" aria-labelledby="titre-pieces">

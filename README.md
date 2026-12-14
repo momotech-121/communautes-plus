@@ -6,7 +6,7 @@ Projet réalisé pour le hackathon du Portail des Communautés. Les données de 
 
 ## Où en est le projet
 
-Étapes 1 à 10 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, consultation du journal d'audit, tableau de bord statistique, puis rapports exportables en PDF et en classeur Excel. Viennent ensuite l'IA et la mise en production. Le détail est dans `docs/decisions.md`.
+Étapes 1 à 11 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, consultation du journal d'audit, tableau de bord statistique, rapports exportables en PDF et en classeur Excel, puis assistance IA. Reste la mise en production. Le détail est dans `docs/decisions.md`.
 
 ## Prérequis
 
@@ -81,11 +81,12 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 7. `/conventions` est l'espace confidentiel de l'Institut : compteurs par statut (en préparation, active, expire bientôt, expirée, résiliée), échéancier, seuils d'alerte réglables (90, 30 et 7 jours au départ), fiche avec notes internes, fichier signé (PDF ou Word) remplaçable et historique. Consultation, ajout, remplacement, téléchargement, changement de statut et archivage sont journalisés. Un responsable reçoit une page introuvable et sa tentative est tracée.
 8. `/journal` (administrateur) affiche le journal d'audit par jour, avec filtres par famille, résultat, acteur, période et ressource, une synthèse des sept derniers jours, les comptes qui accumulent des refus sur 24 heures, et un export CSV des lignes filtrées (lui-même journalisé). Les fiches communauté et convention y renvoient pour leur historique complet.
 9. `/rapports` produit un rapport d'activité filtré par période, communauté, domaine et type d'événement, avec un aperçu à l'écran et deux exports : un PDF au format d'un document administratif (période, date d'établissement, critères et définitions des indicateurs inclus) et un classeur Excel de sept feuilles mises en forme (tableaux bordés, en-têtes colorés, totaux, liste des événements filtrable). Les exports reprennent exactement les chiffres de l'écran, dans les mêmes droits, ne contiennent ni convention ni donnée nominative, et sont journalisés.
-10. `Ctrl K` (ou « Plus » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
+10. Assistance IA, sur deux écrans. Sur la fiche d'un événement, « Résumer le compte rendu » propose un résumé structuré (objectifs, activités, résultats, points à suivre). Sur `/rapports`, « Rédiger un brouillon » propose un projet de rapport à partir des indicateurs agrégés de l'aperçu. Chaque panneau montre exactement les données qui partent, et le résultat est présenté comme une proposition à relire, avec les chiffres qui ne viennent pas des données signalés. Sans clé, les panneaux affichent « IA non configurée » et ne proposent aucun bouton de génération.
+11. `Ctrl K` (ou « Plus » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
 
 ## Variables d'environnement
 
-`DATABASE_URL` et `BETTER_AUTH_SECRET` sont obligatoires. `BETTER_AUTH_URL` indique l'adresse publique de l'application. `DATABASE_POOL_MAX` règle la taille du pool (1 avec PGlite). Les variables `S3_*` ne servent que si `STORAGE_DRIVER=s3`. Les variables IA sont facultatives : sans clé, la fonction IA est affichée comme non configurée, elle n'est jamais simulée. L'application refuse de démarrer avec une configuration incohérente et indique quelle variable corriger.
+`DATABASE_URL` et `BETTER_AUTH_SECRET` sont obligatoires. `BETTER_AUTH_URL` indique l'adresse publique de l'application. `DATABASE_POOL_MAX` règle la taille du pool (1 avec PGlite). Les variables `S3_*` ne servent que si `STORAGE_DRIVER=s3`. Les variables IA sont facultatives : sans clé, la fonction IA est affichée comme non configurée, elle n'est jamais simulée. Pour l'activer, créer une clé sur Google AI Studio, puis renseigner `AI_PROVIDER=gemini` et `GEMINI_API_KEY` (`AI_MODEL` vaut `gemini-3.1-flash-lite` par défaut). Attention : sur l'offre gratuite de Google AI Studio, Google peut utiliser les contenus reçus pour améliorer ses produits ; l'application n'envoie que des données minimisées, mais une clé d'un projet facturé est préférable en production. L'application refuse de démarrer avec une configuration incohérente et indique quelle variable corriger.
 
 ## Sécurité, état actuel
 
@@ -96,7 +97,8 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 5. Les mots de passe temporaires sont tirés au hasard cryptographique, hachés, jamais journalisés ni stockés en clair.
 6. Les pièces jointes sont stockées hors du dossier public et ne sont servies que par `/api/pieces/[id]`, après contrôle de la session et de la communauté. Le type réel est lu dans le contenu (signature), l'extension doit correspondre, 4 Mo au plus, et la réponse interdit toute exécution (`sandbox`, `nosniff`).
 7. Le journal d'audit est en ajout seul, imposé par un déclencheur PostgreSQL. Les métadonnées sont nettoyées avant écriture (`src/lib/audit-metadonnees.ts`).
-7. CSP stricte avec nonce par requête (`src/proxy.ts`), anti-clickjacking, nosniff, HSTS, cookies de session HttpOnly préfixés `cplus`, aucun secret dans le code.
+8. L'IA ne reçoit que des données relues par le serveur dans la portée de la personne : le texte d'un compte rendu, coordonnées masquées, ou des indicateurs agrégés. Jamais de convention, de nom de compte, d'adresse ni de liste d'événements. La clé reste côté serveur et part dans un en-tête, la réponse doit respecter un schéma validé, 20 générations par heure et par personne au plus, et chaque demande est tracée sans son contenu.
+9. CSP stricte avec nonce par requête (`src/proxy.ts`), anti-clickjacking, nosniff, HSTS, cookies de session HttpOnly préfixés `cplus`, aucun secret dans le code.
 
 ## Limites connues
 

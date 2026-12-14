@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { actionBrouillonRapport } from "@/app/actions-ia";
+import { AssistantBrouillon } from "@/components/assistant-ia";
 import { BarresClassees } from "@/components/graphiques/barres-classees";
 import { Colonnes } from "@/components/graphiques/colonnes";
 import { getDb } from "@/db";
+import { peutUtiliserIa } from "@/lib/authz";
 import { DOMAINES, LIBELLES_TYPE_EVENEMENT, TYPES_EVENEMENT } from "@/lib/constantes";
+import { getEnv } from "@/lib/env";
+import { aiConfiguree } from "@/lib/env-schema";
 import { PRESETS_PERIODE } from "@/lib/periode";
 import { FORMATS_EXPORT, lireFiltresRapport, parametresRapport, type FormatExport, type ParametresRapport } from "@/lib/rapports";
 import { listerCommunautesCourtes } from "@/server/communautes";
+import { construireDonneesBrouillon } from "@/server/ia";
 import { chargerRapport, libelleGeneration, libelleTranche } from "@/server/rapports";
 import { exigerActeurPage } from "@/server/session";
 
@@ -30,6 +36,9 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
   const r = await chargerRapport(db, acteur, f, maintenant);
 
   const parametres = parametresRapport(f);
+  const env = getEnv();
+  // Aperçu des données IA, construit par le même code que l'envoi réel.
+  const donneesIa = peutUtiliserIa(acteur) ? construireDonneesBrouillon(r) : null;
   const lienPeriode = (preset: string) => {
     const u = new URLSearchParams(parametres);
     u.set("periode", preset);
@@ -361,6 +370,17 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
           </section>
         </div>
       </article>
+
+      {donneesIa && (
+        <AssistantBrouillon
+          action={actionBrouillonRapport}
+          configuree={aiConfiguree(env)}
+          modele={env.AI_MODEL}
+          apercu={JSON.stringify(donneesIa.donnees, null, 2)}
+          parametres={Object.fromEntries(parametres)}
+          vide={donneesIa.vide}
+        />
+      )}
     </div>
   );
 }

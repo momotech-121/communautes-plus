@@ -38,6 +38,7 @@ export const ACTIONS_AUDIT = {
   seuilsModifies: "reglages.seuils_alerte",
   journalExporte: "journal.exporte",
   rapportExporte: "rapport.exporte",
+  iaGeneration: "ia.generation",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];

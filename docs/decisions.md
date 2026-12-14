@@ -19,7 +19,7 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 
 ## Plan
 
-1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées (fait). 8 Journal d'audit (fait). 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
+1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées (fait). 8 Journal d'audit (fait). 9 Tableau de bord et statistiques SQL (fait). 10 Rapports et export (fait). 11 Fonctions IA (fait). 12 Finitions, accessibilité, déploiement.
 
 ## Décisions des étapes 2 et 3
 
@@ -120,6 +120,21 @@ Vérifié à l'étape 9 : 9 tests (résolution des périodes et des semaines, ch
 8. Liste d'événements plafonnée à 2000 lignes dans les fichiers, et à 25 dans l'aperçu à l'écran ; les totaux restent toujours complets et la troncature est annoncée.
 
 Vérifié à l'étape 10 : 9 tests (filtres inconnus ignorés, aller et retour des filtres par l'URL, cohérence entre indicateurs, communautés et liste, filtres domaine et type, isolation d'un responsable jusque dans le fichier exporté, filtre forcé sur une autre communauté, PDF relu par pdf-lib avec un émoji dans un titre, classeur relu (répertoire zip, CRC de chaque entrée, noms des sept feuilles, filtre et volet figé), formule laissée en texte, journalisation sans contenu). Test de mutation : retirer la condition des événements comptés fait échouer 4 tests. Navigateur : aperçu en responsable, trois exports téléchargés (statuts, types, noms de fichier), identifiant étranger ignoré, format inconnu refusé (400), affichage mobile sans débordement. PDF relu page par page. Classeur ouvert dans Microsoft Excel sans demande de réparation (une copie volontairement abîmée, elle, est refusée), valeurs, couleur d'en-tête et bordures relues par automatisation, puis export en PDF par Excel relu feuille par feuille.
+
+## Décisions de l'étape 11
+
+1. Deux fonctions, celles que le cahier des charges place en priorité : le résumé d'un compte rendu et le brouillon de rapport à partir d'indicateurs agrégés. L'analyse descriptive est intégrée au brouillon (section « Points d'attention »). Les questions en langage naturel restent en phase 2.
+2. Ordre imposé dans `src/server/ia/` : droits (`peutUtiliserIa`), lecture des données dans la portée SQL de la personne, minimisation, puis appel. Les actions serveur ne reçoivent qu'un identifiant ou des filtres, jamais de texte à transmettre : impossible de faire envoyer à l'IA autre chose que ce que le serveur relit lui-même.
+3. Données transmises. Résumé : le type d'événement et le texte du compte rendu, après masquage des adresses, liens et numéros, limité à 12 000 caractères. Brouillon : période, périmètre, critères, indicateurs avec évolutions et parts déjà calculées, séries, répartitions et avertissements de méthode. Ni titre d'événement, ni nom de compte, ni convention. Les noms de personnes écrits librement dans un compte rendu ne peuvent pas être repérés de façon fiable : l'écran le dit et la consigne interdit de les reprendre.
+4. Transparence : chaque panneau affiche les données exactes qui partent, produites par la même fonction que l'envoi réel. C'est aussi ce qui reste utile quand l'IA n'est pas configurée.
+5. Sans clé, aucune simulation : le panneau affiche « IA non configurée » avec les variables à renseigner, sans bouton de génération. Une action appelée directement répond par un refus explicite et laisse une trace `non_configuree`.
+6. Gemini par l'API REST `generateContent`, sans SDK, derrière une interface `FournisseurIa`. La clé part en en-tête `x-goog-api-key`, jamais dans l'URL. Réponse JSON contrainte par `responseJsonSchema` puis validée par Zod ; les parties de réflexion sont ignorées. Délai de 45 secondes. Les erreurs (quota, clé refusée, indisponibilité, blocage, réponse invalide) deviennent un message clair, et le corps d'erreur du fournisseur n'est ni affiché ni journalisé.
+7. Contre l'invention de chiffres : la consigne interdit tout nouveau calcul, et le texte produit est comparé aux nombres des données transmises. Ceux qui n'y figurent pas sont signalés à l'écran comme à vérifier. Contre l'injection : les données sont placées entre balises et déclarées comme données ; le résultat n'est affiché qu'en texte, jamais interprété comme HTML, et ne déclenche aucune action.
+8. Rien n'est conservé du contenu : `ai_generations` garde qui, quoi, quand et le statut ; le journal d'audit (`ia.generation`) ajoute le modèle, le volume transmis en caractères et le code d'erreur éventuel. Limite de 20 générations par heure et par personne, comptée en base comme pour la connexion.
+
+Vérifié à l'étape 11 : 14 tests (masquage sans toucher aux effectifs ni aux dates, lecture des nombres à la française, refus sans configuration avec trace, contenu exact envoyé pour un résumé, refus d'un événement hors portée avant tout appel, réponse hors schéma, erreur de quota, limite horaire, brouillon d'un responsable limité à ses communautés et sans titre d'événement, brouillon de l'administrateur sans convention ni compte, chiffres inventés signalés, journal sans contenu, adaptateur Gemini : clé en en-tête, schéma transmis, statuts HTTP et blocages). Test de mutation : retirer la portée de la lecture du compte rendu fait échouer le test d'isolation. Navigateur, en responsable sans clé : panneaux « IA non configurée » sur la fiche événement et sur les rapports, aucun bouton de génération, aperçu des données conforme et limité au périmètre, pas de débordement.
+
+Non vérifié : un appel réel à Gemini, faute de clé. L'adaptateur est testé contre une réponse simulée au format documenté ; il faudra faire un essai avec une vraie clé au déploiement.
 
 ## Ce qui est vérifié et ce qui ne l'est pas
 
