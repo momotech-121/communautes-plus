@@ -70,6 +70,10 @@ body {
     text-transform: uppercase;
     letter-spacing: -0.01em;
     line-height: 0.92;
+    /* Un mot long (« Administrateur. », un nom de communauté) ne doit jamais
+       sortir de l'écran d'un téléphone de 360 px : césure française, sinon coupure. */
+    hyphens: auto;
+    overflow-wrap: break-word;
   }
 
   .surtitre {
