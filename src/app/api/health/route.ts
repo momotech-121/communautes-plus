@@ -1,6 +1,10 @@
-// Sonde de disponibilité pour l'hébergeur. Aucune donnée interne exposée.
+import { sql } from "drizzle-orm";
+import { getDb } from "@/db";
+import { etatSante } from "@/server/sante";
+
+// Sonde de disponibilité pour l'hébergeur ou un service de surveillance.
 export const dynamic = "force-dynamic";
 
 export function GET() {
-  return Response.json({ statut: "ok" }, { headers: { "Cache-Control": "no-store" } });
+  return etatSante(() => getDb().execute(sql`select 1`));
 }

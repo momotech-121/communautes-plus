@@ -48,7 +48,7 @@ function Cadre({ titre, etat, consigne, children }: { titre: string; etat: Etat;
           Rien d&apos;autre ne quitte le serveur : ni convention, ni nom de compte, ni adresse, ni numéro. Ni ces données ni le texte produit ne sont
           conservés par l&apos;application.
         </p>
-        <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words bg-fond p-3 font-mono text-xs leading-relaxed">{etat.apercu}</pre>
+        <pre tabIndex={0} aria-label="Données transmises" className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words bg-fond p-3 font-mono text-xs leading-relaxed">{etat.apercu}</pre>
       </details>
     </section>
   );

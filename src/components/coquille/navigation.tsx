@@ -24,7 +24,7 @@ export function NavigationRail({ entrees }: { entrees: Entree[] }) {
                   actif ? "border-rouge bg-white/10 text-white" : "border-transparent text-white/70 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <span className="chiffre text-sm text-white/50 group-aria-[current=page]:text-rouge">
+                <span className="chiffre text-sm text-white/70 group-aria-[current=page]:text-white">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="font-semibold">{e.libelle}</span>

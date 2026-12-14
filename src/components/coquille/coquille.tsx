@@ -33,8 +33,9 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
       <aside className="sticky top-0 hidden h-screen flex-col bg-bleu text-white lg:flex">
         <div className="bandeau-tricolore" />
         <div className="px-6 py-6">
-          <Link href="/tableau-de-bord" aria-label="COMMUNAUTÉS+, tableau de bord">
+          <Link href="/tableau-de-bord">
             <Marque inverse />
+            <span className="sr-only">, tableau de bord</span>
           </Link>
         </div>
         <div className="mt-4 flex-1">
@@ -55,8 +56,9 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
       <div className="flex min-w-0 flex-col">
         <div className="bandeau-tricolore lg:hidden" />
         <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-trait bg-papier/90 px-4 py-3 backdrop-blur sm:px-8">
-          <Link href="/tableau-de-bord" className="lg:hidden" aria-label="COMMUNAUTÉS+, tableau de bord">
+          <Link href="/tableau-de-bord" className="lg:hidden">
             <Marque compacte />
+            <span className="sr-only">COMMUNAUTÉS+, tableau de bord</span>
           </Link>
           <p className="hidden text-sm text-gris lg:block">{ROLE[utilisateur.role]}</p>
           <details className="group relative">

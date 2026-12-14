@@ -6,11 +6,11 @@ Projet réalisé pour le hackathon du Portail des Communautés. Les données de 
 
 ## Où en est le projet
 
-Étapes 1 à 11 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, consultation du journal d'audit, tableau de bord statistique, rapports exportables en PDF et en classeur Excel, puis assistance IA. Reste la mise en production. Le détail est dans `docs/decisions.md`.
+Les 12 étapes prévues sont terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, consultation du journal d'audit, tableau de bord statistique, rapports exportables en PDF et en classeur Excel, assistance IA, puis finitions, accessibilité et préparation du déploiement. Les choix techniques et leurs vérifications sont dans `docs/decisions.md`, la mise en production pas à pas dans `docs/deploiement.md`.
 
 ## Prérequis
 
-Node.js 20.9 ou plus récent (testé avec Node 22 et 24) et npm. Aucun serveur PostgreSQL n'est nécessaire en local : le projet embarque PGlite.
+Node.js 22.9 ou plus récent (testé avec Node 24) et npm. Aucun serveur PostgreSQL n'est nécessaire en local : le projet embarque PGlite.
 
 ## Installation
 
@@ -68,7 +68,11 @@ npm run start       serveur de production local
 npm run lint        analyse du code
 npm run typecheck   vérification TypeScript
 npm test            tests (base PostgreSQL embarquée, aucune installation nécessaire)
+npm run admin:creer -- "Prénom Nom" adresse   premier administrateur d'une base neuve, sans seed
+npm run stockage:verifier                       aller et retour complet sur le bucket S3 configuré
 ```
+
+Sur une machine de 8 Go qui fait aussi tourner le serveur de développement, lancer les tests avec `npx vitest run --maxWorkers=1` : chaque fichier démarre sa propre base PGlite.
 
 ## Parcours disponible
 
@@ -86,7 +90,7 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 
 ## Variables d'environnement
 
-`DATABASE_URL` et `BETTER_AUTH_SECRET` sont obligatoires. `BETTER_AUTH_URL` indique l'adresse publique de l'application. `DATABASE_POOL_MAX` règle la taille du pool (1 avec PGlite). Les variables `S3_*` ne servent que si `STORAGE_DRIVER=s3`. Les variables IA sont facultatives : sans clé, la fonction IA est affichée comme non configurée, elle n'est jamais simulée. Pour l'activer, créer une clé sur Google AI Studio, puis renseigner `AI_PROVIDER=gemini` et `GEMINI_API_KEY` (`AI_MODEL` vaut `gemini-3.1-flash-lite` par défaut). Attention : sur l'offre gratuite de Google AI Studio, Google peut utiliser les contenus reçus pour améliorer ses produits ; l'application n'envoie que des données minimisées, mais une clé d'un projet facturé est préférable en production. L'application refuse de démarrer avec une configuration incohérente et indique quelle variable corriger.
+`DATABASE_URL` et `BETTER_AUTH_SECRET` sont obligatoires. `BETTER_AUTH_URL` indique l'adresse publique de l'application. `DATABASE_POOL_MAX` règle la taille du pool (1 avec PGlite). Les variables `S3_*` ne servent que si `STORAGE_DRIVER=s3`. Les variables IA sont facultatives : sans clé, la fonction IA est affichée comme non configurée, elle n'est jamais simulée. Pour l'activer, créer une clé sur Google AI Studio, puis renseigner `AI_PROVIDER=gemini` et `GEMINI_API_KEY` (`AI_MODEL` vaut `gemini-3.1-flash-lite` par défaut). Attention : sur l'offre gratuite de Google AI Studio, Google peut utiliser les contenus reçus pour améliorer ses produits ; l'application n'envoie que des données minimisées, mais une clé d'un projet facturé est préférable en production. Une configuration incohérente fait échouer la première requête avec un message qui nomme la variable à corriger.
 
 ## Sécurité, état actuel
 
@@ -100,6 +104,14 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 8. L'IA ne reçoit que des données relues par le serveur dans la portée de la personne : le texte d'un compte rendu, coordonnées masquées, ou des indicateurs agrégés. Jamais de convention, de nom de compte, d'adresse ni de liste d'événements. La clé reste côté serveur et part dans un en-tête, la réponse doit respecter un schéma validé, 20 générations par heure et par personne au plus, et chaque demande est tracée sans son contenu.
 9. CSP stricte avec nonce par requête (`src/proxy.ts`), anti-clickjacking, nosniff, HSTS, cookies de session HttpOnly préfixés `cplus`, aucun secret dans le code.
 
+## Accessibilité
+
+Toutes les pages ont été passées à axe-core (règles WCAG 2.2 A et AA et bonnes pratiques), en administrateur, en responsable, déconnecté et sur un écran de téléphone : aucune violation restante. Lien d'évitement vers le contenu, navigation au clavier avec focus visible, repères de page (`main`, `nav`, `aside`), graphiques doublés de leurs valeurs en texte, langue du document en français. Ce contrôle automatique ne remplace pas un essai avec un lecteur d'écran, qui reste à faire.
+
+## Mise en production
+
+Vercel pour l'application, Neon pour PostgreSQL et un bucket privé compatible S3 (Cloudflare R2 ou AWS S3) pour les fichiers. Le guide `docs/deploiement.md` détaille chaque étape : création de la base, migrations, premier administrateur, vérification du bucket, variables à renseigner dans Vercel et contrôles après le premier déploiement. `vercel.json` applique les migrations à chaque build et place les fonctions à Francfort, près de la base. `/api/health` répond `ok` quand l'application et la base fonctionnent, 503 sinon, sans aucun détail.
+
 ## Limites connues
 
-Le visiteur public (priorité P3 du cahier des charges) n'est pas prévu dans le MVP. Aucun e-mail n'est envoyé : l'administrateur transmet lui-même le mot de passe temporaire. La conformité à la loi togolaise n° 2019-014 et au RGPD est citée par le cahier des charges : les mesures techniques seront documentées, mais la validation juridique reste à faire par une personne compétente.
+Le visiteur public (priorité P3 du cahier des charges) n'est pas prévu dans le MVP. Le déploiement lui-même n'a pas été réalisé faute de comptes Vercel, Neon et S3 : tout est prêt et vérifié en local, le guide indique les contrôles à faire en ligne. Aucun e-mail n'est envoyé : l'administrateur transmet lui-même le mot de passe temporaire. La conformité à la loi togolaise n° 2019-014 et au RGPD est citée par le cahier des charges : les mesures techniques seront documentées, mais la validation juridique reste à faire par une personne compétente.

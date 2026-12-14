@@ -37,7 +37,7 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
       <div className="bandeau-tricolore" />
       <div className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
         {/* Panneau éditorial */}
-        <section className="relative hidden overflow-hidden bg-bleu text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <aside aria-label="Présentation du portail" className="relative hidden overflow-hidden bg-bleu text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
           <Constellation className="pointer-events-none absolute -right-24 -top-10 w-[620px] text-white/80" />
           <Marque inverse />
           <div className="relative max-w-lg">
@@ -56,7 +56,7 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
           <p className="relative text-xs text-white/60">
             Prototype réalisé dans le cadre du hackathon du Portail des Communautés. Non officiel.
           </p>
-        </section>
+        </aside>
 
         {/* Formulaire */}
         <main id="contenu" className="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-16">

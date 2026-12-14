@@ -19,7 +19,7 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 
 ## Plan
 
-1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées (fait). 8 Journal d'audit (fait). 9 Tableau de bord et statistiques SQL (fait). 10 Rapports et export (fait). 11 Fonctions IA (fait). 12 Finitions, accessibilité, déploiement.
+1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées (fait). 8 Journal d'audit (fait). 9 Tableau de bord et statistiques SQL (fait). 10 Rapports et export (fait). 11 Fonctions IA (fait). 12 Finitions, accessibilité, préparation du déploiement (fait).
 
 ## Décisions des étapes 2 et 3
 
@@ -135,6 +135,21 @@ Vérifié à l'étape 10 : 9 tests (filtres inconnus ignorés, aller et retour d
 Vérifié à l'étape 11 : 14 tests (masquage sans toucher aux effectifs ni aux dates, lecture des nombres à la française, refus sans configuration avec trace, contenu exact envoyé pour un résumé, refus d'un événement hors portée avant tout appel, réponse hors schéma, erreur de quota, limite horaire, brouillon d'un responsable limité à ses communautés et sans titre d'événement, brouillon de l'administrateur sans convention ni compte, chiffres inventés signalés, journal sans contenu, adaptateur Gemini : clé en en-tête, schéma transmis, statuts HTTP et blocages). Test de mutation : retirer la portée de la lecture du compte rendu fait échouer le test d'isolation. Navigateur, en responsable sans clé : panneaux « IA non configurée » sur la fiche événement et sur les rapports, aucun bouton de génération, aperçu des données conforme et limité au périmètre, pas de débordement.
 
 Non vérifié : un appel réel à Gemini, faute de clé. L'adaptateur est testé contre une réponse simulée au format documenté ; il faudra faire un essai avec une vraie clé au déploiement.
+
+## Décisions de l'étape 12
+
+1. Accessibilité contrôlée avec axe-core (WCAG 2.2 A et AA, bonnes pratiques) page par page, en administrateur, en responsable, déconnecté et en largeur de téléphone. Le script était chargé à la main dans le navigateur, puis retiré avec sa dépendance : aucun outil d'audit ne reste dans le projet. Corrections : contraste des numéros du menu (4,09 puis 2,51 sur la page active, sous le seuil de 4,5), nom accessible du logo et des barres classées qui ne reprenait pas le texte visible (remplacé par du texte masqué dans le lien), jauge des jeunes déclarée comme image, zone de données IA défilante rendue atteignable au clavier, panneau de présentation de la connexion placé dans un repère `aside`. Résultat : aucune violation sur les pages contrôlées.
+2. Premier administrateur sans seed : `npm run admin:creer`. La logique vit dans `src/db/amorcage.ts`, hors de `src/server` et sans aucune route qui y mène. Refus dès qu'un administrateur actif existe, mot de passe temporaire aléatoire affiché une fois, à changer à la première connexion, création journalisée sans acteur. Le test a révélé un piège de Zod 4 : `z.email()` contrôle le format avant `trim()`. L'adresse est donc nettoyée puis validée avec `pipe` ; les deux autres schémas d'adresse le faisaient déjà.
+3. Scripts utilisables sans fichier `.env` (`--env-file-if-exists`), indispensable sur Vercel où les variables viennent du tableau de bord. Node 22.9 devient le minimum.
+4. `vercel.json` : migrations appliquées à chaque build (`build:vercel`), fonctions à Francfort près d'une base Neon en Europe. Les prévisualisations doivent avoir leur propre branche de base (intégration Neon) pour ne jamais migrer la production.
+5. `/api/health` interroge la base (`select 1`, 3 secondes au plus) et répond 503 en cas d'échec, sans relayer le message d'erreur, qui peut contenir un hôte ou un utilisateur.
+6. Pilote S3 : un test démarre un faux serveur S3 sur un vrai port, qui recalcule la signature à partir des en-têtes réellement reçus et du corps reçu. Il couvre dépôt, relecture à l'identique, suppression, suppression d'un objet absent, endpoint avec préfixe et mauvais secret. `npm run stockage:verifier` fait le même aller et retour sur le vrai bucket et vérifie en plus qu'une lecture anonyme est refusée.
+7. Pages d'erreur : `global-error.tsx` (quand la mise en page racine échoue, avec ses propres styles puisque la feuille globale n'y est pas chargée) et passage de `reset` à `retry`, qui recharge les données avant de réafficher, comme le recommande la documentation de Next 16. Icône d'onglet ajoutée, servie aussi aux visiteurs non connectés.
+8. Guide `docs/deploiement.md` : Neon, bucket, Vercel, variables, contrôles après le premier déploiement et exploitation courante.
+
+Vérifié à l'étape 12 : 8 nouveaux tests (premier administrateur, sonde de santé, pilote S3 contre un serveur HTTP réel), soit 172 au total sur 17 fichiers, plus lint, typecheck et build. Test de mutation : signer l'hôte sans son port fait échouer 2 des 3 tests S3. Les scripts `admin:creer` et `stockage:verifier` répondent correctement sans arguments ou sans pilote S3, et la lecture de `.env` facultative fonctionne. Navigateur : sonde à 200, icône servie sans session, repère de la page de connexion.
+
+Non vérifié : le déploiement réel sur Vercel, la base Neon et un vrai bucket, faute de comptes. Le guide liste les contrôles à faire en ligne, dont le seul appel réel à Gemini. Aucun essai avec un lecteur d'écran.
 
 ## Ce qui est vérifié et ce qui ne l'est pas
 
