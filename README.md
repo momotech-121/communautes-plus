@@ -6,7 +6,7 @@ Projet réalisé pour le hackathon du Portail des Communautés. Les données de 
 
 ## Où en est le projet
 
-Étapes 1 à 8 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, puis consultation du journal d'audit. Viennent ensuite les statistiques, les rapports et l'IA. Le détail est dans `docs/decisions.md`.
+Étapes 1 à 9 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, consultation du journal d'audit, puis tableau de bord statistique. Viennent ensuite les rapports, l'IA et la mise en production. Le détail est dans `docs/decisions.md`.
 
 ## Prérequis
 
@@ -74,7 +74,7 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 
 1. Se connecter sur `/connexion`. Cinq échecs sur une même adresse bloquent les essais pendant 15 minutes (30 par adresse IP).
 2. Un compte créé par l'Institut arrive sur `/mot-de-passe` et doit remplacer son mot de passe temporaire avant d'accéder au reste.
-3. Le tableau de bord affiche les communautés actives, les événements réalisés, les participations, l'agenda des 30 jours et, pour l'administrateur seulement, les conventions à échéance. Tout est calculé en SQL dans la portée de la personne.
+3. Le tableau de bord se filtre par mois, trimestre, année, douze derniers mois ou période choisie, et par communauté. Il affiche les alertes prioritaires, les communautés actives, les événements et les participants cumulés (avec la comparaison à la période précédente), les conventions actives et à échéance pour l'Institut seulement, les événements et les participants par mois ou par semaine, la répartition par domaine et par type, les dernières activités et l'agenda des 30 jours. Tout est calculé en SQL dans la portée de la personne. Seuls les bilans validés comptent, sauf si l'on coche « inclure les bilans en attente ».
 4. L'administrateur gère les comptes sur `/utilisateurs` : recherche, filtres, création avec mot de passe temporaire affiché une seule fois, désactivation (qui ferme les sessions ouvertes), réinitialisation du mot de passe, attribution et retrait de communautés.
 5. Le répertoire `/communautes` propose recherche, filtres par domaine et statut, pagination et, pour l'administrateur, la consultation des archives. La fiche réunit chiffres clés, présentation, contacts, derniers événements, responsables et, pour l'Institut seulement, l'historique des actions. L'administrateur crée, modifie, archive, restaure et attribue les responsables ; un responsable ne modifie que la présentation, le lieu, l'effectif et les contacts de ses communautés.
 6. `/evenements` présente un agenda par mois avec recherche et filtres (communauté, type, statut, période). Un responsable déclare un événement pour ses communautés, complète le bilan (participants, jeunes, résultats, compte rendu) et joint des fichiers. L'Institut traite la file « à valider » : un bilan validé n'est plus modifiable par le responsable, sauf si l'Institut le rouvre.
