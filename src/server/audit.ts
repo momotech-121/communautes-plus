@@ -26,6 +26,16 @@ export const ACTIONS_AUDIT = {
   evenementSupprime: "evenement.supprime",
   pieceDeposee: "piece_jointe.deposee",
   pieceSupprimee: "piece_jointe.supprimee",
+  conventionCreee: "convention.creee",
+  conventionModifiee: "convention.modifiee",
+  conventionConsultee: "convention.consultee",
+  conventionStatut: "convention.statut_change",
+  conventionFichierAjoute: "convention.fichier_ajoute",
+  conventionFichierRemplace: "convention.fichier_remplace",
+  conventionTelechargee: "convention.telechargee",
+  conventionArchivee: "convention.archivee",
+  conventionRestauree: "convention.restauree",
+  seuilsModifies: "reglages.seuils_alerte",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];

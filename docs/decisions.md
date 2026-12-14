@@ -19,7 +19,7 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 
 ## Plan
 
-1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées. 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
+1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées (fait). 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
 
 ## Décisions des étapes 2 et 3
 
@@ -68,6 +68,20 @@ Vérifié à l'étape 5 : 14 tests ciblés (isolation de la liste, de la recherc
 Vérifié à l'étape 6 : 13 tests (isolation de la liste, du filtre et de la fiche, déclaration refusée hors portée, saisies incohérentes, cycle déclaration puis validation puis réouverture avec journal, validation d'office, perte de validation, suppression limitée aux brouillons, détection de faux PDF, nom de fichier nettoyé, dépôt et lecture hors portée refusés, suppression effective du fichier, taille maximale, clé forgée). Test de mutation : retirer le filtre de portée sur les pièces jointes fait échouer un test. Navigateur : déclaration par un responsable avec fin calculée et erreur sur les jeunes, faux PDF refusé, vrai PDF servi avec les bons en-têtes, 404 pour un autre responsable sur la fiche, la pièce et la modification, file « à valider » et validation par l'administrateur, affichage mobile.
 
 Limite connue : sur Vercel, le pilote local ne conserve pas les fichiers. Le déploiement attend le pilote S3 de l'étape 7.
+
+## Décisions de l'étape 7
+
+1. Accès : chaque fonction de `src/server/conventions.ts` commence par `peutAccederAuxConventions` (administrateur actif). Aucune exception pour le responsable d'une communauté liée. Les pages répondent 404 et la tentative est journalisée (`acces.refuse`), y compris sur la route de téléchargement.
+2. Statuts : trois statuts sont enregistrés (en préparation, active, résiliée). « Expire bientôt » et « expirée » sont calculés à la lecture à partir de la date d'expiration et des seuils, pour qu'ils ne soient jamais faux. Transitions : en préparation vers active ou résiliée, active vers résiliée. Activer exige une date de signature. Une convention résiliée ou expirée ne se rouvre pas : un renouvellement est une nouvelle convention avec une nouvelle référence, ce qui garde l'historique lisible. Règles pures dans `src/lib/conventions.ts`.
+3. Seuils d'alerte : table `settings`, clé `convention_alert_days`, de un à cinq seuils entre 1 et 365 jours, modifiables depuis la page des conventions. La modification est journalisée. Le plus grand seuil fait entrer une convention en « expire bientôt ».
+4. Fichier : un seul fichier par convention, PDF ou Word vérifié par signature, 4 Mo au plus. Un remplacement n'efface l'ancien fichier qu'après l'enregistrement du nouveau. La clé de stockage n'est jamais renvoyée aux écrans (elle est retirée de l'objet chargé). Le téléchargement passe uniquement par `/api/conventions/[id]/fichier` : toujours en pièce jointe, `no-store`, `sandbox`, `no-referrer`.
+5. Journal : consultation de la fiche, création, modification (noms de champs seulement), changement de statut (de et vers), ajout, remplacement, téléchargement, archivage, restauration. Les notes internes et les clés de stockage ne sont jamais écrites dans le journal ; un test le vérifie sur le contenu brut.
+6. Le responsable du suivi est forcément un administrateur actif : ce suivi est interne à l'Institut.
+7. Pilote S3 sans SDK : signature AWS V4 écrite avec `node:crypto`, testée contre l'exemple officiel d'AWS (GET Object). Adressage en chemin (`endpoint/bucket/clé`), compatible R2 et MinIO. Le bucket reste privé et l'application relit elle-même les fichiers après contrôle des droits : aucune URL, même signée, n'est remise au navigateur. Les messages d'erreur ne contiennent que le code HTTP, jamais la clé.
+
+Vérifié à l'étape 7 : 12 tests (règles de statut et de seuil, transitions, onze fonctions refusées à un responsable même pour sa propre communauté, répartition du seed par statut, doublon de référence sans tenir compte de la casse, activation sans signature, suivi confié à un responsable refusé, fichier PNG ou faux PDF refusé, remplacement qui ne garde qu'un fichier, journal complet sans note ni clé, archivage, seuils, signature S3 et adressage). Test de mutation : retirer le contrôle d'accès du téléchargement fait échouer un test. Navigateur : création, échéance calculée, activation refusée sans signature, dépôt, téléchargement et en-têtes, activation, historique ; en responsable, 404 sur la liste, la fiche, la modification, la création et le fichier, menu sans conventions, aucune référence dans ses pages ; les trois refus apparaissent dans l'historique vu par l'administrateur.
+
+Non vérifié : le pilote S3 contre un vrai bucket, faute d'identifiants. Il faudra le tester au déploiement (dépôt, lecture, suppression d'un fichier).
 
 ## Ce qui est vérifié et ce qui ne l'est pas
 

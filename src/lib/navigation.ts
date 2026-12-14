@@ -9,12 +9,15 @@ export const SECTIONS: readonly Section[] = [
   { href: "/tableau-de-bord", libelle: "Tableau de bord", court: "Accueil", roles: ["admin", "responsable"] },
   { href: "/communautes", libelle: "Communautés", court: "Communautés", roles: ["admin", "responsable"] },
   { href: "/evenements", libelle: "Événements", court: "Agenda", roles: ["admin", "responsable"] },
+  { href: "/conventions", libelle: "Conventions", court: "Conventions", roles: ["admin"] },
   { href: "/utilisateurs", libelle: "Utilisateurs", court: "Comptes", roles: ["admin"] },
 ];
 
 export const RACCOURCIS: readonly Raccourci[] = [
   { href: "/evenements/nouveau", libelle: "Déclarer un événement", motsCles: "nouvel atelier meetup formation créer", roles: ["admin", "responsable"] },
   { href: "/evenements?avalider=1", libelle: "Événements à valider", motsCles: "bilan validation compte rendu", roles: ["admin"] },
+  { href: "/conventions/nouvelle", libelle: "Nouvelle convention", motsCles: "partenariat accord signer", roles: ["admin"] },
+  { href: "/conventions?statut=expire_bientot", libelle: "Conventions à échéance", motsCles: "expiration alerte renouveler", roles: ["admin"] },
   { href: "/communautes/nouvelle", libelle: "Nouvelle communauté", motsCles: "créer ajouter répertoire", roles: ["admin"] },
   { href: "/utilisateurs/nouveau", libelle: "Créer un compte", motsCles: "nouveau utilisateur responsable inviter", roles: ["admin"] },
   { href: "/mot-de-passe", libelle: "Changer mon mot de passe", motsCles: "sécurité compte", roles: ["admin", "responsable"] },
