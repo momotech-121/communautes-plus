@@ -149,7 +149,9 @@ Non vérifié : un appel réel à Gemini, faute de clé. L'adaptateur est testé
 
 Vérifié à l'étape 12 : 8 nouveaux tests (premier administrateur, sonde de santé, pilote S3 contre un serveur HTTP réel), soit 172 au total sur 17 fichiers, plus lint, typecheck et build. Test de mutation : signer l'hôte sans son port fait échouer 2 des 3 tests S3. Les scripts `admin:creer` et `stockage:verifier` répondent correctement sans arguments ou sans pilote S3, et la lecture de `.env` facultative fonctionne. Navigateur : sonde à 200, icône servie sans session, repère de la page de connexion.
 
-Non vérifié : le déploiement réel sur Vercel, la base Neon et un vrai bucket, faute de comptes. Le guide liste les contrôles à faire en ligne, dont le seul appel réel à Gemini. Aucun essai avec un lecteur d'écran.
+Mise en ligne réalisée ensuite sur https://communautes-plus.vercel.app : Vercel (région fra1), Neon à Francfort (migrations et seed de démonstration avec un mot de passe propre au déploiement), Supabase Storage pour les fichiers (`stockage:verifier` entièrement OK, lecture anonyme refusée). Contrôlé en ligne : sonde de santé à `ok`, page de connexion, en-têtes de sécurité (CSP avec nonce, HSTS, `X-Frame-Options`, `nosniff`), fichier refusé sans session (401), connexion administrateur, premier appel réel à Gemini (résumé fidèle au compte rendu, données envoyées conformes à l'aperçu). Cloudflare R2 a été écarté parce qu'il exige un moyen de paiement.
+
+Non vérifié : aucun essai avec un lecteur d'écran.
 
 ## Ce qui est vérifié et ce qui ne l'est pas
 
