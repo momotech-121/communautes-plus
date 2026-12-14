@@ -7,7 +7,8 @@ import type { Db } from "./types";
 const globale = globalThis as unknown as { __communautesDb?: Db };
 
 export function getDb(): Db {
-  globale.__communautesDb ??= creerConnexion(getEnv().DATABASE_URL).db;
+  const env = getEnv();
+  globale.__communautesDb ??= creerConnexion(env.DATABASE_URL, env.DATABASE_POOL_MAX).db;
   return globale.__communautesDb;
 }
 

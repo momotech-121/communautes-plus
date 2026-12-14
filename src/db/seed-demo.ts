@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
-import { SEUILS_ALERTE_PAR_DEFAUT, type TypeEvenement } from "@/lib/constantes";
+import { DOMAINE_DEMO, SEUILS_ALERTE_PAR_DEFAUT, type TypeEvenement } from "@/lib/constantes";
 import {
   accounts,
   communities,
@@ -14,7 +14,7 @@ import type { Db } from "./types";
 
 // Toutes les données ci-dessous sont fictives. Les adresses utilisent le domaine
 // réservé .invalid, qui ne peut jamais correspondre à une vraie boîte mail.
-export const DOMAINE_DEMO = "demo.communautes-plus.invalid";
+export { DOMAINE_DEMO };
 export const MARQUE_DEMO = "[DÉMO]";
 
 export const COMPTES_DEMO = {

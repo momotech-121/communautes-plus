@@ -19,7 +19,7 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 
 ## Plan
 
-1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables. 5 Communautés. 6 Événements. 7 Conventions privées. 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
+1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés. 6 Événements. 7 Conventions privées. 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
 
 ## Décisions des étapes 2 et 3
 
@@ -32,8 +32,22 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 7. Alertes de convention : seuils stockés dans `settings` (90, 30, 7 jours par défaut), modifiables par l'administrateur.
 8. Le journal d'audit refuse UPDATE et DELETE au niveau de la base. La commande de remise à zéro de démonstration utilise TRUNCATE, qui n'est pas bloqué : c'est volontaire pour le développement, et elle est interdite en production.
 
+## Décisions de l'étape 4
+
+1. Identité visuelle : codes des sites institutionnels français (bleu #000091, rouge #E1000F, angles droits, focus très visible, champs à trait bas, bandeau tricolore) et titres capitales serrés des affiches culturelles. Police Archivo auto-hébergée par `next/font`, avec l'axe de largeur pour les titres. Marque propre « C+ », aucun logo officiel reproduit.
+2. Connexion par action serveur qui appelle `auth.api.signInEmail` ; le plugin `nextCookies` pose le cookie. Aucune route `/api/auth` n'est exposée, ce qui réduit la surface d'attaque. Les inscriptions Better Auth sont désactivées.
+3. Limitation des tentatives maison, en base (table `rate_limits`, clés préfixées `connexion:`), en une requête atomique : 5 essais par adresse et 30 par IP sur 15 minutes. La limitation intégrée de Better Auth ne s'applique qu'à ses routes HTTP, que nous n'exposons pas.
+4. Création de compte directe en base avec `hashPassword` de Better Auth, mot de passe temporaire de 16 caractères et changement obligatoire à la première connexion.
+5. Les refus d'accès des pages renvoient un vrai 404. Pour cela, le squelette de chargement est limité au tableau de bord : un `loading.tsx` placé plus haut fait partir la réponse en 200 avant que `notFound()` ne s'applique.
+6. Les styles inline sont autorisés par la CSP (hauteurs de la frise), les scripts restent limités au nonce. La page 404 est rendue à la demande pour recevoir son nonce.
+7. Base locale : `@electric-sql/pglite-socket` (dépendance de développement) fournit un vrai serveur PostgreSQL sans installation. Une seule connexion à la fois, d'où `DATABASE_POOL_MAX=1`.
+
 ## Ce qui est vérifié et ce qui ne l'est pas
+
+Étape 4 vérifiée : 85 tests, dont la vraie connexion Better Auth sur PGlite (le schéma écrit à la main est donc confirmé), le blocage après 5 échecs, le refus des comptes désactivés, le changement de mot de passe, et les refus de la gestion des comptes pour un responsable. Test de mutation à la main : retirer le contrôle du statut à la connexion ou le contrôle admin sur la liste des comptes fait échouer 3 tests. Parcours testé dans le navigateur : connexion admin, création d'un responsable, première connexion forcée vers le changement de mot de passe, impossibilité de contourner par l'URL, 404 réels sur l'espace d'administration pour un responsable, désactivation, rendu mobile et palette.
+
+
 
 Vérifié : migrations et seed avec le pilote `pg` de production contre un serveur PostgreSQL simulé par PGlite, migration rejouée sans erreur, refus du seed en production, 67 tests, dont l'isolation, sur une vraie base embarquée.
 
-Non vérifié : aucun test sur Neon lui-même, ni sous Windows côté exécution des scripts, ni la connexion Better Auth (étape 4).
+Non vérifié : aucun test sur Neon lui-même ni sur Vercel. Les scripts tournent sous Windows (vérifié à l'étape 4).

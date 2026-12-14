@@ -9,3 +9,5 @@ next-env.d.ts
 storage-prive/
 coverage
 .DS_Store
+.pglite/
+.claude/

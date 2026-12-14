@@ -12,6 +12,8 @@ const brut = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
   DATABASE_URL: urlPostgres,
+  // 1 pour la base locale PGlite, qui ne sert qu'une connexion à la fois.
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(5),
 
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET doit faire au moins 32 caractères"),
   BETTER_AUTH_URL: z.url("BETTER_AUTH_URL doit être une URL complète"),

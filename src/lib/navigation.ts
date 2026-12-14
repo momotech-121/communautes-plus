@@ -1,0 +1,19 @@
+import type { Role } from "./constantes";
+
+// Sections de l'application. Une section n'apparaît que lorsqu'elle existe vraiment
+// et que le rôle y a accès (le contrôle réel reste fait côté serveur par chaque page).
+export type Section = { href: string; libelle: string; court: string; roles: readonly Role[] };
+export type Raccourci = { href: string; libelle: string; motsCles: string; roles: readonly Role[] };
+
+export const SECTIONS: readonly Section[] = [
+  { href: "/tableau-de-bord", libelle: "Tableau de bord", court: "Accueil", roles: ["admin", "responsable"] },
+  { href: "/utilisateurs", libelle: "Utilisateurs", court: "Comptes", roles: ["admin"] },
+];
+
+export const RACCOURCIS: readonly Raccourci[] = [
+  { href: "/utilisateurs/nouveau", libelle: "Créer un compte", motsCles: "nouveau utilisateur responsable inviter", roles: ["admin"] },
+  { href: "/mot-de-passe", libelle: "Changer mon mot de passe", motsCles: "sécurité compte", roles: ["admin", "responsable"] },
+];
+
+export const sectionsPour = (role: Role) => SECTIONS.filter((s) => s.roles.includes(role));
+export const raccourcisPour = (role: Role) => RACCOURCIS.filter((r) => r.roles.includes(role));

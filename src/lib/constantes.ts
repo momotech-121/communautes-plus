@@ -1,5 +1,8 @@
 // Vocabulaires fixes partagés entre la base, la validation et l'interface.
 
+// Domaine réservé des comptes fictifs : .invalid ne peut jamais exister sur Internet.
+export const DOMAINE_DEMO = "demo.communautes-plus.invalid";
+
 export const ROLES = ["admin", "responsable"] as const;
 export type Role = (typeof ROLES)[number];
 

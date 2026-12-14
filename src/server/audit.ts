@@ -1,0 +1,40 @@
+import { auditLogs } from "@/db/schema";
+import type { Db } from "@/db/types";
+import { nettoyerMetadonnees, type Metadonnees } from "@/lib/audit-metadonnees";
+import type { ResultatAudit } from "@/lib/constantes";
+
+// Actions journalisées. La liste fermée évite les libellés incohérents d'un module à l'autre.
+export const ACTIONS_AUDIT = {
+  connexion: "connexion",
+  connexionRefusee: "connexion.refusee",
+  deconnexion: "deconnexion",
+  motDePasseChange: "mot_de_passe.change",
+  utilisateurCree: "utilisateur.cree",
+  utilisateurActive: "utilisateur.active",
+  utilisateurDesactive: "utilisateur.desactive",
+  motDePasseReinitialise: "utilisateur.mot_de_passe_reinitialise",
+  responsableAttribue: "responsable.attribue",
+  responsableRetire: "responsable.retire",
+  accesRefuse: "acces.refuse",
+} as const;
+export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];
+
+export type EntreeAudit = {
+  acteurId: string | null;
+  action: ActionAudit;
+  typeRessource: string;
+  idRessource?: string | null;
+  resultat?: ResultatAudit;
+  metadonnees?: Metadonnees;
+};
+
+export async function journaliser(db: Db, e: EntreeAudit) {
+  await db.insert(auditLogs).values({
+    actorId: e.acteurId,
+    action: e.action,
+    resourceType: e.typeRessource,
+    resourceId: e.idRessource ?? null,
+    result: e.resultat ?? "succes",
+    metadata: (nettoyerMetadonnees(e.metadonnees ?? {}) as Metadonnees) ?? {},
+  });
+}

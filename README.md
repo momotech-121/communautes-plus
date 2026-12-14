@@ -2,15 +2,15 @@
 
 Portail de suivi des communautés technologiques de Lomé partenaires de l'Institut français du Togo : communautés, responsables, événements, conventions confidentielles, statistiques et rapports.
 
-Projet réalisé pour le hackathon du Portail des Communautés. Les données de démonstration sont fictives et marquées comme telles.
+Projet réalisé pour le hackathon du Portail des Communautés. Les données de démonstration sont fictives et marquées comme telles. Le portail n'est pas un site officiel : son identité visuelle reprend les codes des sites institutionnels français (bleu profond, rouge, angles droits, bandeau tricolore) sans reproduire aucun logo.
 
 ## Où en est le projet
 
-Étapes 1 à 3 sur 12 terminées : socle technique, schéma de base de données avec migrations et données de démonstration, module d'autorisation avec tests d'isolation. L'écran de connexion, les communautés, les événements et les conventions arrivent aux étapes 4 à 7. Le détail du plan est dans `docs/decisions.md`.
+Étapes 1 à 4 sur 12 terminées : socle, schéma et seed, autorisations, puis connexion et gestion des comptes. On peut se connecter, changer son mot de passe temporaire, consulter un premier tableau de bord calculé en base, créer des comptes et attribuer des communautés aux responsables. Les communautés, les événements et les conventions arrivent aux étapes 5 à 7. Le détail est dans `docs/decisions.md`.
 
 ## Prérequis
 
-Node.js 20.9 ou plus récent (testé avec Node 22) et npm.
+Node.js 20.9 ou plus récent (testé avec Node 22 et 24) et npm. Aucun serveur PostgreSQL n'est nécessaire en local : le projet embarque PGlite.
 
 ## Installation
 
@@ -19,11 +19,25 @@ npm install
 cp .env.example .env
 ```
 
-Renseigner ensuite `.env` (voir les commentaires dans `.env.example`). Le secret d'authentification se génère avec `openssl rand -base64 32`.
+Renseigner ensuite `.env` (voir les commentaires dans `.env.example`). Le secret d'authentification se génère avec :
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
 
 ## Base de données
 
-Créer une base PostgreSQL (Neon convient, avec l'URL « pooled »), renseigner `DATABASE_URL` dans `.env`, puis :
+**En local, sans installation.** Dans un premier terminal :
+
+```
+npm run db:local      serveur PostgreSQL embarqué (PGlite) sur le port 5433, données dans .pglite/
+```
+
+Dans `.env` : `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5433/postgres?sslmode=disable` et `DATABASE_POOL_MAX=1` (PGlite ne sert qu'une connexion à la fois).
+
+**Avec Neon.** Créer une base, prendre l'URL « pooled », la mettre dans `DATABASE_URL` et laisser `DATABASE_POOL_MAX=5`.
+
+Puis, dans les deux cas :
 
 ```
 npm run db:migrate    applique les migrations du dossier drizzle/
@@ -38,37 +52,46 @@ admin@demo.communautes-plus.invalid
 responsable1@demo.communautes-plus.invalid   (deux communautés)
 responsable2@demo.communautes-plus.invalid   (une communauté)
 responsable3@demo.communautes-plus.invalid   (une communauté)
-inactif@demo.communautes-plus.invalid        (compte désactivé)
+inactif@demo.communautes-plus.invalid        (compte désactivé, la connexion est refusée)
 ```
 
-Le mot de passe commun est celui de `SEED_PASSWORD`, ou `DemoIFT-2026!` par défaut. Ce mot de passe est public puisqu'il figure ici : il ne doit servir que sur une base de démonstration. Le seed refuse de s'exécuter quand `NODE_ENV=production`. Deux communautés démo n'ont volontairement pas de responsable, pour montrer l'attribution.
+Le mot de passe commun est celui de `SEED_PASSWORD`, ou `DemoIFT-2026!` par défaut. Ce mot de passe est public puisqu'il figure ici : il ne doit servir que sur une base de démonstration. Le seed refuse de s'exécuter quand `NODE_ENV=production`. Deux communautés démo n'ont volontairement pas de responsable, pour montrer l'attribution. La page de connexion propose des raccourcis qui remplissent l'adresse des comptes de démonstration, seulement si ces comptes existent en base.
 
 Pour modifier le schéma : changer les fichiers de `src/db/schema/`, lancer `npx drizzle-kit generate --name=ce_qui_change`, relire le SQL produit dans `drizzle/`, puis `npm run db:migrate`.
 
 ## Commandes
 
 ```
-npm run dev         serveur de développement
+npm run dev         serveur de développement (http://localhost:3000)
 npm run build       build de production
+npm run start       serveur de production local
 npm run lint        analyse du code
 npm run typecheck   vérification TypeScript
 npm test            tests (base PostgreSQL embarquée, aucune installation nécessaire)
 ```
 
+## Parcours disponible
+
+1. Se connecter sur `/connexion`. Cinq échecs sur une même adresse bloquent les essais pendant 15 minutes (30 par adresse IP).
+2. Un compte créé par l'Institut arrive sur `/mot-de-passe` et doit remplacer son mot de passe temporaire avant d'accéder au reste.
+3. Le tableau de bord affiche les communautés actives, les événements réalisés, les participations, l'agenda des 30 jours et, pour l'administrateur seulement, les conventions à échéance. Tout est calculé en SQL dans la portée de la personne.
+4. L'administrateur gère les comptes sur `/utilisateurs` : recherche, filtres, création avec mot de passe temporaire affiché une seule fois, désactivation (qui ferme les sessions ouvertes), réinitialisation du mot de passe, attribution et retrait de communautés.
+5. `Ctrl K` (ou « Aller à… » sur mobile) ouvre une palette pour aller directement à une page ou une action.
+
 ## Variables d'environnement
 
-`DATABASE_URL` et `BETTER_AUTH_SECRET` sont obligatoires. `BETTER_AUTH_URL` indique l'adresse publique de l'application. Les variables `S3_*` ne servent que si `STORAGE_DRIVER=s3`. Les variables IA sont facultatives : sans clé, la fonction IA est affichée comme non configurée, elle n'est jamais simulée. L'application refuse de démarrer avec une configuration incohérente et indique quelle variable corriger.
+`DATABASE_URL` et `BETTER_AUTH_SECRET` sont obligatoires. `BETTER_AUTH_URL` indique l'adresse publique de l'application. `DATABASE_POOL_MAX` règle la taille du pool (1 avec PGlite). Les variables `S3_*` ne servent que si `STORAGE_DRIVER=s3`. Les variables IA sont facultatives : sans clé, la fonction IA est affichée comme non configurée, elle n'est jamais simulée. L'application refuse de démarrer avec une configuration incohérente et indique quelle variable corriger.
 
 ## Sécurité, état actuel
 
-1. Toutes les règles d'accès sont des fonctions pures dans `src/lib/authz/politiques.ts`. Les requêtes sur des ressources rattachées à une communauté doivent ajouter `conditionPortee(acteur, colonne)`. Le rôle et le statut sont relus en base à chaque requête, un compte désactivé perd donc ses droits immédiatement.
-2. Une ressource d'une autre communauté répond « introuvable » (404) et non « interdit » (403), pour ne pas confirmer qu'un identifiant existe.
-3. Les conventions sont réservées à l'administrateur actif : `peutAccederAuxConventions`.
-4. Le journal d'audit est en ajout seul, imposé par un déclencheur PostgreSQL : même l'application ne peut ni modifier ni supprimer une ligne. Les métadonnées sont nettoyées avant écriture (`src/lib/audit-metadonnees.ts`).
-5. En-têtes HTTP de base (anti-clickjacking, nosniff, HSTS), aucun secret dans le code.
-
-Les tests d'isolation tournent sur une vraie base PostgreSQL embarquée (PGlite) avec les vraies migrations et les données de démonstration. Un test de mutation a été fait à la main : casser volontairement la portée ou la règle des conventions fait échouer les tests.
+1. Toutes les règles d'accès sont des fonctions pures dans `src/lib/authz/politiques.ts`. Les services de `src/server/` les appellent eux-mêmes : une action serveur appelée directement, sans passer par l'interface, est refusée de la même façon.
+2. Le rôle, le statut et les rattachements sont relus en base à chaque requête (`src/server/session.ts`). Désactiver un compte supprime aussi ses sessions.
+3. Une ressource hors de portée répond « introuvable » avec un vrai statut HTTP 404, et le refus est inscrit au journal d'audit.
+4. La connexion renvoie le même message pour un compte inconnu, désactivé ou un mauvais mot de passe. Les inscriptions publiques sont fermées : seuls les administrateurs créent des comptes.
+5. Les mots de passe temporaires sont tirés au hasard cryptographique, hachés, jamais journalisés ni stockés en clair.
+6. Le journal d'audit est en ajout seul, imposé par un déclencheur PostgreSQL. Les métadonnées sont nettoyées avant écriture (`src/lib/audit-metadonnees.ts`).
+7. CSP stricte avec nonce par requête (`src/proxy.ts`), anti-clickjacking, nosniff, HSTS, cookies de session HttpOnly préfixés `cplus`, aucun secret dans le code.
 
 ## Limites connues
 
-Le visiteur public (priorité P3 du cahier des charges) n'est pas prévu dans le MVP. La conformité à la loi togolaise n° 2019-014 et au RGPD est citée par le cahier des charges : les mesures techniques seront documentées, mais la validation juridique reste à faire par une personne compétente.
+Le visiteur public (priorité P3 du cahier des charges) n'est pas prévu dans le MVP. Aucun e-mail n'est envoyé : l'administrateur transmet lui-même le mot de passe temporaire. La conformité à la loi togolaise n° 2019-014 et au RGPD est citée par le cahier des charges : les mesures techniques seront documentées, mais la validation juridique reste à faire par une personne compétente.
