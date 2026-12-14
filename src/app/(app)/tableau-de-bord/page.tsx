@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { FriseActivite } from "@/components/frise-activite";
 import { Alerte } from "@/components/formulaire";
 import { getDb } from "@/db";
@@ -85,18 +86,20 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
           ) : (
             <ol className="mt-4 divide-y divide-trait">
               {a.aVenir.map((e) => (
-                <li key={e.id} className="flex gap-4 py-3">
+                <li key={e.id}>
+                  <Link href={`/evenements/${e.id}`} className="group flex gap-4 py-3">
                   <time dateTime={e.debut.toISOString()} className="w-16 shrink-0 text-sm">
                     <span className="block font-bold capitalize">{fmtDate.format(e.debut)}</span>
                     <span className="text-gris">{fmtHeure.format(e.debut)}</span>
                   </time>
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{e.titre}</p>
+                    <p className="truncate font-semibold group-hover:text-bleu">{e.titre}</p>
                     <p className="truncate text-sm text-gris">
                       {LIBELLES_TYPE_EVENEMENT[e.type]} · {e.communaute}
                       {e.statut === "brouillon" && <span className="ml-2 pastille bg-ocre-voile text-ocre">Brouillon</span>}
                     </p>
                   </div>
+                  </Link>
                 </li>
               ))}
             </ol>

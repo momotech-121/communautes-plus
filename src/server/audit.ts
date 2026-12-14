@@ -19,6 +19,13 @@ export const ACTIONS_AUDIT = {
   communauteModifiee: "communaute.modifiee",
   communauteArchivee: "communaute.archivee",
   communauteRestauree: "communaute.restauree",
+  evenementCree: "evenement.cree",
+  evenementModifie: "evenement.modifie",
+  evenementValide: "evenement.valide",
+  evenementRouvert: "evenement.rouvert",
+  evenementSupprime: "evenement.supprime",
+  pieceDeposee: "piece_jointe.deposee",
+  pieceSupprimee: "piece_jointe.supprimee",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];

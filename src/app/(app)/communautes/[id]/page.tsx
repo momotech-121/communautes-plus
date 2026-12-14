@@ -126,9 +126,23 @@ export default async function PageCommunaute({
           </section>
 
           <section className="carte p-6" aria-labelledby="titre-evenements">
-            <h2 id="titre-evenements" className="surtitre text-gris">
-              Derniers événements
-            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="titre-evenements" className="surtitre text-gris">
+                Derniers événements
+              </h2>
+              <span className="flex gap-4 text-sm">
+                {f.evenements.length > 0 && (
+                  <Link href={`/evenements?communaute=${c.id}`} className="lien">
+                    Tout l&apos;historique
+                  </Link>
+                )}
+                {!c.archivedAt && (
+                  <Link href={`/evenements/nouveau?communaute=${c.id}`} className="lien">
+                    Déclarer un événement
+                  </Link>
+                )}
+              </span>
+            </div>
             {f.evenements.length === 0 ? (
               <p className="mt-4 text-gris">Aucun événement enregistré.</p>
             ) : (
@@ -136,7 +150,9 @@ export default async function PageCommunaute({
                 {f.evenements.map((e) => (
                   <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <p className="font-semibold">{e.titre}</p>
+                      <Link href={`/evenements/${e.id}`} className="font-semibold hover:text-bleu">
+                        {e.titre}
+                      </Link>
                       <p className="text-sm text-gris">
                         {fmtDate.format(e.debut)} · {LIBELLES_TYPE_EVENEMENT[e.type]}
                         {e.participants !== null && ` · ${fmt.format(e.participants)} participants`}

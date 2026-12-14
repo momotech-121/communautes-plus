@@ -6,7 +6,7 @@ Projet réalisé pour le hackathon du Portail des Communautés. Les données de 
 
 ## Où en est le projet
 
-Étapes 1 à 5 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, puis répertoire des communautés. Les événements et les conventions arrivent aux étapes 6 et 7. Le détail est dans `docs/decisions.md`.
+Étapes 1 à 6 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, puis événements avec bilans, validation et pièces jointes. Les conventions privées arrivent à l'étape 7. Le détail est dans `docs/decisions.md`.
 
 ## Prérequis
 
@@ -77,7 +77,8 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 3. Le tableau de bord affiche les communautés actives, les événements réalisés, les participations, l'agenda des 30 jours et, pour l'administrateur seulement, les conventions à échéance. Tout est calculé en SQL dans la portée de la personne.
 4. L'administrateur gère les comptes sur `/utilisateurs` : recherche, filtres, création avec mot de passe temporaire affiché une seule fois, désactivation (qui ferme les sessions ouvertes), réinitialisation du mot de passe, attribution et retrait de communautés.
 5. Le répertoire `/communautes` propose recherche, filtres par domaine et statut, pagination et, pour l'administrateur, la consultation des archives. La fiche réunit chiffres clés, présentation, contacts, derniers événements, responsables et, pour l'Institut seulement, l'historique des actions. L'administrateur crée, modifie, archive, restaure et attribue les responsables ; un responsable ne modifie que la présentation, le lieu, l'effectif et les contacts de ses communautés.
-6. `Ctrl K` (ou « Aller à… » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
+6. `/evenements` présente un agenda par mois avec recherche et filtres (communauté, type, statut, période). Un responsable déclare un événement pour ses communautés, complète le bilan (participants, jeunes, résultats, compte rendu) et joint des fichiers. L'Institut traite la file « à valider » : un bilan validé n'est plus modifiable par le responsable, sauf si l'Institut le rouvre.
+7. `Ctrl K` (ou « Aller à… » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
 
 ## Variables d'environnement
 
@@ -90,7 +91,8 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 3. Une ressource hors de portée répond « introuvable » avec un vrai statut HTTP 404, et le refus est inscrit au journal d'audit.
 4. La connexion renvoie le même message pour un compte inconnu, désactivé ou un mauvais mot de passe. Les inscriptions publiques sont fermées : seuls les administrateurs créent des comptes.
 5. Les mots de passe temporaires sont tirés au hasard cryptographique, hachés, jamais journalisés ni stockés en clair.
-6. Le journal d'audit est en ajout seul, imposé par un déclencheur PostgreSQL. Les métadonnées sont nettoyées avant écriture (`src/lib/audit-metadonnees.ts`).
+6. Les pièces jointes sont stockées hors du dossier public et ne sont servies que par `/api/pieces/[id]`, après contrôle de la session et de la communauté. Le type réel est lu dans le contenu (signature), l'extension doit correspondre, 4 Mo au plus, et la réponse interdit toute exécution (`sandbox`, `nosniff`).
+7. Le journal d'audit est en ajout seul, imposé par un déclencheur PostgreSQL. Les métadonnées sont nettoyées avant écriture (`src/lib/audit-metadonnees.ts`).
 7. CSP stricte avec nonce par requête (`src/proxy.ts`), anti-clickjacking, nosniff, HSTS, cookies de session HttpOnly préfixés `cplus`, aucun secret dans le code.
 
 ## Limites connues

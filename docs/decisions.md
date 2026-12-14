@@ -19,7 +19,7 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 
 ## Plan
 
-1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements. 7 Conventions privées. 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
+1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements (fait). 7 Conventions privées. 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
 
 ## Décisions des étapes 2 et 3
 
@@ -53,6 +53,21 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 7. Le gros formulaire est envoyé manuellement (`onSubmit` puis transition) : avec `<form action>`, React vide le formulaire après l'envoi et l'utilisateur perdrait sa saisie en cas d'erreur.
 
 Vérifié à l'étape 5 : 14 tests ciblés (isolation de la liste, de la recherche et des archives, fiche introuvable hors portée, champs interdits au responsable, doublons, liens dangereux, archivage qui retire l'accès, restauration bloquée par un nom repris). Navigateur : création avec validation et saisie conservée, attribution depuis la fiche, historique, vue responsable limitée à ses deux communautés, 404 sur les autres et sur la création, modification par le responsable.
+
+## Décisions de l'étape 6
+
+1. Cycle d'un événement : brouillon, planifié, réalisé ou annulé. Un événement « réalisé » exige un nombre de participants et une date passée ; les jeunes ne dépassent jamais les participants (contrôle Zod et contrainte en base).
+2. Validation : le bilan d'un responsable attend la validation de l'Institut. Une fois validé, le responsable ne peut plus le modifier (règle `peutModifierEvenement`, déjà testée à l'étape 3) ; l'Institut peut le rouvrir. Un événement réalisé saisi par l'Institut est validé d'office. Repasser un événement validé dans un autre statut retire la validation.
+3. Seuls les brouillons se suppriment. Un événement planifié ou réalisé fait partie de l'historique : on le passe en « annulé ».
+4. La communauté organisatrice ne change pas après création, pour ne pas déplacer un historique d'une communauté à une autre.
+5. Heures : Lomé est en UTC toute l'année, la saisie « date et heure » est donc stockée telle quelle en UTC, sans conversion côté navigateur.
+6. Participants : uniquement des nombres agrégés, comme le demande le cahier. Le compte rendu rappelle de ne pas y mettre de données personnelles.
+7. Pièces jointes : stockage privé derrière une interface `Stockage` (pilote local pour le développement, pilote S3 prévu à l'étape 7). Clés générées par le serveur (`evenements/<uuid>/<uuid>`) et vérifiées contre un motif strict, ce qui ferme la traversée de chemin. Type détecté par signature (PDF, PNG, JPEG, WebP, Office), extension cohérente obligatoire, 4 Mo au plus (limite des fonctions Vercel), 10 par événement. Lecture uniquement par `/api/pieces/[id]`, qui repasse par la portée de l'événement et répond 404 hors portée ; réponse en `attachment` sauf images, avec CSP `sandbox`, `nosniff` et `no-store`.
+8. Les envois de fichiers passent par une action serveur ; la limite de corps est portée à 5 Mo dans `next.config.ts`.
+
+Vérifié à l'étape 6 : 13 tests (isolation de la liste, du filtre et de la fiche, déclaration refusée hors portée, saisies incohérentes, cycle déclaration puis validation puis réouverture avec journal, validation d'office, perte de validation, suppression limitée aux brouillons, détection de faux PDF, nom de fichier nettoyé, dépôt et lecture hors portée refusés, suppression effective du fichier, taille maximale, clé forgée). Test de mutation : retirer le filtre de portée sur les pièces jointes fait échouer un test. Navigateur : déclaration par un responsable avec fin calculée et erreur sur les jeunes, faux PDF refusé, vrai PDF servi avec les bons en-têtes, 404 pour un autre responsable sur la fiche, la pièce et la modification, file « à valider » et validation par l'administrateur, affichage mobile.
+
+Limite connue : sur Vercel, le pilote local ne conserve pas les fichiers. Le déploiement attend le pilote S3 de l'étape 7.
 
 ## Ce qui est vérifié et ce qui ne l'est pas
 
