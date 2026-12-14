@@ -1,312 +1,386 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { LIBELLES_TYPE_EVENEMENT } from "@/lib/constantes";
 import type { Rapport } from "./rapports";
-import { libelleGeneration, libelleTranche } from "./rapports";
+import { libelleTranche } from "./rapports";
 
-// Mise en page du rapport PDF, générée côté serveur avec les polices standard (aucun fichier
-// de police à charger, donc aucun accès disque : compatible avec une fonction serverless).
-// Les polices standard couvrent le jeu Windows-1252, suffisant pour le français ; tout
-// caractère hors de ce jeu est remplacé avant d'être écrit.
+// Rapport PDF au format d'un document administratif : A4, marges de 2,5 cm, Times 12 en
+// noir sur fond blanc, sections numérotées, paragraphes justifiés, tableaux à filets.
+// Polices standard du PDF (Times correspond à Times New Roman) : aucun fichier de police
+// à charger, ce qui convient à une fonction serverless. Elles couvrent Windows-1252 ;
+// un caractère hors de ce jeu est remplacé avant d'être écrit.
 
 const A4: [number, number] = [595.28, 841.89];
-const MARGE = 48;
+const MARGE = 70.87; // 2,5 cm
 const LARGEUR = A4[0] - 2 * MARGE;
-const BAS = 56; // réserve pour le pied de page
+const TAILLE = 12;
+const INTERLIGNE = 15;
+const NOIR = rgb(0, 0, 0);
 
-const BLEU = rgb(0, 0, 0x91 / 255);
-const ROUGE = rgb(0xe1 / 255, 0, 0x0f / 255);
-const ENCRE = rgb(0x16 / 255, 0x16 / 255, 0x16 / 255);
-const GRIS = rgb(0x66 / 255, 0x66 / 255, 0x66 / 255);
-const TRAIT = rgb(0xdd / 255, 0xdd / 255, 0xdd / 255);
-const VOILE = rgb(0xec / 255, 0xec / 255, 0xfe / 255);
-const OCRE = rgb(0xb3 / 255, 0x40 / 255, 0);
+// Séparateur de milliers insécable : « 1 780 » ne doit jamais se couper en fin de ligne.
+const INSECABLE = " ";
+const nombre = new Intl.NumberFormat("fr-FR");
+const fmt = { format: (n: number) => nombre.format(n).replace(/[   ]/g, INSECABLE) };
+const fmtMoisAn = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+const fmtJourCourt = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Africa/Lome" });
+const fmtHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lome" });
 
-const fmt = new Intl.NumberFormat("fr-FR");
-const fmtJour = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Africa/Lome" });
+/** « 1er janvier 2026 », « 14 décembre 2026 ». */
+function dateLongue(d: Date, fuseau: "UTC" | "Africa/Lome" = "UTC") {
+  const jour = Number(new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: fuseau }).format(d));
+  const reste = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: fuseau }).format(d);
+  return `${jour === 1 ? "1er" : jour} ${reste}`;
+}
+
+const pourcentage = (part: number, total: number) => `${total > 0 ? fmt.format(Math.round((part / total) * 100)) : "0"}${INSECABLE}%`;
 
 type Colonne = { titre: string; largeur: number; droite?: boolean };
-type Cellule = string | { barre: number };
 
 export async function genererPdfRapport(r: Rapport): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(`${r.titre} | ${r.perimetre}`);
-  doc.setAuthor(r.auteur);
-  doc.setSubject(r.filtres[0]?.valeur ?? "");
-  doc.setCreator("COMMUNAUTÉS+");
-  doc.setProducer("COMMUNAUTÉS+ (pdf-lib)");
+  doc.setTitle(`${r.titre}, ${dateLongue(r.bornes.du)} au ${dateLongue(r.bornes.au)}`);
+  doc.setAuthor(`${r.auteur}, ${r.role}`);
+  doc.setSubject(r.perimetre);
+  doc.setCreator("Institut français du Togo, portail COMMUNAUTÉS+");
+  doc.setProducer("Institut français du Togo");
   doc.setLanguage("fr-FR");
   doc.setCreationDate(r.genereLe);
+  doc.setModificationDate(r.genereLe);
 
-  const normale = await doc.embedFont(StandardFonts.Helvetica);
-  const grasse = await doc.embedFont(StandardFonts.HelveticaBold);
-  const permis = new Set(normale.getCharacterSet());
+  const romain = await doc.embedFont(StandardFonts.TimesRoman);
+  const gras = await doc.embedFont(StandardFonts.TimesRomanBold);
+  const italique = await doc.embedFont(StandardFonts.TimesRomanItalic);
+  const permis = new Set(romain.getCharacterSet());
 
-  /** Ramène le texte au jeu de caractères de la police : espaces fines en espaces, le reste en « ? ». */
   const propre = (t: string) =>
-    [...t.replace(/[   ]/g, " ").replace(/[‐-‒]/g, "-").replace(/…/g, "...")]
-      .map((c) => (permis.has(c.codePointAt(0)!) || c === "\n" ? c : "?"))
+    [...t.replace(/[   ]/g, " ").replace(/[‐-‒]/g, "-")]
+      .map((c) => (permis.has(c.codePointAt(0)!) ? c : "?"))
       .join("");
+  const largeurDe = (t: string, police: PDFFont, taille = TAILLE) => police.widthOfTextAtSize(propre(t), taille);
 
   let page: PDFPage = doc.addPage(A4);
   let y = A4[1] - MARGE;
-
   const nouvellePage = () => {
     page = doc.addPage(A4);
     y = A4[1] - MARGE;
   };
+  /** Passe à la page suivante si la hauteur demandée ne tient plus. */
   const assurer = (hauteur: number) => {
-    if (y - hauteur < BAS) {
+    if (y - hauteur < MARGE) {
       nouvellePage();
       return true;
     }
     return false;
   };
+  const ecrire = (t: string, x: number, police: PDFFont = romain, taille = TAILLE) =>
+    page.drawText(propre(t), { x, y, size: taille, font: police, color: NOIR });
 
-  const texte = (t: string, x: number, yy: number, taille: number, police: PDFFont = normale, couleur = ENCRE) =>
-    page.drawText(propre(t), { x, y: yy, size: taille, font: police, color: couleur });
-
-  const largeurDe = (t: string, taille: number, police: PDFFont) => police.widthOfTextAtSize(propre(t), taille);
-
-  const tronquer = (t: string, taille: number, police: PDFFont, largeur: number) => {
-    if (largeurDe(t, taille, police) <= largeur) return t;
-    let s = t;
-    while (s.length > 1 && largeurDe(`${s}...`, taille, police) > largeur) s = s.slice(0, -1);
-    return `${s.trimEnd()}...`;
-  };
-
-  const couper = (t: string, taille: number, police: PDFFont, largeur: number) => {
+  /** Découpe en lignes ; un mot trop long pour la colonne est coupé, jamais tronqué. */
+  const couper = (t: string, police: PDFFont, largeur: number, taille = TAILLE) => {
     const lignes: string[] = [];
-    for (const paragraphe of t.split("\n")) {
-      let courante = "";
-      for (const mot of paragraphe.split(/\s+/).filter(Boolean)) {
-        const essai = courante ? `${courante} ${mot}` : mot;
-        if (largeurDe(essai, taille, police) <= largeur) courante = essai;
-        else {
-          if (courante) lignes.push(courante);
-          courante = tronquer(mot, taille, police, largeur);
+    let courante = "";
+    // Coupure sur les seules espaces ordinaires : les espaces insécables restent dans le mot.
+    for (const mot of t.split(/[ \t\n]+/).filter(Boolean)) {
+      const essai = courante ? `${courante} ${mot}` : mot;
+      if (largeurDe(essai, police, taille) <= largeur) {
+        courante = essai;
+        continue;
+      }
+      if (courante) lignes.push(courante);
+      courante = "";
+      let reste = mot;
+      while (largeurDe(reste, police, taille) > largeur) {
+        let n = reste.length - 1;
+        while (n > 1 && largeurDe(reste.slice(0, n), police, taille) > largeur) n--;
+        lignes.push(reste.slice(0, n));
+        reste = reste.slice(n);
+      }
+      courante = reste;
+    }
+    if (courante) lignes.push(courante);
+    return lignes.length ? lignes : [""];
+  };
+
+  const paragraphe = (t: string, o: { police?: PDFFont; justifie?: boolean; apres?: number; centre?: boolean; taille?: number } = {}) => {
+    const police = o.police ?? romain;
+    const taille = o.taille ?? TAILLE;
+    const lignes = couper(t, police, LARGEUR, taille);
+    lignes.forEach((l, i) => {
+      assurer(INTERLIGNE);
+      y -= INTERLIGNE;
+      const mots = l.split(" ");
+      if (o.centre) {
+        ecrire(l, MARGE + (LARGEUR - largeurDe(l, police, taille)) / 2, police, taille);
+      } else if ((o.justifie ?? true) && i < lignes.length - 1 && mots.length > 1) {
+        const pleins = mots.reduce((s, m) => s + largeurDe(m, police, taille), 0);
+        const espace = (LARGEUR - pleins) / (mots.length - 1);
+        let x = MARGE;
+        for (const m of mots) {
+          ecrire(m, x, police, taille);
+          x += largeurDe(m, police, taille) + espace;
         }
+      } else {
+        ecrire(l, MARGE, police, taille);
       }
-      lignes.push(courante);
-    }
-    return lignes;
+    });
+    y -= o.apres ?? 8;
   };
 
-  const paragraphe = (t: string, taille = 9, police: PDFFont = normale, couleur = ENCRE, x = MARGE, largeur = LARGEUR) => {
-    const interligne = taille * 1.4;
-    for (const l of couper(t, taille, police, largeur)) {
-      assurer(interligne);
-      y -= interligne;
-      texte(l, x, y + taille * 0.3, taille, police, couleur);
-    }
+  let numero = 0;
+  const section = (titre: string) => {
+    numero++;
+    // Un titre n'est jamais laissé seul en bas de page.
+    assurer(INTERLIGNE * 5);
+    y -= 14;
+    paragraphe(`${numero}. ${titre}`, { police: gras, justifie: false, apres: 8 });
   };
 
-  const titreSection = (t: string, sousTitre?: string) => {
-    assurer(sousTitre ? 70 : 56);
-    y -= 26;
-    page.drawRectangle({ x: MARGE, y: y - 2, width: 3, height: 14, color: ROUGE });
-    texte(t, MARGE + 10, y, 13, grasse);
-    if (sousTitre) {
-      y -= 14;
-      texte(sousTitre, MARGE + 10, y, 8.5, normale, GRIS);
-    }
-    y -= 8;
-  };
+  const filet = (epaisseur: number) => page.drawLine({ start: { x: MARGE, y }, end: { x: MARGE + LARGEUR, y }, thickness: epaisseur, color: NOIR });
 
-  const tableau = (colonnes: Colonne[], lignes: Cellule[][], vide = "Aucune donnée sur la période.", taille = 8.5) => {
-    const hLigne = 17;
-    const entete = () => {
-      y -= hLigne;
+  /** Tableau à filets : cellules sur plusieurs lignes si nécessaire, en-tête répété à chaque page. */
+  const tableau = (colonnes: Colonne[], lignes: string[][], total?: string[]) => {
+    const PAD = 4;
+    const hLigne = 14;
+    const hauteurDe = (cellules: string[], police: PDFFont) =>
+      Math.max(...cellules.map((c, i) => couper(c, police, colonnes[i]!.largeur - 2 * PAD).length)) * hLigne + 6;
+
+    const rangee = (cellules: string[], police: PDFFont) => {
+      const lignesCellules = cellules.map((c, i) => couper(c, police, colonnes[i]!.largeur - 2 * PAD));
+      const haut = y;
       let x = MARGE;
-      for (const c of colonnes) {
-        const t = tronquer(c.titre, 7.5, grasse, c.largeur - 6);
-        texte(t, c.droite ? x + c.largeur - 4 - largeurDe(t, 7.5, grasse) : x + 4, y + 5, 7.5, grasse, GRIS);
-        x += c.largeur;
-      }
-      page.drawLine({ start: { x: MARGE, y }, end: { x: MARGE + LARGEUR, y }, thickness: 0.8, color: ENCRE });
-    };
-    assurer(hLigne * 2);
-    entete();
-    if (lignes.length === 0) {
-      y -= hLigne;
-      texte(vide, MARGE + 4, y + 5, 8.5, normale, GRIS);
-      return;
-    }
-    for (const l of lignes) {
-      if (assurer(hLigne)) entete();
-      y -= hLigne;
-      let x = MARGE;
-      l.forEach((cellule, i) => {
+      lignesCellules.forEach((ls, i) => {
         const c = colonnes[i]!;
-        if (typeof cellule === "string") {
-          const t = tronquer(cellule, taille, normale, c.largeur - 8);
-          texte(t, c.droite ? x + c.largeur - 4 - largeurDe(t, taille, normale) : x + 4, y + 5, taille);
-        } else if (cellule.barre > 0) {
-          // Barre proportionnelle, pleine à 100 % de la valeur maximale du tableau.
-          page.drawRectangle({ x: x + 4, y: y + 4, width: Math.max(1.5, (c.largeur - 8) * cellule.barre), height: 7, color: BLEU });
-        }
+        ls.forEach((l, k) => {
+          y = haut - 3 - (k + 1) * hLigne + 3;
+          ecrire(l, c.droite ? x + c.largeur - PAD - largeurDe(l, police) : x + PAD, police);
+        });
         x += c.largeur;
       });
-      page.drawLine({ start: { x: MARGE, y }, end: { x: MARGE + LARGEUR, y }, thickness: 0.4, color: TRAIT });
+      y = haut - hauteurDe(cellules, police);
+    };
+
+    const entete = () => {
+      filet(0.8);
+      rangee(colonnes.map((c) => c.titre), gras);
+      filet(0.5);
+    };
+
+    assurer(hauteurDe(colonnes.map((c) => c.titre), gras) + hauteurDe(lignes[0] ?? colonnes.map(() => ""), romain) + 4);
+    entete();
+    lignes.forEach((l, i) => {
+      if (assurer(hauteurDe(l, romain) + 2)) entete();
+      rangee(l, romain);
+      if (i < lignes.length - 1) page.drawLine({ start: { x: MARGE, y }, end: { x: MARGE + LARGEUR, y }, thickness: 0.25, color: rgb(0.6, 0.6, 0.6) });
+    });
+    if (total) {
+      if (assurer(hauteurDe(total, gras) + 2)) entete();
+      filet(0.5);
+      rangee(total, gras);
     }
+    filet(0.8);
+    y -= 10;
   };
 
-  // En-tête : bandeau tricolore, marque, titre et périmètre.
-  page.drawRectangle({ x: 0, y: A4[1] - 6, width: A4[0] / 3, height: 6, color: BLEU });
-  page.drawRectangle({ x: (A4[0] * 2) / 3, y: A4[1] - 6, width: A4[0] / 3, height: 6, color: ROUGE });
-  y -= 6;
-  page.drawRectangle({ x: MARGE, y: y - 16, width: 22, height: 22, color: ROUGE });
-  texte("C+", MARGE + 3.5, y - 9, 11, grasse, rgb(1, 1, 1));
-  texte("COMMUNAUTÉS+", MARGE + 30, y - 3, 10, grasse, BLEU);
-  texte("Institut français du Togo", MARGE + 30, y - 14, 8, normale, GRIS);
-  const mention = "Document interne";
-  texte(mention, MARGE + LARGEUR - largeurDe(mention, 8, grasse), y - 3, 8, grasse, ROUGE);
-  y -= 52;
-  for (const l of couper(r.titre.toUpperCase(), 22, grasse, LARGEUR)) {
-    texte(l, MARGE, y, 22, grasse);
-    y -= 26;
-  }
-  paragraphe(r.perimetre, 12, normale, BLEU);
-  y -= 8;
+  const debut = dateLongue(r.bornes.du);
+  const fin = dateLongue(r.bornes.au);
+  const a = r.actuel;
+  const p = r.precedent;
+  const pluriel = (n: number, mot: string, motPluriel = `${mot}s`) => `${fmt.format(n)} ${n > 1 ? motPluriel : mot}`;
 
-  // Cartouche : génération et filtres, comme l'exige le cahier des charges.
-  const meta = [{ libelle: "Généré le", valeur: libelleGeneration(r) }, ...r.filtres];
-  const hMeta = meta.reduce((h, m) => h + couper(m.valeur, 8.5, normale, LARGEUR - 130).length * 12, 0) + 16;
-  page.drawRectangle({ x: MARGE, y: y - hMeta, width: LARGEUR, height: hMeta, color: VOILE });
-  y -= 8;
-  for (const m of meta) {
-    const lignes = couper(m.valeur, 8.5, normale, LARGEUR - 130);
-    texte(m.libelle, MARGE + 10, y - 9, 8.5, grasse, BLEU);
-    lignes.forEach((l, i) => texte(l, MARGE + 120, y - 9 - i * 12, 8.5));
-    y -= lignes.length * 12;
-  }
-  y -= 18;
+  // En-tête du document.
+  y -= TAILLE;
+  ecrire("Institut français du Togo", MARGE, gras);
+  const lieuDate = `Lomé, le ${dateLongue(r.genereLe, "Africa/Lome")}`;
+  ecrire(lieuDate, MARGE + LARGEUR - largeurDe(lieuDate, romain));
+  y -= INTERLIGNE;
+  ecrire("Portail des communautés technologiques", MARGE, italique);
+  y -= 64;
 
-  // Indicateurs clés : quatre cartouches.
-  const cartes = [
-    { libelle: "Événements comptés", valeur: r.actuel.evenements, avant: r.precedent.evenements },
-    { libelle: "Participations cumulées", valeur: r.actuel.participants, avant: r.precedent.participants },
-    { libelle: "Jeunes bénéficiaires", valeur: r.actuel.jeunes, avant: r.precedent.jeunes },
-    { libelle: "Communautés actives", valeur: r.communautes.actives, avant: null as number | null, detail: `${fmt.format(r.actuel.communautesActives)} avec un événement` },
+  paragraphe(r.titre.replace(/^./, (c) => c.toUpperCase()), { police: gras, centre: true, taille: 16, apres: 4 });
+  y -= 4;
+  paragraphe(r.perimetre, { police: italique, centre: true, apres: 0 });
+  paragraphe(`Période du ${debut} au ${fin}`, { centre: true, apres: 14 });
+  filet(0.8);
+  y -= 10;
+
+  // Introduction et critères.
+  paragraphe(
+    `Le présent rapport rend compte de l'activité des communautés technologiques partenaires de l'Institut français du Togo pour la période du ${debut} au ${fin}. ` +
+      `Il a été établi le ${dateLongue(r.genereLe, "Africa/Lome")} à ${fmtHeure.format(r.genereLe)} (heure de Lomé) par ${r.auteur}, ${r.toutesCommunautes || r.role.startsWith("Institut") ? "pour l'Institut français du Togo" : "responsable de communauté"}, ` +
+      `à partir des bilans d'événements enregistrés dans le portail COMMUNAUTÉS+.`,
+  );
+  const valeurFiltre = (libelle: string) => r.filtres.find((x) => x.libelle === libelle)?.valeur ?? "";
+  const criteres: string[][] = [
+    ["Périmètre", r.perimetre],
+    ["Domaine", valeurFiltre("Domaine")],
+    ["Type d'événement", valeurFiltre("Type d'événement")],
+    [
+      "Événements pris en compte",
+      r.inclureAttente
+        ? "Événements réalisés, que leur bilan ait été validé par l'Institut ou soit en attente de validation"
+        : "Événements réalisés dont le bilan a été validé par l'Institut",
+    ],
   ];
-  const lCarte = (LARGEUR - 3 * 8) / 4;
-  assurer(70);
-  cartes.forEach((c, i) => {
-    const x = MARGE + i * (lCarte + 8);
-    page.drawRectangle({ x, y: y - 62, width: lCarte, height: 62, borderColor: TRAIT, borderWidth: 0.8 });
-    page.drawRectangle({ x, y: y - 62, width: 2.5, height: 62, color: BLEU });
-    texte(tronquer(c.libelle.toUpperCase(), 6.8, grasse, lCarte - 14), x + 9, y - 14, 6.8, grasse, GRIS);
-    texte(fmt.format(c.valeur), x + 9, y - 38, 20, grasse, BLEU);
-    const detail = c.detail ?? (c.avant === null ? "" : c.avant === 0 ? "Période préc. : aucune donnée" : `Période préc. : ${fmt.format(c.avant)}`);
-    texte(tronquer(detail, 6.8, normale, lCarte - 14), x + 9, y - 53, 6.8, normale, GRIS);
-  });
-  y -= 70;
-  if (r.actuel.enAttente > 0 && !r.filtres.some((f) => f.libelle === "Bilans retenus" && f.valeur.startsWith("Validés et"))) {
-    paragraphe(
-      `${fmt.format(r.actuel.enAttente)} bilan${r.actuel.enAttente > 1 ? "s" : ""} réalisé${r.actuel.enAttente > 1 ? "s" : ""} sur la période ${r.actuel.enAttente > 1 ? "attendent" : "attend"} encore la validation de l'Institut et n'${r.actuel.enAttente > 1 ? "entrent" : "entre"} pas dans ces chiffres.`,
-      8.5,
-      normale,
-      OCRE,
-    );
+  paragraphe("Le rapport repose sur les critères suivants :", { justifie: false, apres: 2 });
+  for (const [libelle, valeur] of criteres) {
+    // Première ligne après le libellé en gras, lignes suivantes alignées sur le libellé.
+    const tete = `${libelle} : `;
+    const decalage = largeurDe(tete, gras);
+    const mots = valeur!.split(" ");
+    let premiere = "";
+    while (mots.length && largeurDe(premiere ? `${premiere} ${mots[0]}` : mots[0]!, romain) <= LARGEUR - 20 - decalage) {
+      premiere = premiere ? `${premiere} ${mots.shift()}` : mots.shift()!;
+    }
+    const suite = mots.length ? couper(mots.join(" "), romain, LARGEUR - 20) : [];
+    assurer(INTERLIGNE * (1 + suite.length));
+    y -= INTERLIGNE;
+    ecrire("•", MARGE + 6);
+    ecrire(tete, MARGE + 20, gras);
+    ecrire(premiere, MARGE + 20 + decalage);
+    for (const l of suite) {
+      y -= INTERLIGNE;
+      ecrire(l, MARGE + 20);
+    }
   }
-  if (r.actuel.sansJeunes > 0) {
-    paragraphe(`${fmt.format(r.actuel.sansJeunes)} événement(s) compté(s) sans effectif « jeunes » renseigné : ce total est un minimum.`, 8.5, normale, GRIS);
-  }
+  y -= 8;
 
-  // Évolution temporelle.
-  const maxSerie = Math.max(1, ...r.serie.map((s) => s.participants));
-  titreSection(`Évolution par ${r.granularite}`, "Barre : participations de la tranche, rapportées au maximum de la période.");
+  // 1. Synthèse.
+  section("Synthèse");
+  paragraphe(
+    a.evenements === 0
+      ? "Aucun événement répondant à ces critères n'a été enregistré sur la période."
+      : `Sur la période, ${pluriel(a.evenements, "événement")} ${a.evenements > 1 ? "ont été réalisés" : "a été réalisé"}, pour un total de ${pluriel(a.participants, "participation")}, ` +
+          `dont ${pluriel(a.jeunes, "jeune bénéficiaire", "jeunes bénéficiaires")} (${pourcentage(a.jeunes, a.participants)}). ` +
+          `Le périmètre compte ${pluriel(r.communautes.actives, "communauté active", "communautés actives")}, dont ${fmt.format(a.communautesActives)} ${a.communautesActives > 1 ? "ont" : "a"} organisé au moins un événement.`,
+  );
+  const enTetePeriode = (du: Date, au: Date) => `Du ${fmtJourCourt.format(du)} au ${fmtJourCourt.format(au)}`;
   tableau(
     [
-      { titre: r.granularite === "mois" ? "Mois" : "Semaine", largeur: 150 },
-      { titre: "Événements", largeur: 70, droite: true },
-      { titre: "Participations", largeur: 80, droite: true },
-      { titre: "", largeur: LARGEUR - 300 },
+      { titre: "Indicateur", largeur: LARGEUR - 220 },
+      { titre: enTetePeriode(r.bornes.du, r.bornes.au), largeur: 110, droite: true },
+      { titre: enTetePeriode(r.bornes.precedentDu, r.bornes.precedentAu), largeur: 110, droite: true },
     ],
-    r.serie.map((s) => [libelleTranche(s.debut, r.granularite), fmt.format(s.evenements), fmt.format(s.participants), { barre: s.participants / maxSerie }]),
+    [
+      ["Événements réalisés", fmt.format(a.evenements), fmt.format(p.evenements)],
+      ["Participations cumulées", fmt.format(a.participants), fmt.format(p.participants)],
+      ["Dont jeunes bénéficiaires", fmt.format(a.jeunes), fmt.format(p.jeunes)],
+      ["Communautés ayant organisé au moins un événement", fmt.format(a.communautesActives), fmt.format(p.communautesActives)],
+    ],
+  );
+  paragraphe("La dernière colonne porte sur la période de même durée qui précède immédiatement la période étudiée.", { police: italique });
+  if (a.enAttente > 0 && !r.inclureAttente) {
+    paragraphe(
+      a.enAttente > 1
+        ? `Par ailleurs, ${fmt.format(a.enAttente)} événements réalisés sur la période attendent la validation de leur bilan par l'Institut ; ils ne sont pas comptés dans ce rapport.`
+        : "Par ailleurs, un événement réalisé sur la période attend la validation de son bilan par l'Institut ; il n'est pas compté dans ce rapport.",
+    );
+  }
+  if (a.sansJeunes > 0) {
+    paragraphe(
+      `L'effectif des jeunes bénéficiaires n'a pas été renseigné pour ${pluriel(a.sansJeunes, "événement")} : le nombre de jeunes indiqué constitue donc un minimum.`,
+    );
+  }
+
+  // 2. Évolution.
+  section(r.granularite === "mois" ? "Évolution mensuelle" : "Évolution hebdomadaire");
+  tableau(
+    [
+      { titre: r.granularite === "mois" ? "Mois" : "Semaine", largeur: LARGEUR - 220 },
+      { titre: "Événements", largeur: 110, droite: true },
+      { titre: "Participations", largeur: 110, droite: true },
+    ],
+    r.serie.map((s) => [
+      r.granularite === "mois" ? fmtMoisAn.format(new Date(`${s.debut}T00:00:00Z`)).replace(/^./, (c) => c.toUpperCase()) : libelleTranche(s.debut, "semaine").replace(/^./, (c) => c.toUpperCase()),
+      fmt.format(s.evenements),
+      fmt.format(s.participants),
+    ]),
+    ["Total", fmt.format(a.evenements), fmt.format(a.participants)],
   );
 
-  const repartition = (titre: string, sousTitre: string, lignes: { nom: string; evenements: number; participants: number }[]) => {
-    const max = Math.max(1, ...lignes.map((l) => l.evenements));
-    titreSection(titre, sousTitre);
+  // 3. Domaines.
+  section("Répartition par domaine");
+  if (r.parDomaine.length === 0) paragraphe("Aucun événement n'est à répartir sur la période.");
+  else {
+    paragraphe(
+      "Une communauté pouvant relever de plusieurs domaines, un même événement est compté pour chacun d'eux. Les lignes de ce tableau ne s'additionnent donc pas.",
+    );
     tableau(
       [
-        { titre: "Libellé", largeur: 170 },
-        { titre: "Événements", largeur: 70, droite: true },
-        { titre: "Participations", largeur: 80, droite: true },
-        { titre: "", largeur: LARGEUR - 320 },
+        { titre: "Domaine", largeur: LARGEUR - 220 },
+        { titre: "Événements", largeur: 110, droite: true },
+        { titre: "Participations", largeur: 110, droite: true },
       ],
-      lignes.map((l) => [l.nom, fmt.format(l.evenements), fmt.format(l.participants), { barre: l.evenements / max }]),
+      r.parDomaine.map((d) => [d.domaine, fmt.format(d.evenements), fmt.format(d.participants)]),
     );
-  };
-  repartition(
-    "Répartition par domaine",
-    "Un événement compte pour chacun des domaines de sa communauté.",
-    r.parDomaine.map((d) => ({ nom: d.domaine, evenements: d.evenements, participants: d.participants })),
-  );
-  repartition(
-    "Types d'événements",
-    "Nombre d'événements comptés par type.",
-    r.parType.map((t) => ({ nom: LIBELLES_TYPE_EVENEMENT[t.type], evenements: t.evenements, participants: t.participants })),
-  );
-
-  titreSection("Par communauté");
-  tableau(
-    [
-      { titre: "Communauté", largeur: LARGEUR - 230 },
-      { titre: "Événements", largeur: 70, droite: true },
-      { titre: "Participations", largeur: 80, droite: true },
-      { titre: "Jeunes", largeur: 80, droite: true },
-    ],
-    r.parCommunaute.map((c) => [c.nom, fmt.format(c.evenements), fmt.format(c.participants), fmt.format(c.jeunes)]),
-  );
-
-  titreSection("Événements comptés", r.tronque ? `Liste limitée aux ${fmt.format(r.evenements.length)} premiers événements ; les totaux restent complets.` : undefined);
-  tableau(
-    [
-      { titre: "Date", largeur: 50 },
-      { titre: "Communauté", largeur: 120 },
-      { titre: "Événement", largeur: LARGEUR - 50 - 120 - 56 - 44 - 36 - 48 },
-      { titre: "Type", largeur: 56 },
-      { titre: "Particip.", largeur: 44, droite: true },
-      { titre: "Jeunes", largeur: 36, droite: true },
-      { titre: "Bilan", largeur: 48 },
-    ],
-    r.evenements.map((e) => [
-      fmtJour.format(e.debut),
-      e.communaute,
-      e.titre,
-      LIBELLES_TYPE_EVENEMENT[e.type],
-      e.participants === null ? "" : fmt.format(e.participants),
-      e.jeunes === null ? "n. r." : fmt.format(e.jeunes),
-      e.valideLe ? "Validé" : "En attente",
-    ]),
-    "Aucun événement compté sur la période.",
-    7.6,
-  );
-
-  titreSection("Définitions et limites");
-  for (const d of r.definitions) {
-    assurer(30);
-    y -= 6;
-    paragraphe(d.terme, 9, grasse);
-    paragraphe(d.definition, 8.5, normale, GRIS);
   }
-  y -= 6;
-  paragraphe(
-    "Les chiffres sont calculés au moment de la génération à partir des bilans enregistrés dans COMMUNAUTÉS+, dans la limite des droits de la personne qui génère le rapport. Ils reposent sur les déclarations des responsables de communauté. « n. r. » : non renseigné.",
-    8.5,
-    normale,
-    GRIS,
-  );
 
-  // Pied de page, une fois le nombre de pages connu.
-  const pages = doc.getPages();
-  pages.forEach((p, i) => {
-    p.drawLine({ start: { x: MARGE, y: 36 }, end: { x: A4[0] - MARGE, y: 36 }, thickness: 0.5, color: TRAIT });
-    p.drawText(propre("COMMUNAUTÉS+ · Institut français du Togo · document interne, ne pas diffuser"), { x: MARGE, y: 24, size: 7, font: normale, color: GRIS });
-    const n = `Page ${i + 1} / ${pages.length}`;
-    p.drawText(n, { x: A4[0] - MARGE - normale.widthOfTextAtSize(n, 7), y: 24, size: 7, font: normale, color: GRIS });
-  });
+  // 4. Types.
+  section("Répartition par type d'événement");
+  if (r.parType.length === 0) paragraphe("Aucun événement n'est à répartir sur la période.");
+  else
+    tableau(
+      [
+        { titre: "Type d'événement", largeur: LARGEUR - 270 },
+        { titre: "Événements", largeur: 90, droite: true },
+        { titre: "Part", largeur: 70, droite: true },
+        { titre: "Participations", largeur: 110, droite: true },
+      ],
+      r.parType.map((t) => [LIBELLES_TYPE_EVENEMENT[t.type], fmt.format(t.evenements), pourcentage(t.evenements, a.evenements), fmt.format(t.participants)]),
+      ["Total", fmt.format(a.evenements), a.evenements > 0 ? "100 %" : "0 %", fmt.format(a.participants)],
+    );
+
+  // 5. Communautés.
+  section("Activité par communauté");
+  if (r.parCommunaute.length === 0) paragraphe("Aucune communauté n'a organisé d'événement sur la période.");
+  else
+    tableau(
+      [
+        { titre: "Communauté", largeur: LARGEUR - 270 },
+        { titre: "Événements", largeur: 80, droite: true },
+        { titre: "Participations", largeur: 100, droite: true },
+        { titre: "Jeunes", largeur: 90, droite: true },
+      ],
+      r.parCommunaute.map((c) => [c.nom, fmt.format(c.evenements), fmt.format(c.participants), fmt.format(c.jeunes)]),
+      ["Total", fmt.format(a.evenements), fmt.format(a.participants), fmt.format(a.jeunes)],
+    );
+
+  // 6. Liste.
+  section("Liste des événements");
+  if (r.evenements.length === 0) paragraphe("Aucun événement n'a été retenu sur la période.");
+  else {
+    const notes = ["Les événements sont classés par date."];
+    if (r.evenements.some((e) => e.jeunes === null)) notes.push("Une case vide dans la colonne « Jeunes » signifie que l'effectif n'a pas été renseigné.");
+    if (r.inclureAttente && r.evenements.some((e) => !e.valideLe)) notes.push("Un astérisque signale un événement dont le bilan est en attente de validation.");
+    if (r.tronque) notes.push(`La liste est limitée aux ${fmt.format(r.evenements.length)} premiers événements ; les totaux des sections précédentes restent complets.`);
+    paragraphe(notes.join(" "));
+    tableau(
+      [
+        { titre: "Date", largeur: 64 },
+        { titre: "Communauté", largeur: 118 },
+        { titre: "Intitulé", largeur: LARGEUR - 64 - 118 - 80 - 46 },
+        { titre: "Participations", largeur: 80, droite: true },
+        { titre: "Jeunes", largeur: 46, droite: true },
+      ],
+      r.evenements.map((e) => [
+        fmtJourCourt.format(e.debut),
+        e.communaute,
+        `${e.titre}${r.inclureAttente && !e.valideLe ? " *" : ""}`,
+        e.participants === null ? "" : fmt.format(e.participants),
+        e.jeunes === null ? "" : fmt.format(e.jeunes),
+      ]),
+    );
+  }
+
+  // 7. Méthode.
+  section("Méthodologie et définitions");
+  for (const d of r.definitions) {
+    assurer(INTERLIGNE * 3);
+    paragraphe(d.terme, { police: gras, justifie: false, apres: 0 });
+    paragraphe(d.definition, { apres: 6 });
+  }
+  paragraphe(
+    "Les données proviennent des bilans déclarés par les responsables de communauté et enregistrés dans le portail COMMUNAUTÉS+. " +
+      "Elles sont arrêtées à la date d'établissement du présent rapport et limitées au périmètre auquel son auteur a accès.",
+  );
 
   return doc.save();
 }

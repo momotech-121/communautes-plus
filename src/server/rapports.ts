@@ -63,7 +63,10 @@ export async function chargerRapport(db: Db, acteur: Acteur, f: FiltresRapport, 
       ? "Toutes les communautés partenaires"
       : mesCommunautes.length === 1
         ? mesCommunautes[0]!.nom
-        : `Communautés de ${nomAuteur} : ${mesCommunautes.map((c) => c.nom).join(", ")}`;
+        : `Communautés ${mesCommunautes
+            .map((c) => c.nom)
+            .join(", ")
+            .replace(/, ([^,]*)$/, " et $1")}`;
 
   return {
     titre: "Rapport d'activité des communautés",
@@ -73,6 +76,15 @@ export async function chargerRapport(db: Db, acteur: Acteur, f: FiltresRapport, 
     perimetre,
     filtres: libellesFiltres(f, nomCommunaute),
     granularite: f.periode.granularite,
+    // Bornes incluses, pour les écrire en toutes lettres (« du 1er janvier au 31 décembre »).
+    bornes: {
+      du: f.periode.du,
+      au: new Date(f.periode.au.getTime() - 86_400_000),
+      precedentDu: f.periode.precedente.du,
+      precedentAu: new Date(f.periode.precedente.au.getTime() - 86_400_000),
+    },
+    toutesCommunautes: !nomCommunaute && estAdmin(acteur),
+    inclureAttente: f.inclureAttente,
     ...indicateurs,
     parCommunaute,
     evenements: liste.slice(0, MAX_EVENEMENTS_RAPPORT),

@@ -182,10 +182,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
         </div>
         <div className="flex flex-col gap-10 p-6 sm:p-10">
           <header>
-            <div className="flex items-start justify-between gap-4">
-              <p className="surtitre text-bleu">COMMUNAUTÉS+ · Institut français du Togo</p>
-              <p className="surtitre text-rouge">Document interne</p>
-            </div>
+            <p className="surtitre text-bleu">COMMUNAUTÉS+ · Institut français du Togo</p>
             <h2 className="titre-affiche mt-4 text-3xl sm:text-4xl">{r.titre}</h2>
             <p className="mt-1 text-lg text-bleu">{r.perimetre}</p>
             <dl className="mt-6 grid gap-x-6 gap-y-2 bg-bleu-voile p-4 text-sm sm:grid-cols-[10rem_1fr]">

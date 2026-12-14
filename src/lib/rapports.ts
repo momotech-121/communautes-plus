@@ -85,7 +85,7 @@ export const DEFINITIONS_INDICATEURS: { terme: string; definition: string }[] = 
   {
     terme: "Événement compté",
     definition:
-      "Événement au statut « réalisé » dont la date de début tombe dans la période, et dont le bilan a été validé par l'Institut (ou en attente, si l'option est cochée). Les brouillons, événements planifiés et annulés ne comptent pas.",
+      "Événement au statut « réalisé » dont la date de début tombe dans la période et dont le bilan a été validé par l'Institut. Lorsque le rapport l'indique dans ses critères, les bilans en attente de validation sont également retenus. Les brouillons, les événements planifiés et les événements annulés ne sont jamais comptés.",
   },
   {
     terme: "Participations cumulées",
@@ -98,7 +98,7 @@ export const DEFINITIONS_INDICATEURS: { terme: string; definition: string }[] = 
   },
   {
     terme: "Communautés actives",
-    definition: "Communautés non archivées au statut « active » dans le périmètre, à la date de génération.",
+    definition: "Communautés non archivées au statut « active » dans le périmètre, à la date d'établissement du rapport.",
   },
   {
     terme: "Répartition par domaine",
