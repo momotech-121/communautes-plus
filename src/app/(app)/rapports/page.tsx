@@ -17,9 +17,8 @@ const fmtJour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short
 const APERCU_EVENEMENTS = 25;
 
 const DESCRIPTION_FORMAT: Record<FormatExport, string> = {
-  pdf: "Document mis en page, filtres et définitions inclus",
-  synthese: "Indicateurs, séries et répartitions, pour un tableur",
-  evenements: "Une ligne par événement compté",
+  pdf: "Document à imprimer ou à transmettre, sections numérotées et méthodologie",
+  excel: "Sept feuilles mises en forme : synthèse, évolution, répartitions, liste filtrable",
 };
 
 export default async function PageRapports({ searchParams }: { searchParams: Promise<ParametresRapport> }) {
@@ -149,7 +148,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
         <h2 id="titre-exports" className="surtitre mb-3 text-gris">
           Exporter ce rapport
         </h2>
-        <ul className="grid gap-3 2xl:grid-cols-3">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {(Object.keys(FORMATS_EXPORT) as FormatExport[]).map((format, i) => (
             <li key={format}>
               <a
@@ -339,8 +338,8 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
             {r.evenements.length > APERCU_EVENEMENTS && (
               <p className="mt-2 text-sm text-gris">
                 Aperçu limité aux {APERCU_EVENEMENTS} premiers. Les {fmt.format(r.evenements.length)} événements figurent dans le PDF et dans{" "}
-                <a href={lienExport("evenements")} className="lien">
-                  l&apos;export CSV des événements
+                <a href={lienExport("excel")} className="lien">
+                  le classeur Excel
                 </a>
                 .
               </p>

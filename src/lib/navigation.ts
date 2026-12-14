@@ -23,7 +23,7 @@ export const RACCOURCIS: readonly Raccourci[] = [
   { href: "/conventions?statut=expire_bientot", libelle: "Conventions à échéance", motsCles: "expiration alerte renouveler", roles: ["admin"] },
   { href: "/communautes/nouvelle", libelle: "Nouvelle communauté", motsCles: "créer ajouter répertoire", roles: ["admin"] },
   { href: "/utilisateurs/nouveau", libelle: "Créer un compte", motsCles: "nouveau utilisateur responsable inviter", roles: ["admin"] },
-  { href: "/rapports?periode=trimestre", libelle: "Rapport du trimestre", motsCles: "export pdf csv bilan statistiques", roles: ["admin", "responsable"] },
+  { href: "/rapports?periode=trimestre", libelle: "Rapport du trimestre", motsCles: "export pdf excel xlsx bilan statistiques", roles: ["admin", "responsable"] },
   { href: "/mot-de-passe", libelle: "Changer mon mot de passe", motsCles: "sécurité compte", roles: ["admin", "responsable"] },
 ];
 

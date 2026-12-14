@@ -24,8 +24,7 @@ export type FiltresRapport = {
 
 export const FORMATS_EXPORT = {
   pdf: { libelle: "Rapport PDF", extension: "pdf" },
-  synthese: { libelle: "Synthèse CSV", extension: "csv" },
-  evenements: { libelle: "Événements CSV", extension: "csv" },
+  excel: { libelle: "Classeur Excel", extension: "xlsx" },
 } as const;
 export type FormatExport = keyof typeof FORMATS_EXPORT;
 
@@ -80,7 +79,7 @@ export function libellesFiltres(f: FiltresRapport, nomCommunaute?: string): { li
   ];
 }
 
-/** Définitions imprimées dans chaque rapport et dans la synthèse CSV. */
+/** Définitions imprimées dans chaque rapport et dans le classeur Excel. */
 export const DEFINITIONS_INDICATEURS: { terme: string; definition: string }[] = [
   {
     terme: "Événement compté",

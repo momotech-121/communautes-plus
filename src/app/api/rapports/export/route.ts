@@ -4,7 +4,7 @@ import { listerCommunautesCourtes } from "@/server/communautes";
 import { exporterRapport } from "@/server/rapports";
 import { acteurCourant } from "@/server/session";
 
-// Export du rapport en PDF ou en CSV, avec les filtres de l'écran. Les chiffres passent par
+// Export du rapport en PDF ou en classeur Excel, avec les filtres de l'écran. Les chiffres passent par
 // le même service que la page, dans la même portée : un responsable n'exporte que ses
 // communautés, quel que soit l'identifiant placé dans l'URL. Chaque export est journalisé.
 

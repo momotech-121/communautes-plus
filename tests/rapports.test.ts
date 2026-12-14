@@ -7,7 +7,9 @@ import type { Db } from "@/db/types";
 import { chargerActeur, type Acteur } from "@/lib/authz";
 import { lireFiltresRapport, parametresRapport } from "@/lib/rapports";
 import { listerCommunautesCourtes } from "@/server/communautes";
-import { chargerRapport, csvEvenements, exporterRapport } from "@/server/rapports";
+import { chargerRapport, exporterRapport } from "@/server/rapports";
+import { genererXlsxRapport } from "@/server/rapports-xlsx";
+import { crc32 } from "@/server/xlsx";
 import { creerBaseDeTest } from "./helpers/test-db";
 
 let db: Db;
@@ -92,8 +94,10 @@ describe("isolation des rapports", () => {
     const r = await chargerRapport(db, resp1, filtresDe({}, permises), MAINTENANT);
     expect(r.evenements.length).toBeGreaterThan(0);
     expect(r.evenements.every((e) => nomsResp1.includes(e.communaute))).toBe(true);
-    const csv = csvEvenements(r);
-    for (const nom of nomsAutres) expect(csv).not.toContain(nom);
+    // L'archive n'est pas compressée : le texte XML des feuilles se lit directement.
+    const classeur = new TextDecoder().decode(genererXlsxRapport(r));
+    for (const nom of nomsResp1) expect(classeur).toContain(nom);
+    for (const nom of nomsAutres) expect(classeur).not.toContain(nom);
     expect(r.perimetre).not.toContain("Toutes les communautés");
   });
 
@@ -117,26 +121,68 @@ describe("exports", () => {
     expect(relu.getTitle()).toContain("Rapport d'activité");
   });
 
-  it("neutralise les formules dans le CSV et ajoute le BOM", async () => {
+  it("produit un classeur Excel valide : archive intègre, sept feuilles, styles", async () => {
     const permises = await listerCommunautesCourtes(db, resp1);
-    const { contenu } = await exporterRapport(db, resp1, filtresDe({}, permises), "evenements", MAINTENANT);
-    const csv = contenu as string;
-    expect(csv.startsWith("﻿Date;Heure;Communauté")).toBe(true);
-    expect(csv).toContain(`"'=HYPERLINK(""http://exemple.invalid"") Fusée 🚀 Lomé"`);
-    expect(csv).not.toMatch(/;=HYPERLINK/);
+    const { contenu, type, nom } = await exporterRapport(db, resp1, filtresDe({}, permises), "excel", MAINTENANT);
+    expect(type).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    expect(nom).toMatch(/\.xlsx$/);
+    const entrees = lireZip(contenu);
+    expect(entrees.map((e) => e.nom)).toEqual(
+      expect.arrayContaining(["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/styles.xml", "xl/_rels/workbook.xml.rels", "xl/worksheets/sheet7.xml"]),
+    );
+    for (const e of entrees) expect(crc32(e.octets)).toBe(e.crc);
+    const classeur = new TextDecoder().decode(entrees.find((e) => e.nom === "xl/workbook.xml")!.octets);
+    expect([...classeur.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(["Synthèse", "Évolution", "Domaines", "Types", "Communautés", "Événements", "Méthodologie"]);
+    const liste = new TextDecoder().decode(entrees.find((e) => e.nom === "xl/worksheets/sheet6.xml")!.octets);
+    expect(liste).toMatch(/<autoFilter ref="A5:I\d+"\/>/);
+    expect(liste).toContain('state="frozen"');
+  });
+
+  it("écrit une formule de l'utilisateur comme du texte, jamais comme une formule", async () => {
+    const permises = await listerCommunautesCourtes(db, resp1);
+    const { contenu } = await exporterRapport(db, resp1, filtresDe({}, permises), "excel", MAINTENANT);
+    const liste = new TextDecoder().decode(lireZip(contenu).find((e) => e.nom === "xl/worksheets/sheet6.xml")!.octets);
+    expect(liste).toContain(`t="inlineStr"><is><t xml:space="preserve">=HYPERLINK(&quot;http://exemple.invalid&quot;) Fusée 🚀 Lomé</t>`);
+    expect(liste).not.toContain("<f>");
   });
 
   it("journalise chaque export avec son format et ses filtres, sans contenu", async () => {
     const permises = await listerCommunautesCourtes(db, admin);
-    await exporterRapport(db, admin, filtresDe({ domaine: "Cybersécurité" }, permises), "synthese", MAINTENANT);
+    await exporterRapport(db, admin, filtresDe({ domaine: "Cybersécurité" }, permises), "excel", MAINTENANT);
     const lignes = await db
       .select()
       .from(auditLogs)
       .where(and(eq(auditLogs.action, "rapport.exporte"), eq(auditLogs.actorId, admin.id)));
     expect(lignes).toHaveLength(1);
-    expect(lignes[0]!.metadata).toMatchObject({ format: "synthese", filtres: ["domaine"], attente: false });
+    expect(lignes[0]!.metadata).toMatchObject({ format: "excel", filtres: ["domaine"], attente: false });
     expect(JSON.stringify(lignes[0]!.metadata)).not.toContain("Cybersécurité Lomé");
     const parResp = await db.select().from(auditLogs).where(and(eq(auditLogs.action, "rapport.exporte"), eq(auditLogs.actorId, resp1.id)));
-    expect(parResp.map((l) => l.metadata.format).sort()).toEqual(["evenements", "pdf"]);
+    expect(parResp.map((l) => l.metadata.format).sort()).toEqual(["excel", "excel", "pdf"]);
   });
 });
+
+/** Lecteur zip minimal (entrées stockées) : parcourt le répertoire central. */
+function lireZip(contenu: Uint8Array) {
+  const v = new DataView(contenu.buffer, contenu.byteOffset, contenu.byteLength);
+  let fin = contenu.length - 22;
+  while (fin >= 0 && v.getUint32(fin, true) !== 0x06054b50) fin--;
+  expect(fin).toBeGreaterThanOrEqual(0);
+  const nombre = v.getUint16(fin + 10, true);
+  let p = v.getUint32(fin + 16, true);
+  const entrees: { nom: string; crc: number; octets: Uint8Array }[] = [];
+  for (let i = 0; i < nombre; i++) {
+    expect(v.getUint32(p, true)).toBe(0x02014b50);
+    const crc = v.getUint32(p + 16, true);
+    const taille = v.getUint32(p + 20, true);
+    const lNom = v.getUint16(p + 28, true);
+    const lExtra = v.getUint16(p + 30, true);
+    const lCom = v.getUint16(p + 32, true);
+    const local = v.getUint32(p + 42, true);
+    const nom = new TextDecoder().decode(contenu.slice(p + 46, p + 46 + lNom));
+    expect(v.getUint32(local, true)).toBe(0x04034b50);
+    const donnees = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+    entrees.push({ nom, crc, octets: contenu.slice(donnees, donnees + taille) });
+    p += 46 + lNom + lExtra + lCom;
+  }
+  return entrees;
+}
