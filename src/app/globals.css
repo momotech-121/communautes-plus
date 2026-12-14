@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Jeu de couleurs provisoire, à confirmer avec l'identité visuelle retenue. */
+@theme {
+  --color-encre: #14110f;
+  --color-papier: #faf8f5;
+  --color-accent: #c8102e;
+  --color-trait: #e4dfd8;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  background: var(--color-papier);
+  color: var(--color-encre);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
