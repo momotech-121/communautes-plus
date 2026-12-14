@@ -47,6 +47,7 @@ export const DEFINITIONS_AUDIT: Record<string, Definition> = {
   "convention.restauree": { libelle: "Convention restaurée", categorie: "conventions" },
   "reglages.seuils_alerte": { libelle: "Seuils d'alerte modifiés", categorie: "reglages" },
   "journal.exporte": { libelle: "Journal exporté", categorie: "reglages" },
+  "rapport.exporte": { libelle: "Rapport exporté", categorie: "reglages" },
 };
 
 export const libelleAction = (action: string) => DEFINITIONS_AUDIT[action]?.libelle ?? action;
@@ -61,6 +62,7 @@ export const LIBELLES_RESSOURCE: Record<string, string> = {
   convention: "Convention",
   reglage: "Réglage",
   journal: "Journal",
+  rapport: "Rapport",
 };
 
 /** Lien interne vers la ressource, quand elle a une page. Jamais vers un fichier. */

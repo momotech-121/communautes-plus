@@ -6,7 +6,7 @@ Projet réalisé pour le hackathon du Portail des Communautés. Les données de 
 
 ## Où en est le projet
 
-Étapes 1 à 9 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, consultation du journal d'audit, puis tableau de bord statistique. Viennent ensuite les rapports, l'IA et la mise en production. Le détail est dans `docs/decisions.md`.
+Étapes 1 à 10 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, répertoire des communautés, événements avec bilans et validation, espace confidentiel des conventions, consultation du journal d'audit, tableau de bord statistique, puis rapports exportables en PDF et CSV. Viennent ensuite l'IA et la mise en production. Le détail est dans `docs/decisions.md`.
 
 ## Prérequis
 
@@ -80,7 +80,8 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 6. `/evenements` présente un agenda par mois avec recherche et filtres (communauté, type, statut, période). Un responsable déclare un événement pour ses communautés, complète le bilan (participants, jeunes, résultats, compte rendu) et joint des fichiers. L'Institut traite la file « à valider » : un bilan validé n'est plus modifiable par le responsable, sauf si l'Institut le rouvre.
 7. `/conventions` est l'espace confidentiel de l'Institut : compteurs par statut (en préparation, active, expire bientôt, expirée, résiliée), échéancier, seuils d'alerte réglables (90, 30 et 7 jours au départ), fiche avec notes internes, fichier signé (PDF ou Word) remplaçable et historique. Consultation, ajout, remplacement, téléchargement, changement de statut et archivage sont journalisés. Un responsable reçoit une page introuvable et sa tentative est tracée.
 8. `/journal` (administrateur) affiche le journal d'audit par jour, avec filtres par famille, résultat, acteur, période et ressource, une synthèse des sept derniers jours, les comptes qui accumulent des refus sur 24 heures, et un export CSV des lignes filtrées (lui-même journalisé). Les fiches communauté et convention y renvoient pour leur historique complet.
-9. `Ctrl K` (ou « Plus » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
+9. `/rapports` produit un rapport d'activité filtré par période, communauté, domaine et type d'événement, avec un aperçu à l'écran et trois exports : un PDF mis en page (période, date de génération, filtres et définitions des indicateurs inclus), une synthèse CSV et la liste CSV des événements comptés. Les exports reprennent exactement les chiffres de l'écran, dans les mêmes droits, ne contiennent ni convention ni donnée nominative, et sont journalisés.
+10. `Ctrl K` (ou « Plus » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
 
 ## Variables d'environnement
 

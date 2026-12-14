@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gte, inArray, isNull, lt, sql, type SQL } fr
 import { communities, communityMemberships, conventions, events, users } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { conditionPortee, estAdmin, peutAccederAuxConventions, peutValiderEvenement, type Acteur } from "@/lib/authz";
+import type { TypeEvenement } from "@/lib/constantes";
 import { cleTranche, tranches, type Periode } from "@/lib/periode";
 import { lireSeuils } from "./conventions";
 
@@ -14,13 +15,31 @@ import { lireSeuils } from "./conventions";
 
 export type OptionsStatistiques = {
   periode: Periode;
-  /** Restreint à une communauté. Ignoré si elle est hors de la portée (la condition de portée reste appliquée). */
+  /** Restreint à une communauté. Hors de la portée, le résultat est vide : la condition de portée reste appliquée. */
   communaute?: string;
+  /** Restreint aux communautés qui portent ce domaine. */
+  domaine?: string;
+  /** Restreint à un type d'événement. */
+  type?: TypeEvenement;
   inclureAttente?: boolean;
 };
 
 function porteeEvenements(acteur: Acteur, o: OptionsStatistiques): SQL {
-  return and(conditionPortee(acteur, events.communityId), o.communaute ? eq(events.communityId, o.communaute) : undefined)!;
+  return and(
+    conditionPortee(acteur, events.communityId),
+    o.communaute ? eq(events.communityId, o.communaute) : undefined,
+    o.domaine ? sql`${events.communityId} in (select c.id from ${communities} c where ${o.domaine} = any(c.domains))` : undefined,
+    o.type ? eq(events.type, o.type) : undefined,
+  )!;
+}
+
+function porteeCommunautes(acteur: Acteur, o: OptionsStatistiques): SQL {
+  return and(
+    isNull(communities.archivedAt),
+    conditionPortee(acteur, communities.id),
+    o.communaute ? eq(communities.id, o.communaute) : undefined,
+    o.domaine ? sql`${o.domaine} = any(${communities.domains})` : undefined,
+  )!;
 }
 
 function comptes(o: OptionsStatistiques): SQL {
@@ -33,6 +52,7 @@ async function chiffresPeriode(db: Db, acteur: Acteur, o: OptionsStatistiques, d
       evenements: sql<number>`count(*) filter (where ${comptes(o)})::int`,
       participants: sql<number>`coalesce(sum(${events.attendanceCount}) filter (where ${comptes(o)}), 0)::int`,
       jeunes: sql<number>`coalesce(sum(${events.youthCount}) filter (where ${comptes(o)}), 0)::int`,
+      sansJeunes: sql<number>`count(*) filter (where ${comptes(o)} and ${events.youthCount} is null)::int`,
       enAttente: sql<number>`count(*) filter (where ${events.status} = 'realise' and ${events.validatedAt} is null)::int`,
       annules: sql<number>`count(*) filter (where ${events.status} = 'annule')::int`,
       communautesActives: sql<number>`count(distinct ${events.communityId}) filter (where ${comptes(o)})::int`,
@@ -42,7 +62,8 @@ async function chiffresPeriode(db: Db, acteur: Acteur, o: OptionsStatistiques, d
   return r!;
 }
 
-export async function chargerTableauDeBord(db: Db, acteur: Acteur, o: OptionsStatistiques, maintenant = new Date()) {
+/** Indicateurs, séries et répartitions : le socle commun au tableau de bord et aux rapports. */
+export async function chargerIndicateurs(db: Db, acteur: Acteur, o: OptionsStatistiques) {
   const { periode } = o;
   const portee = porteeEvenements(acteur, o);
   const dansPeriode = and(portee, gte(events.startsAt, periode.du), lt(events.startsAt, periode.au));
@@ -53,7 +74,7 @@ export async function chargerTableauDeBord(db: Db, acteur: Acteur, o: OptionsSta
       actives: sql<number>`count(*) filter (where ${communities.status} = 'active')::int`,
     })
     .from(communities)
-    .where(and(isNull(communities.archivedAt), conditionPortee(acteur, communities.id), o.communaute ? eq(communities.id, o.communaute) : undefined));
+    .where(porteeCommunautes(acteur, o));
 
   const [actuel, precedent] = await Promise.all([
     chiffresPeriode(db, acteur, o, periode.du, periode.au),
@@ -99,6 +120,18 @@ export async function chargerTableauDeBord(db: Db, acteur: Acteur, o: OptionsSta
     .groupBy(events.type)
     .orderBy(desc(sql`count(*)`), asc(events.type));
 
+  return { communautes: communautes ?? { total: 0, actives: 0 }, actuel, precedent, serie, parDomaine, parType };
+}
+
+/** Événements comptés dans les indicateurs : portée, filtres, période et règle de validation. */
+export function conditionEvenementsComptes(acteur: Acteur, o: OptionsStatistiques): SQL {
+  return and(porteeEvenements(acteur, o), gte(events.startsAt, o.periode.du), lt(events.startsAt, o.periode.au), comptes(o))!;
+}
+
+export async function chargerTableauDeBord(db: Db, acteur: Acteur, o: OptionsStatistiques, maintenant = new Date()) {
+  const indicateurs = await chargerIndicateurs(db, acteur, o);
+  const portee = porteeEvenements(acteur, o);
+
   const dans30j = new Date(maintenant.getTime() + 30 * 86_400_000);
   const aVenir = await db
     .select({ id: events.id, titre: events.title, debut: events.startsAt, type: events.type, statut: events.status, communaute: communities.name })
@@ -128,12 +161,7 @@ export async function chargerTableauDeBord(db: Db, acteur: Acteur, o: OptionsSta
   const alertes = await chargerAlertes(db, acteur, o, maintenant);
 
   return {
-    communautes: communautes ?? { total: 0, actives: 0 },
-    actuel,
-    precedent,
-    serie,
-    parDomaine,
-    parType,
+    ...indicateurs,
     aVenir,
     flux,
     alertes: alertes.liste,
