@@ -6,7 +6,7 @@ Projet réalisé pour le hackathon du Portail des Communautés. Les données de 
 
 ## Où en est le projet
 
-Étapes 1 à 4 sur 12 terminées : socle, schéma et seed, autorisations, puis connexion et gestion des comptes. On peut se connecter, changer son mot de passe temporaire, consulter un premier tableau de bord calculé en base, créer des comptes et attribuer des communautés aux responsables. Les communautés, les événements et les conventions arrivent aux étapes 5 à 7. Le détail est dans `docs/decisions.md`.
+Étapes 1 à 5 sur 12 terminées : socle, schéma et seed, autorisations, connexion et gestion des comptes, puis répertoire des communautés. Les événements et les conventions arrivent aux étapes 6 et 7. Le détail est dans `docs/decisions.md`.
 
 ## Prérequis
 
@@ -76,7 +76,8 @@ npm test            tests (base PostgreSQL embarquée, aucune installation néce
 2. Un compte créé par l'Institut arrive sur `/mot-de-passe` et doit remplacer son mot de passe temporaire avant d'accéder au reste.
 3. Le tableau de bord affiche les communautés actives, les événements réalisés, les participations, l'agenda des 30 jours et, pour l'administrateur seulement, les conventions à échéance. Tout est calculé en SQL dans la portée de la personne.
 4. L'administrateur gère les comptes sur `/utilisateurs` : recherche, filtres, création avec mot de passe temporaire affiché une seule fois, désactivation (qui ferme les sessions ouvertes), réinitialisation du mot de passe, attribution et retrait de communautés.
-5. `Ctrl K` (ou « Aller à… » sur mobile) ouvre une palette pour aller directement à une page ou une action.
+5. Le répertoire `/communautes` propose recherche, filtres par domaine et statut, pagination et, pour l'administrateur, la consultation des archives. La fiche réunit chiffres clés, présentation, contacts, derniers événements, responsables et, pour l'Institut seulement, l'historique des actions. L'administrateur crée, modifie, archive, restaure et attribue les responsables ; un responsable ne modifie que la présentation, le lieu, l'effectif et les contacts de ses communautés.
+6. `Ctrl K` (ou « Aller à… » sur mobile) ouvre une palette pour aller directement à une page, une action ou une de ses communautés.
 
 ## Variables d'environnement
 

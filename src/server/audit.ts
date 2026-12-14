@@ -15,6 +15,10 @@ export const ACTIONS_AUDIT = {
   motDePasseReinitialise: "utilisateur.mot_de_passe_reinitialise",
   responsableAttribue: "responsable.attribue",
   responsableRetire: "responsable.retire",
+  communauteCreee: "communaute.creee",
+  communauteModifiee: "communaute.modifiee",
+  communauteArchivee: "communaute.archivee",
+  communauteRestauree: "communaute.restauree",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];

@@ -7,10 +7,12 @@ export type Raccourci = { href: string; libelle: string; motsCles: string; roles
 
 export const SECTIONS: readonly Section[] = [
   { href: "/tableau-de-bord", libelle: "Tableau de bord", court: "Accueil", roles: ["admin", "responsable"] },
+  { href: "/communautes", libelle: "Communautés", court: "Communautés", roles: ["admin", "responsable"] },
   { href: "/utilisateurs", libelle: "Utilisateurs", court: "Comptes", roles: ["admin"] },
 ];
 
 export const RACCOURCIS: readonly Raccourci[] = [
+  { href: "/communautes/nouvelle", libelle: "Nouvelle communauté", motsCles: "créer ajouter répertoire", roles: ["admin"] },
   { href: "/utilisateurs/nouveau", libelle: "Créer un compte", motsCles: "nouveau utilisateur responsable inviter", roles: ["admin"] },
   { href: "/mot-de-passe", libelle: "Changer mon mot de passe", motsCles: "sécurité compte", roles: ["admin", "responsable"] },
 ];

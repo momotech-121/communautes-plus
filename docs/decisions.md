@@ -19,7 +19,7 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 
 ## Plan
 
-1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés. 6 Événements. 7 Conventions privées. 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
+1 Socle (fait). 2 Schéma, migrations, seed fictif (fait). 3 Module d'autorisation et tests d'isolation (fait). 4 Connexion, utilisateurs, responsables (fait). 5 Communautés (fait). 6 Événements. 7 Conventions privées. 8 Journal d'audit. 9 Tableau de bord et statistiques SQL. 10 Rapports et export. 11 Fonctions IA. 12 Finitions, accessibilité, déploiement.
 
 ## Décisions des étapes 2 et 3
 
@@ -41,6 +41,18 @@ Le palier gratuit de Gemini indique, dans la grille tarifaire de Google, que les
 5. Les refus d'accès des pages renvoient un vrai 404. Pour cela, le squelette de chargement est limité au tableau de bord : un `loading.tsx` placé plus haut fait partir la réponse en 200 avant que `notFound()` ne s'applique.
 6. Les styles inline sont autorisés par la CSP (hauteurs de la frise), les scripts restent limités au nonce. La page 404 est rendue à la demande pour recevoir son nonce.
 7. Base locale : `@electric-sql/pglite-socket` (dépendance de développement) fournit un vrai serveur PostgreSQL sans installation. Une seule connexion à la fois, d'où `DATABASE_POOL_MAX=1`.
+
+## Décisions de l'étape 5
+
+1. Les communautés sont adressées par leur UUID dans l'interface d'administration. Le `slug` est réservé aux futures pages publiques ; il est déduit du nom s'il n'est pas saisi.
+2. Modification par liste blanche : le service refuse (403, journalisé par la couche action) tout champ envoyé qui ne figure pas dans `champsModifiablesCommunaute` pour ce rôle. Le formulaire du responsable n'affiche que ses champs, mais la règle ne dépend pas de l'affichage.
+3. Doublons : nom unique parmi les communautés actives sans tenir compte de la casse (contrôle applicatif plus index unique en base), identifiant public unique. Restaurer une communauté dont le nom a été repris est refusé avec un message clair.
+4. Liens externes : `https://` uniquement (aucun `javascript:` ni `http:`), ouverts avec `rel="noopener noreferrer nofollow"`.
+5. Logo : remplacé pour l'instant par un monogramme typographique coloré selon le domaine principal. Le téléversement d'un logo viendra avec le stockage de fichiers (étape 7), la CSP n'autorisant pas d'images externes.
+6. Le journal d'une modification ne contient que la liste des champs modifiés, jamais leurs valeurs.
+7. Le gros formulaire est envoyé manuellement (`onSubmit` puis transition) : avec `<form action>`, React vide le formulaire après l'envoi et l'utilisateur perdrait sa saisie en cas d'erreur.
+
+Vérifié à l'étape 5 : 14 tests ciblés (isolation de la liste, de la recherche et des archives, fiche introuvable hors portée, champs interdits au responsable, doublons, liens dangereux, archivage qui retire l'accès, restauration bloquée par un nom repris). Navigateur : création avec validation et saisie conservée, attribution depuis la fiche, historique, vue responsable limitée à ses deux communautés, 404 sur les autres et sur la création, modification par le responsable.
 
 ## Ce qui est vérifié et ce qui ne l'est pas
 
