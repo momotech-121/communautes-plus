@@ -2,24 +2,41 @@ import "server-only";
 import { getDb } from "@/db";
 import { ErreurAcces } from "@/lib/authz";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
-import { exporterPresences } from "./presences";
+import { contexteExportPresences, exporterPresences, preparerExportPresences, type FormatExport } from "./presences";
+import { classeurPresences } from "./presences-excel";
 import { acteurCourant } from "./session";
 
 const PRIVE = { "Cache-Control": "private, no-store" };
+const TYPES: Record<FormatExport, string> = {
+  csv: "text/csv; charset=utf-8",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
 
-/** Réponse HTTP commune aux deux exports CSV des présences (un événement, ou toute la portée). */
-export async function reponseExportPresences(evenementId?: string): Promise<Response> {
+/** Format demandé par ?format=… ; le CSV reste celui par défaut. */
+export function formatDemande(request: Request): FormatExport {
+  return new URL(request.url).searchParams.get("format") === "xlsx" ? "xlsx" : "csv";
+}
+
+/** Réponse HTTP commune aux exports des présences (un événement, ou toute la portée), en CSV ou en Excel. */
+export async function reponseExportPresences(format: FormatExport, evenementId?: string): Promise<Response> {
   const acteur = await acteurCourant();
   if (!acteur || acteur.doitChangerMotDePasse) return new Response("Connexion requise.", { status: 401, headers: PRIVE });
   const db = getDb();
   try {
-    const csv = await exporterPresences(db, acteur, { evenementId });
+    let corps: string | Uint8Array<ArrayBuffer>;
+    if (format === "xlsx") {
+      const ctx = await contexteExportPresences(db, acteur, evenementId);
+      const lignes = await preparerExportPresences(db, acteur, { evenementId, format });
+      corps = new Uint8Array(await classeurPresences(lignes, ctx));
+    } else {
+      corps = await exporterPresences(db, acteur, { evenementId });
+    }
     const jour = new Date().toISOString().slice(0, 10);
-    const nom = evenementId ? `presences-${evenementId.slice(0, 8)}.csv` : `presences-${jour}.csv`;
-    return new Response(csv, {
+    const nom = `${evenementId ? `presences-${evenementId.slice(0, 8)}` : `presences-${jour}`}.${format}`;
+    return new Response(corps, {
       headers: {
         ...PRIVE,
-        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Type": TYPES[format],
         "Content-Disposition": `attachment; filename="${nom}"`,
         "X-Content-Type-Options": "nosniff",
       },

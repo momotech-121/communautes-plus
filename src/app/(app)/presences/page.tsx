@@ -94,12 +94,16 @@ export default async function PagePresences() {
               ))}
             </dl>
             <div className="flex flex-wrap items-center gap-3">
+              <a href="/api/presences/export?format=xlsx" className="btn btn-primaire" download>
+                Télécharger toutes les présences (Excel)
+              </a>
               <a href="/api/presences/export" className="btn btn-secondaire" download>
-                Exporter toutes les présences (CSV)
+                Données brutes (CSV)
               </a>
               <span className="text-xs text-gris">
-                Une ligne par présence : communauté, événement, date, nom, tranche d&apos;âge, e-mail et téléphone. Ouvrable dans
-                Excel ou LibreOffice. Chaque export est inscrit au journal.
+                Le fichier Excel est mis en forme aux couleurs du portail, avec les indicateurs ; le CSV sert aux imports dans
+                un autre outil. Une ligne par présence : communauté, événement, date, nom, tranche d&apos;âge, e-mail et
+                téléphone. Chaque export est inscrit au journal.
               </span>
             </div>
           </section>

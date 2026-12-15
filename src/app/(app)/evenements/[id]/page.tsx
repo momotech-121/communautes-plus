@@ -234,9 +234,14 @@ export default async function PageEvenement({ params, searchParams }: { params: 
                   ))}
                 </ul>
               </details>
-              <a href={`/api/evenements/${e.id}/presences`} className="btn btn-secondaire self-start" download>
-                Exporter la liste (CSV)
-              </a>
+              <div className="flex flex-wrap gap-3">
+                <a href={`/api/evenements/${e.id}/presences?format=xlsx`} className="btn btn-secondaire" download>
+                  Télécharger la liste (Excel)
+                </a>
+                <a href={`/api/evenements/${e.id}/presences`} className="btn btn-secondaire" download>
+                  Données brutes (CSV)
+                </a>
+              </div>
               {presences.droits.reporter && <ReporterPresences id={e.id} total={presences.total} jeunes={presences.jeunes} />}
             </>
           )}

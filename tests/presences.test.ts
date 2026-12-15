@@ -1,4 +1,5 @@
 import { eq, sql } from "drizzle-orm";
+import ExcelJS from "exceljs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 import { auditLogs, communities, eventCheckins, events } from "@/db/schema";
@@ -8,10 +9,13 @@ import { chargerActeur, ErreurAcces, type Acteur } from "@/lib/authz";
 import type { StatutEvenement } from "@/lib/constantes";
 import { ErreurMetier } from "@/lib/erreurs-metier";
 import { formaterTelephone, normaliserNom, normaliserTelephone } from "@/lib/validation/presences";
+import { classeurPresences } from "@/server/presences-excel";
 import {
+  contexteExportPresences,
   enregistrerPresence,
   evenementsDuJour,
   exporterPresences,
+  preparerExportPresences,
   purgerContactsPresences,
   statistiquesPresences,
   jetonPresence,
@@ -261,6 +265,40 @@ describe("coordonnées des participants", () => {
     const traces = await db.select().from(auditLogs).where(eq(auditLogs.action, "presences.exportees"));
     expect(traces.length).toBe(3);
     expect(JSON.stringify(traces)).not.toMatch(/yawa|exemple\.tg|22890/i);
+  });
+
+  it("le classeur Excel porte les deux logos, les indicateurs et un tableau bordé, sans formule", async () => {
+    const lignes = await preparerExportPresences(db, resp2, { evenementId: autreCommunaute, format: "xlsx" });
+    // Un nom piégé reste un texte dans le classeur, jamais une formule.
+    lignes.push({ ...lignes[0]!, nom: "=HYPERLINK(\"http://x\")", email: null, telephone: null });
+    const ctx = await contexteExportPresences(db, resp2, autreCommunaute);
+    expect(ctx.titre).toBe("Présences · Atelier cyber du jour");
+    const tampon = await classeurPresences(lignes, ctx);
+
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(tampon as unknown as ArrayBuffer);
+    const ws = wb.getWorksheet("Présences")!;
+    expect(ws.getImages()).toHaveLength(2);
+    expect(ws.getCell("B1").value).toBe(ctx.titre);
+    expect(ws.getCell("A7").value).toBe(3); // indicateur « Présences »
+    const entete = ws.getCell("A10");
+    expect(entete.value).toBe("Communauté");
+    expect((entete.fill as { fgColor?: { argb?: string } }).fgColor?.argb).toBe("FF3558A2");
+    expect(ws.getCell("D11").border?.bottom?.style).toBe("thin");
+    expect(ws.getCell("F11").value).toMatchObject({ text: "yawa@exemple.tg", hyperlink: "mailto:yawa@exemple.tg" });
+    expect(ws.getCell("G11").value).toBe("+228 90 12 34 56");
+    const piege = ws.getCell("D13");
+    expect(piege.type).toBe(ExcelJS.ValueType.String);
+    expect(piege.value).toBe("=HYPERLINK(\"http://x\")");
+
+    const [trace] = await db
+      .select()
+      .from(auditLogs)
+      .where(eq(auditLogs.action, "presences.exportees"))
+      .orderBy(sql`${auditLogs.createdAt} desc`)
+      .limit(1);
+    expect(trace!.metadata).toMatchObject({ format: "xlsx", lignes: 2 });
+    expect(await codeDe(contexteExportPresences(db, resp1, autreCommunaute))).toBe("introuvable");
   });
 
   it("les indicateurs sont calculés en base sur la portée", async () => {

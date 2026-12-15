@@ -219,15 +219,14 @@ function telephoneCsv(e164: string | null) {
   return reste.length ? `(${indicatif}) ${reste.join(" ")}` : `(${e164})`;
 }
 
-/**
- * Export CSV des présences, d'un événement ou de tous ceux de la portée de la personne
- * (toutes les communautés pour l'Institut, les siennes pour un responsable).
- * Journalisé avec le nombre de lignes seulement, jamais les noms ni les coordonnées.
- */
-export async function exporterPresences(db: Db, acteur: Acteur, options: { evenementId?: string } = {}) {
-  if (options.evenementId) await evenementAutorise(db, acteur, options.evenementId);
+export type FormatExport = "csv" | "xlsx";
+export type LignePresence = Awaited<ReturnType<typeof lirePresencesAExporter>>[number];
+
+/** Lignes à exporter, toujours limitées à la portée de la personne. */
+async function lirePresencesAExporter(db: Db, acteur: Acteur, evenementId?: string) {
+  if (evenementId) await evenementAutorise(db, acteur, evenementId);
   await purgerContactsPresences(db);
-  const lignesBase = await db
+  return db
     .select({
       communaute: communities.name,
       evenement: events.title,
@@ -241,9 +240,50 @@ export async function exporterPresences(db: Db, acteur: Acteur, options: { evene
     .from(eventCheckins)
     .innerJoin(events, eq(events.id, eventCheckins.eventId))
     .innerJoin(communities, eq(communities.id, events.communityId))
-    .where(and(conditionPortee(acteur, events.communityId), options.evenementId ? eq(events.id, options.evenementId) : undefined))
+    .where(and(conditionPortee(acteur, events.communityId), evenementId ? eq(events.id, evenementId) : undefined))
     .orderBy(asc(events.startsAt), asc(events.title), asc(eventCheckins.createdAt));
+}
 
+/** Titre et sous-titre de l'export, lus dans la portée de la personne. */
+export async function contexteExportPresences(db: Db, acteur: Acteur, evenementId?: string) {
+  if (!evenementId) {
+    return {
+      titre: "Liste des présences",
+      sousTitre: estAdmin(acteur) ? "Tous les événements · toutes les communautés" : "Tous les événements de vos communautés",
+    };
+  }
+  const [e] = await db
+    .select({ titre: events.title, debut: events.startsAt, communaute: communities.name })
+    .from(events)
+    .innerJoin(communities, eq(communities.id, events.communityId))
+    .where(and(eq(events.id, evenementId), conditionPortee(acteur, events.communityId)))
+    .limit(1);
+  if (!e) throw introuvable();
+  return { titre: `Présences · ${e.titre}`, sousTitre: `${e.communaute} · ${fmtJour.format(e.debut)}` };
+}
+
+/**
+ * Lit les présences à exporter et journalise l'export : le format et le nombre de lignes,
+ * jamais les noms ni les coordonnées.
+ */
+export async function preparerExportPresences(db: Db, acteur: Acteur, options: { evenementId?: string; format: FormatExport }) {
+  const lignes = await lirePresencesAExporter(db, acteur, options.evenementId);
+  await journaliser(db, {
+    acteurId: acteur.id,
+    action: ACTIONS_AUDIT.presencesExportees,
+    typeRessource: options.evenementId ? "evenement" : "presence",
+    idRessource: options.evenementId ?? null,
+    metadonnees: { lignes: lignes.length, portee: options.evenementId ? "evenement" : "toutes", format: options.format },
+  });
+  return lignes;
+}
+
+/**
+ * Export CSV des présences, d'un événement ou de tous ceux de la portée de la personne
+ * (toutes les communautés pour l'Institut, les siennes pour un responsable).
+ */
+export async function exporterPresences(db: Db, acteur: Acteur, options: { evenementId?: string } = {}) {
+  const lignesBase = await preparerExportPresences(db, acteur, { ...options, format: "csv" });
   const lignes = [
     ["Communauté", "Événement", "Date de l'événement", "Nom", "Tranche d'âge", "Adresse e-mail", "Téléphone", "Présence déclarée le"],
     ...lignesBase.map((p) => [
@@ -257,13 +297,6 @@ export async function exporterPresences(db: Db, acteur: Acteur, options: { evene
       fmtCsv.format(p.date),
     ]),
   ];
-  await journaliser(db, {
-    acteurId: acteur.id,
-    action: ACTIONS_AUDIT.presencesExportees,
-    typeRessource: options.evenementId ? "evenement" : "presence",
-    idRessource: options.evenementId ?? null,
-    metadonnees: { lignes: lignesBase.length, portee: options.evenementId ? "evenement" : "toutes" },
-  });
   return "﻿" + lignes.map((l) => l.map(celluleCsv).join(";")).join("\r\n") + "\r\n";
 }
 
