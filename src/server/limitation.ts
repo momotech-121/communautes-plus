@@ -10,8 +10,13 @@ export type ResultatLimitation = { autorise: boolean; restant: number; reessayer
 
 export const REGLES_CONNEXION = {
   parEmail: { max: 5, fenetreMs: 15 * 60 * 1000 },
+  // Second verrou plus long : un essai lent (5 tentatives tous les quarts d'heure) reste borné.
+  parEmailJour: { max: 20, fenetreMs: 24 * 60 * 60 * 1000 },
   parIp: { max: 30, fenetreMs: 15 * 60 * 1000 },
 } as const satisfies Record<string, RegleLimitation>;
+
+/** Essais du mot de passe actuel lors d'un changement, par compte (session volée, poste resté ouvert). */
+export const REGLE_CHANGEMENT_MDP = { max: 5, fenetreMs: 15 * 60 * 1000 } as const satisfies RegleLimitation;
 
 export async function consommerTentative(
   db: Db,
@@ -44,4 +49,6 @@ export async function effacerTentatives(db: Db, cle: string) {
 }
 
 export const cleConnexionEmail = (email: string) => `connexion:email:${email.trim().toLowerCase()}`;
+export const cleConnexionEmailJour = (email: string) => `connexion:email-jour:${email.trim().toLowerCase()}`;
 export const cleConnexionIp = (ip: string) => `connexion:ip:${ip}`;
+export const cleChangementMdp = (userId: string) => `mot-de-passe:changement:${userId}`;

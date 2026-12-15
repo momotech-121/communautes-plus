@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
-import { schemaNouveauMotDePasse } from "@/lib/validation/comptes";
+import { faiblesseMotDePasse, schemaNouveauMotDePasse } from "@/lib/validation/comptes";
 import { executer, texte, type EtatAction } from "@/server/action";
 import { ACTIONS_AUDIT, journaliser } from "@/server/audit";
 import { getAuth } from "@/server/auth";
@@ -30,12 +30,15 @@ export async function actionChangerMotDePasse(_: EtatAction, fd: FormData): Prom
       nouveau: texte(fd, "nouveau"),
       confirmation: texte(fd, "confirmation"),
     });
+    const lieAEmail = faiblesseMotDePasse(donnees.nouveau, acteur.email);
+    if (lieAEmail) throw new ErreurMetier(lieAEmail, { nouveau: lieAEmail });
     const r = await changerMotDePasse(getDb(), getAuth(), {
       userId: acteur.id,
       actuel: donnees.actuel,
       nouveau: donnees.nouveau,
       headers: await headers(),
     });
+    if (!r.ok && r.motif === "limite") throw new ErreurMetier(`Trop de tentatives. Réessayer dans ${r.reessayerDansMin} min.`);
     if (!r.ok) throw new ErreurMetier("Le mot de passe actuel est incorrect.", { actuel: "Mot de passe incorrect." });
   });
   if (etat?.ok) redirect("/tableau-de-bord?mdp=ok");

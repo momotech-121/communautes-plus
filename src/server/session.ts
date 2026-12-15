@@ -4,9 +4,10 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
-import { users } from "@/db/schema";
+import { sessions, users } from "@/db/schema";
 import { chargerActeur, nonAuthentifie, type Acteur } from "@/lib/authz";
 import { getAuth } from "./auth";
+import { sessionTropAncienne } from "./auth/config";
 
 export type ActeurConnecte = Acteur & { nom: string; email: string; doitChangerMotDePasse: boolean };
 
@@ -16,6 +17,11 @@ export const acteurCourant = cache(async (): Promise<ActeurConnecte | null> => {
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) return null;
   const db = getDb();
+  // Borne absolue : la session est supprimée en base, le cookie restant ne vaut plus rien.
+  if (sessionTropAncienne(session.session.createdAt)) {
+    await db.delete(sessions).where(eq(sessions.id, session.session.id));
+    return null;
+  }
   const acteur = await chargerActeur(db, session.user.id);
   if (!acteur || acteur.statut !== "actif") return null;
   const [u] = await db
