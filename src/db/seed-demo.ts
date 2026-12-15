@@ -26,7 +26,7 @@ export const COMPTES_DEMO = {
 } as const;
 
 const TABLES_A_VIDER = [
-  "event_checkins", "event_media", "notifications", "ai_generations", "audit_logs", "settings", "conventions", "event_attachments",
+  "event_checkins", "event_media", "event_registrations", "notifications", "ai_generations", "audit_logs", "settings", "conventions", "event_attachments",
   "events", "community_memberships", "communities", "rate_limits", "sessions", "accounts",
   "verifications", "access_requests", "users",
 ];
@@ -91,6 +91,14 @@ export async function seedDemo(db: Db, options: { motDePasse: string; maintenant
     }
 
     const idsCommunautes: Record<string, string> = {};
+    const POSITIONS_DEMO: Record<string, [number, number]> = {
+      "lome-web-demo": [6.145, 1.219], // Tokoin
+      "donnees-ia-togo-demo": [6.17, 1.155], // Adidogomé
+      "cybersecurite-lome-demo": [6.133, 1.24], // Bè
+      "filles-et-tech-demo": [6.235, 1.195], // Agoè
+      "reseaux-cloud-demo": [6.164, 1.246], // Hédzranawoé
+      "makers-lome-demo": [6.128, 1.205], // Nyékonakpoè
+    };
     for (const c of COMMUNAUTES) {
       const [row] = await tx
         .insert(communities)
@@ -101,6 +109,9 @@ export async function seedDemo(db: Db, options: { motDePasse: string; maintenant
           domains: [...c.domaines],
           foundedOn: dateIso(enJours(maintenant, -Math.round(300 + hasard() * 1200))),
           location: c.lieu,
+          // Centre approximatif du quartier, jamais une adresse précise.
+          latitude: POSITIONS_DEMO[c.slug]?.[0] ?? null,
+          longitude: POSITIONS_DEMO[c.slug]?.[1] ?? null,
           contactEmail: `${c.slug}@${DOMAINE_DEMO}`,
           contactPhone: "+228 90 00 00 00",
           socialLinks: { facebook: `https://example.invalid/${c.slug}` },

@@ -4,7 +4,11 @@ import { seedDemo } from "@/db/seed-demo";
 import type { Db } from "@/db/types";
 import { chargerActeur, type Acteur } from "@/lib/authz";
 import { resoudrePeriode, tranches } from "@/lib/periode";
-import { chargerTableauDeBord } from "@/server/statistiques";
+import {
+  chargerTableauDeBord,
+  comparaisonAnnuelle,
+  evolution,
+} from "@/server/statistiques";
 import { creerBaseDeTest } from "./helpers/test-db";
 
 let db: Db;
@@ -128,5 +132,65 @@ describe("isolation des statistiques", () => {
     expect(hrefs).toContain("/conventions?statut=expire_bientot");
     expect(hrefs).toContain("/communautes");
     expect(t.alertes[0]!.niveau).toBe("critique");
+  });
+});
+
+describe("comparaison d'une année sur l'autre", () => {
+  const sansRetenus = (x: ReturnType<typeof attendu>) => ({
+    evenements: x.evenements,
+    participants: x.participants,
+    jeunes: x.jeunes,
+  });
+
+  it("compare à la même période un an plus tôt, en respectant la portée", async () => {
+    const periode = resoudrePeriode({ periode: "annee" }, MAINTENANT);
+    for (const [acteur, filtre] of [
+      [admin, () => true],
+      [
+        resp1,
+        (e: (typeof tous)[number]) =>
+          resp1.communauteIds.includes(e.communityId),
+      ],
+    ] as const) {
+      const r = await comparaisonAnnuelle(db, acteur, { periode }, MAINTENANT);
+      expect(r.actuel).toEqual(
+        sansRetenus(attendu(filtre, periode.du, periode.au)),
+      );
+      // Bornes recalculées ici, sans passer par le service.
+      const recul = (d: Date) =>
+        new Date(
+          Date.UTC(
+            d.getUTCFullYear() - 1,
+            d.getUTCMonth(),
+            d.getUTCDate(),
+            d.getUTCHours(),
+          ),
+        );
+      expect(r.bornesAnPasse).toEqual({
+        du: recul(periode.du),
+        au: recul(periode.au),
+      });
+      expect(r.anPasse).toEqual(
+        sansRetenus(attendu(filtre, recul(periode.du), recul(periode.au))),
+      );
+      expect(r.annees.map((a) => a.annee)).toEqual(
+        [0, 1, 2, 3, 4].map((i) => MAINTENANT.getUTCFullYear() - 4 + i),
+      );
+      for (const a of r.annees) {
+        const du = new Date(Date.UTC(a.annee, 0, 1));
+        const au = new Date(Date.UTC(a.annee + 1, 0, 1));
+        expect({
+          evenements: a.evenements,
+          participants: a.participants,
+          jeunes: a.jeunes,
+        }).toEqual(sansRetenus(attendu(filtre, du, au)));
+      }
+    }
+  });
+
+  it("calcule l'évolution sans diviser par zéro", () => {
+    expect(evolution(0, 5)).toBeNull();
+    expect(evolution(4, 5)).toBe(25);
+    expect(evolution(10, 7)).toBe(-30);
   });
 });

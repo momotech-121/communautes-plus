@@ -36,6 +36,20 @@
       "when": 1797324647591,
       "tag": "0004_medias_evenements",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797326559456,
+      "tag": "0005_inscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797327082334,
+      "tag": "0006_carte",
+      "breakpoints": true
     }
   ]
 }

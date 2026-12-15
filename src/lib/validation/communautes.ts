@@ -72,3 +72,28 @@ export function slugDepuisNom(nom: string): string {
     .slice(0, 60)
     .replace(/-+$/g, "");
 }
+
+// Position sur la carte. Limitée au Togo (avec une petite marge) pour écarter une erreur de clic,
+// arrondie à 4 décimales (une dizaine de mètres) : on situe un quartier, pas une adresse.
+export const LIMITES_TOGO = {
+  sud: 5.8,
+  nord: 11.3,
+  ouest: -0.3,
+  est: 1.9,
+} as const;
+const arrondi = (v: number) => Math.round(v * 1e4) / 1e4;
+export const schemaPosition = z.union([
+  z.null(),
+  z.object({
+    latitude: z.coerce
+      .number({ error: "Latitude invalide." })
+      .min(LIMITES_TOGO.sud, "La position doit se trouver au Togo.")
+      .max(LIMITES_TOGO.nord, "La position doit se trouver au Togo.")
+      .transform(arrondi),
+    longitude: z.coerce
+      .number({ error: "Longitude invalide." })
+      .min(LIMITES_TOGO.ouest, "La position doit se trouver au Togo.")
+      .max(LIMITES_TOGO.est, "La position doit se trouver au Togo.")
+      .transform(arrondi),
+  }),
+]);

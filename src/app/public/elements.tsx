@@ -16,6 +16,7 @@ export type EvenementPublic = {
   communaute: string;
   affiche: { id: string; largeur: number; hauteur: number } | null;
   photos: number;
+  inscriptions?: boolean;
 };
 
 export const urlImage = (id: string, vignette = true) => `/api/medias/${id}${vignette ? "?taille=vignette" : ""}`;
@@ -69,6 +70,7 @@ export function CarteEvenement({ e }: { e: EvenementPublic }) {
             <BlocDate date={e.debut} inverse />
           </span>
           {annule && <span className="pastille absolute right-3 top-3 bg-rouge text-white">Annulé</span>}
+          {!annule && e.inscriptions && e.fin > new Date() && <span className="pastille absolute right-3 top-3 bg-rouge text-white">Inscriptions ouvertes</span>}
           {!annule && e.photos > 0 && (
             <span className="pastille absolute bottom-3 right-3 bg-white text-encre">{e.photos} photo{e.photos > 1 ? "s" : ""}</span>
           )}

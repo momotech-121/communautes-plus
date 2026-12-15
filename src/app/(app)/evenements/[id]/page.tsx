@@ -16,6 +16,8 @@ import { chargerEvenement } from "@/server/evenements";
 import { donneesResume } from "@/server/ia";
 import { mediasEvenement, PHOTOS_MAX_PAR_EVENEMENT } from "@/server/medias";
 import { listerPresences } from "@/server/presences";
+import { listerInscriptions } from "@/server/inscriptions";
+import { GestionInscriptions } from "./inscriptions";
 import { GestionMedias } from "./medias";
 import { BasculePublication } from "../../publication";
 import { ReporterPresences, RetirerPresence } from "./presences";
@@ -55,6 +57,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
   const env = getEnv();
   const presences = await listerPresences(getDb(), acteur, e.id);
   const medias = await mediasEvenement(getDb(), acteur, e.id);
+  const inscriptions = await listerInscriptions(getDb(), acteur, e.id);
   // Publier ne modifie pas le bilan : permis à l'Institut et au responsable, même après validation.
   const peutPublier = !f.communauteArchivee && (e.status !== "brouillon" || Boolean(e.publishedAt));
   const taux = e.attendanceCount && e.youthCount !== null ? Math.round((e.youthCount / e.attendanceCount) * 100) : null;
@@ -172,6 +175,15 @@ export default async function PageEvenement({ params, searchParams }: { params: 
           gerer={medias.gerer}
           publie={Boolean(e.publishedAt) && e.status !== "brouillon"}
           max={PHOTOS_MAX_PAR_EVENEMENT}
+        />
+        <GestionInscriptions
+          evenementId={e.id}
+          liste={inscriptions.liste}
+          ouvertes={inscriptions.ouvertes}
+          capacite={inscriptions.capacite}
+          publie={inscriptions.publie}
+          gerer={inscriptions.gerer}
+          ouvrable={e.status !== "brouillon" && e.status !== "annule"}
         />
         <section id="presences" className="carte flex flex-col gap-4 p-6" aria-labelledby="titre-presences">
           <h2 id="titre-presences" className="surtitre text-gris">

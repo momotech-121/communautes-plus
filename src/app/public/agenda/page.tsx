@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db";
 import { agendaPublic } from "@/server/publication";
+import { getEnv } from "@/lib/env";
 import { GrilleEvenements } from "../elements";
+import { AbonnementAgenda } from "./abonnement";
 
 export const metadata: Metadata = { title: "Agenda" };
 export const dynamic = "force-dynamic";
@@ -27,6 +29,13 @@ export default async function AgendaPublic({ searchParams }: { searchParams: Pro
               : "Les prochains rendez-vous des communautés tech de Lomé, ouverts au public."}
           </p>
         </div>
+        <AbonnementAgenda
+          webcal={`webcal://${new URL(getEnv().BETTER_AUTH_URL).host}/public/agenda.ics`}
+          https={new URL(
+            "/public/agenda.ics",
+            getEnv().BETTER_AUTH_URL,
+          ).toString()}
+        />
         <nav aria-label="Période" className="flex gap-6 border-b border-trait">
           <Link href="/public/agenda" aria-current={quand === "a_venir" ? "page" : undefined} className={onglet(quand === "a_venir")}>
             À venir

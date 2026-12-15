@@ -1,0 +1,46 @@
+import { getDb } from "@/db";
+import { ErreurAcces } from "@/lib/authz";
+import { schemaUuid } from "@/lib/validation/comptes";
+import { ACTIONS_AUDIT, journaliser } from "@/server/audit";
+import { exporterInscriptions } from "@/server/inscriptions";
+import { acteurCourant } from "@/server/session";
+
+// Export CSV des inscrits, pour que l'organisateur puisse les prévenir. Journalisé.
+export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const acteur = await acteurCourant();
+  if (!acteur || acteur.doitChangerMotDePasse)
+    return new Response("Connexion requise.", {
+      status: 401,
+      headers: { "Cache-Control": "no-store" },
+    });
+  const { id } = await params;
+  const db = getDb();
+  if (!schemaUuid.safeParse(id).success) return new Response("Introuvable.", { status: 404 });
+  try {
+    const csv = await exporterInscriptions(db, acteur, id);
+    return new Response(csv, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="inscrits-${id.slice(0, 8)}.csv"`,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch (e) {
+    if (e instanceof ErreurAcces) {
+      await journaliser(db, {
+        acteurId: acteur.id,
+        action: ACTIONS_AUDIT.accesRefuse,
+        typeRessource: "evenement",
+        idRessource: id,
+        resultat: "refuse",
+        metadonnees: { code: e.code, operation: "export_inscriptions" },
+      }).catch(() => undefined);
+      return new Response("Introuvable.", {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    throw e;
+  }
+}

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, date, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { statutCommunauteEnum } from "./enums";
 
@@ -28,6 +28,9 @@ export const communities = pgTable(
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     // Publication explicite dans l'espace public. Nul : rien n'est visible sans compte.
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    // Position sur la carte, à l'échelle du quartier. Facultative, les deux ou aucune.
+    latitude: doublePrecision("latitude"),
+    longitude: doublePrecision("longitude"),
   },
   (t) => [
     // Doublon raisonnable : deux communautés actives ne peuvent pas porter le même nom.
@@ -35,6 +38,7 @@ export const communities = pgTable(
       .on(sql`lower(${t.name})`)
       .where(sql`${t.archivedAt} is null`),
     index("communities_status_idx").on(t.status),
+    check("communities_position_complete", sql`(${t.latitude} is null) = (${t.longitude} is null)`),
     check("communities_effectif_positif", sql`${t.estimatedMembers} is null or ${t.estimatedMembers} >= 0`),
   ],
 );

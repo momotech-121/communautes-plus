@@ -14,6 +14,7 @@ import { ouIntrouvable } from "@/server/page";
 import { exigerActeurPage } from "@/server/session";
 import { BasculePublication } from "../../publication";
 import { AjoutResponsable, ControleArchivage, RetraitResponsable } from "./gestion";
+import { PositionCommunaute } from "./position";
 
 export const metadata: Metadata = { title: "Fiche communauté" };
 
@@ -173,6 +174,17 @@ export default async function PageCommunaute({
         </div>
 
         <div className="flex flex-col gap-6">
+          {peutModifier && f.champsModifiables.includes("location") && (
+            <PositionCommunaute
+              communauteId={c.id}
+              initiale={
+                c.latitude !== null && c.longitude !== null
+                  ? { latitude: c.latitude, longitude: c.longitude }
+                  : null
+              }
+            />
+          )}
+
           <section className="carte p-6" aria-labelledby="titre-contacts">
             <h2 id="titre-contacts" className="surtitre text-gris">
               Contacts

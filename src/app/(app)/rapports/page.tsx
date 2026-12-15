@@ -14,6 +14,7 @@ import { FORMATS_EXPORT, lireFiltresRapport, parametresRapport, type FormatExpor
 import { listerCommunautesCourtes } from "@/server/communautes";
 import { construireDonneesBrouillon } from "@/server/ia";
 import { chargerRapport, libelleGeneration, libelleTranche } from "@/server/rapports";
+import { evolution } from "@/server/statistiques";
 import { exigerActeurPage } from "@/server/session";
 
 export const metadata: Metadata = { title: "Rapports" };
@@ -238,6 +239,96 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
             </div>
           ) : null}
 
+          <section
+            aria-labelledby="titre-annuel"
+            className="grid gap-8 xl:grid-cols-2"
+          >
+            <div>
+              <h3 id="titre-annuel" className="font-bold">
+                D&apos;une année sur l&apos;autre
+              </h3>
+              <p className="text-sm text-gris">
+                Comparé à la même période un an plus tôt, du{" "}
+                {fmtJour.format(r.comparaison.bornesAnPasse.du)} au{" "}
+                {fmtJour.format(
+                  new Date(
+                    r.comparaison.bornesAnPasse.au.getTime() - 86_400_000,
+                  ),
+                )}
+                .
+              </p>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full whitespace-nowrap text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-trait text-gris">
+                      <th scope="col" className="py-2 pr-3 font-medium">
+                        Indicateur
+                      </th>
+                      <th
+                        scope="col"
+                        className="py-2 pr-3 text-right font-medium"
+                      >
+                        Période
+                      </th>
+                      <th
+                        scope="col"
+                        className="py-2 pr-3 text-right font-medium"
+                      >
+                        Un an avant
+                      </th>
+                      <th scope="col" className="py-2 text-right font-medium">
+                        Évolution
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(
+                      [
+                        ["Événements", "evenements"],
+                        ["Participations", "participants"],
+                        ["Jeunes", "jeunes"],
+                      ] as const
+                    ).map(([libelle, cle]) => {
+                      const apres = r.comparaison.actuel[cle];
+                      const avant = r.comparaison.anPasse[cle];
+                      const ev = evolution(avant, apres);
+                      return (
+                        <tr key={cle} className="border-b border-trait/60">
+                          <th scope="row" className="py-2 pr-3 font-normal">
+                            {libelle}
+                          </th>
+                          <td className="py-2 pr-3 text-right tabular-nums font-semibold">
+                            {fmt.format(apres)}
+                          </td>
+                          <td className="py-2 pr-3 text-right tabular-nums">
+                            {fmt.format(avant)}
+                          </td>
+                          <td
+                            className={`py-2 text-right tabular-nums ${ev === null ? "text-gris" : ev >= 0 ? "text-vert" : "text-rouge"}`}
+                          >
+                            {ev === null
+                              ? "sans référence"
+                              : `${ev > 0 ? "+" : ""}${ev} %`}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <Colonnes
+              titre="Événements par année civile"
+              sousTitre="Cinq dernières années, mêmes filtres et mêmes règles de comptage."
+              points={r.comparaison.annees.map((a) => ({
+                cle: String(a.annee),
+                court: String(a.annee),
+                long: `année ${a.annee}`,
+                valeur: a.evenements,
+              }))}
+              unite={["événement", "événements"]}
+            />
+          </section>
           <div className="grid gap-8 xl:grid-cols-2">
             <Colonnes
               titre={`Événements par ${r.granularite}`}

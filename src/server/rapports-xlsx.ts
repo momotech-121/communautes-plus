@@ -115,6 +115,58 @@ export function genererXlsxRapport(r: Rapport): Uint8Array {
     { total: [c("Total", "totalTexte"), c(a.evenements, "totalNombre"), c(a.participants, "totalNombre")], zebre: true },
   );
 
+  // 2 bis. D'une année sur l'autre
+  const cmp = r.comparaison;
+  const an = nouvelleFeuille(r, "Année précédente", [34, 22, 22, 14]);
+  const variation = (x: number, y: number) =>
+    c(y === 0 ? null : (x - y) / y, "pourcent");
+  an.tableau(
+    [
+      "Indicateur",
+      entetePeriode(r.bornes.du, r.bornes.au),
+      `Même période un an plus tôt (${entetePeriode(cmp.bornesAnPasse.du, new Date(cmp.bornesAnPasse.au.getTime() - 86_400_000)).toLowerCase()})`,
+      "Évolution",
+    ],
+    [
+      [
+        c("Événements réalisés", "texte"),
+        c(cmp.actuel.evenements, "nombre"),
+        c(cmp.anPasse.evenements, "nombre"),
+        variation(cmp.actuel.evenements, cmp.anPasse.evenements),
+      ],
+      [
+        c("Participations cumulées", "texte"),
+        c(cmp.actuel.participants, "nombre"),
+        c(cmp.anPasse.participants, "nombre"),
+        variation(cmp.actuel.participants, cmp.anPasse.participants),
+      ],
+      [
+        c("Jeunes bénéficiaires", "texte"),
+        c(cmp.actuel.jeunes, "nombre"),
+        c(cmp.anPasse.jeunes, "nombre"),
+        variation(cmp.actuel.jeunes, cmp.anPasse.jeunes),
+      ],
+    ],
+    { hauteurEntete: 46 },
+  );
+  an.vide();
+  an.ligne([c("Totaux par année civile", "section")], 20);
+  an.tableau(
+    ["Année", "Événements", "Participations", "Jeunes"],
+    cmp.annees.map((x) => [
+      c(String(x.annee), "texte"),
+      c(x.evenements, "nombre"),
+      c(x.participants, "nombre"),
+      c(x.jeunes, "nombre"),
+    ]),
+    { zebre: true },
+  );
+  an.vide();
+  an.pleine(
+    "Évolution laissée vide quand la période de référence ne compte aucun événement. Mêmes règles de comptage et même périmètre que la synthèse.",
+    "note",
+  );
+
   // 3. Domaines
   const dom = nouvelleFeuille(r, "Domaines", [34, 16, 18]);
   dom.lignes[3] = { cellules: [c("Un événement compte pour chacun des domaines de sa communauté : les lignes ne s'additionnent pas.", "note")], hauteur: 32 };
@@ -183,6 +235,7 @@ export function genererXlsxRapport(r: Rapport): Uint8Array {
     [
       s.finir(),
       ev.finir({ figer: 5 }),
+      an.finir(),
       dom.finir({ figer: 5 }),
       ty.finir({ figer: 5 }),
       co.finir({ figer: 5 }),

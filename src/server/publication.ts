@@ -73,6 +73,8 @@ const colonnesEvenementPublic = {
     select json_build_object('id', m.id, 'largeur', m.width, 'hauteur', m.height)
     from event_media m where m.event_id = ${events.id} and m.kind = 'affiche')`,
   photos: sql<number>`(select count(*)::int from event_media m where m.event_id = ${events.id} and m.kind = 'photo')`,
+  modifieLe: events.updatedAt,
+  inscriptions: sql<boolean>`${events.registrationOpen} and ${events.status} <> 'annule'`,
 };
 
 export const TAILLE_PAGE_AGENDA = 12;
@@ -98,6 +100,18 @@ export async function agendaPublic(db: Db, quand: "a_venir" | "passes", page = 1
   return { lignes, total, page: p, pages };
 }
 
+/** Flux d'agenda abonnable : événements publiés à venir et du mois écoulé. */
+export async function evenementsPourFlux(db: Db, maintenant = new Date()) {
+  const depuis = new Date(maintenant.getTime() - 30 * 24 * 60 * 60 * 1000);
+  return db
+    .select(colonnesEvenementPublic)
+    .from(events)
+    .innerJoin(communities, eq(communities.id, events.communityId))
+    .where(and(evenementVisible, gte(events.endsAt, depuis)))
+    .orderBy(asc(events.startsAt))
+    .limit(300);
+}
+
 export async function evenementPublic(db: Db, id: string) {
   const [e] = await db
     .select(colonnesEvenementPublic)
@@ -119,6 +133,8 @@ export async function communautesPubliques(db: Db) {
       domaines: communities.domains,
       lieu: communities.location,
       active: sql<boolean>`${communities.status} = 'active'`,
+      latitude: communities.latitude,
+      longitude: communities.longitude,
     })
     .from(communities)
     .where(communauteVisible)

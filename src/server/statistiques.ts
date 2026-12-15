@@ -253,3 +253,84 @@ async function chargerAlertes(db: Db, acteur: Acteur, o: OptionsStatistiques, ma
   liste.sort((a, b) => ordre[a.niveau] - ordre[b.niveau]);
   return { liste, conventions: conventionsChiffres };
 }
+
+const unAnPlusTot = (d: Date) => {
+  const x = new Date(d.getTime());
+  x.setUTCFullYear(x.getUTCFullYear() - 1);
+  return x;
+};
+
+/**
+ * Comparaison d'une année sur l'autre, avec la même portée et les mêmes règles de comptage
+ * que les autres indicateurs : la période choisie face à la même période un an plus tôt,
+ * puis les totaux des cinq dernières années civiles. Tout est calculé en SQL.
+ */
+export async function comparaisonAnnuelle(
+  db: Db,
+  acteur: Acteur,
+  o: OptionsStatistiques,
+  maintenant = new Date(),
+) {
+  const portee = porteeEvenements(acteur, o);
+  const mesures = {
+    evenements: sql<number>`count(*)::int`,
+    participants: sql<number>`coalesce(sum(${events.attendanceCount}), 0)::int`,
+    jeunes: sql<number>`coalesce(sum(${events.youthCount}), 0)::int`,
+  };
+  const sur = (du: Date, au: Date) =>
+    db
+      .select(mesures)
+      .from(events)
+      .where(
+        and(
+          portee,
+          gte(events.startsAt, du),
+          lt(events.startsAt, au),
+          comptes(o),
+        ),
+      );
+
+  const anneeCourante = maintenant.getUTCFullYear();
+  const premiere = anneeCourante - 4;
+  const annee = sql<number>`extract(year from ${events.startsAt} at time zone 'UTC')::int`;
+  const du = unAnPlusTot(o.periode.du);
+  const au = unAnPlusTot(o.periode.au);
+
+  const [[actuel], [anPasse], parAnnee] = await Promise.all([
+    sur(o.periode.du, o.periode.au),
+    sur(du, au),
+    db
+      .select({ annee, ...mesures })
+      .from(events)
+      .where(
+        and(
+          portee,
+          gte(events.startsAt, new Date(Date.UTC(premiere, 0, 1))),
+          lt(events.startsAt, new Date(Date.UTC(anneeCourante + 1, 0, 1))),
+          comptes(o),
+        ),
+      )
+      .groupBy(annee)
+      .orderBy(annee),
+  ]);
+
+  return {
+    actuel: actuel!,
+    anPasse: anPasse!,
+    bornesAnPasse: { du, au },
+    annees: Array.from({ length: 5 }, (_, i) => premiere + i).map(
+      (a) =>
+        parAnnee.find((p) => p.annee === a) ?? {
+          annee: a,
+          evenements: 0,
+          participants: 0,
+          jeunes: 0,
+        },
+    ),
+  };
+}
+
+/** Évolution en pourcentage, ou null si la référence est nulle (pas de division par zéro). */
+export function evolution(avant: number, apres: number) {
+  return avant === 0 ? null : Math.round(((apres - avant) / avant) * 100);
+}

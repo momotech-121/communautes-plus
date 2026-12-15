@@ -32,6 +32,9 @@ export const events = pgTable(
     validatedBy: uuid("validated_by").references(() => users.id, { onDelete: "restrict" }),
     // Publication explicite dans l'agenda public.
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    // Inscriptions du public : fermées par défaut, capacité facultative.
+    registrationOpen: boolean("registration_open").notNull().default(false),
+    capacity: integer("capacity"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -43,6 +46,7 @@ export const events = pgTable(
     index("events_start_idx").on(t.startsAt),
     index("events_status_idx").on(t.status),
     check("events_dates_coherentes", sql`${t.endsAt} >= ${t.startsAt}`),
+    check("events_capacite_positive", sql`${t.capacity} is null or ${t.capacity} > 0`),
     check("events_participants_positifs", sql`${t.attendanceCount} is null or ${t.attendanceCount} >= 0`),
     check(
       "events_jeunes_coherents",
@@ -117,5 +121,28 @@ export const eventMedia = pgTable(
     check("event_media_dimensions", sql`${t.width} > 0 and ${t.height} > 0 and ${t.sizeBytes} > 0`),
     uniqueIndex("event_media_une_affiche").on(t.eventId).where(sql`${t.kind} = 'affiche'`),
     index("event_media_event_idx").on(t.eventId, t.kind, t.createdAt),
+  ],
+);
+
+// Inscriptions du public à un événement publié. Strict nécessaire : nom, adresse pour
+// que l'organisateur puisse prévenir, tranche d'âge. Visibles du seul responsable de la
+// communauté et de l'Institut ; effacées un an après la fin de l'événement.
+export const eventRegistrations = pgTable(
+  "event_registrations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    fullName: text("full_name").notNull(),
+    email: text("email").notNull(),
+    isYouth: boolean("is_youth").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("event_registrations_email_uniq").on(t.eventId, t.email),
+    index("event_registrations_event_idx").on(t.eventId, t.createdAt),
   ],
 );

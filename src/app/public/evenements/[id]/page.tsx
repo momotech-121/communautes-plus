@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db";
 import { LIBELLES_TYPE_EVENEMENT } from "@/lib/constantes";
 import { schemaUuid } from "@/lib/validation/comptes";
+import { etatInscriptionsPublic } from "@/server/inscriptions";
 import { mediasPublicsEvenement } from "@/server/medias";
+import { actionInscrire } from "../../actions";
+import { FormulaireInscription } from "./inscription";
 import { evenementPublic } from "@/server/publication";
 import { BlocDate, urlImage } from "../../elements";
 import { Galerie } from "../../galerie";
@@ -13,6 +16,32 @@ export const dynamic = "force-dynamic";
 
 const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const fmtHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+
+const dateGoogle = (d: Date) =>
+  d
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+
+/** Lien « ajouter à Google Agenda » : uniquement des informations déjà publiques. */
+function lienGoogle(e: {
+  titre: string;
+  debut: Date;
+  fin: Date;
+  lieu: string | null;
+  description: string;
+  communaute: string;
+}) {
+  const p = new URLSearchParams({
+    action: "TEMPLATE",
+    text: e.titre,
+    dates: `${dateGoogle(e.debut)}/${dateGoogle(e.fin)}`,
+    details:
+      `${e.description.slice(0, 800)}\n\nOrganisé par ${e.communaute}.`.trim(),
+    ...(e.lieu ? { location: e.lieu } : {}),
+  });
+  return `https://calendar.google.com/calendar/render?${p}`;
+}
 
 async function charger(id: string) {
   if (!schemaUuid.safeParse(id).success) return null;
@@ -28,6 +57,7 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
   const e = await charger((await params).id);
   if (!e) notFound();
   const medias = await mediasPublicsEvenement(getDb(), e.id);
+  const inscriptions = await etatInscriptionsPublic(getDb(), e.id);
   const affiche = medias.find((m) => m.type === "affiche");
   const photos = medias.filter((m) => m.type === "photo");
   const memeJour = fmtJour.format(e.debut) === fmtJour.format(e.fin);
@@ -68,7 +98,42 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
             )}
           </dl>
 
+          {!passe && !annule && (
+            <div className="flex flex-wrap items-center gap-3">
+              <a href={`/public/evenements/${e.id}/agenda.ics`} className="btn btn-secondaire min-h-10 px-4" download>
+                Ajouter à mon agenda
+              </a>
+              <a href={lienGoogle(e)} target="_blank" rel="noopener noreferrer" className="lien text-sm">
+                Google Agenda
+              </a>
+            </div>
+          )}
+
           {e.description && <p className="whitespace-pre-line text-lg leading-relaxed">{e.description}</p>}
+
+          {inscriptions.ouvertes && (
+            <section
+              aria-labelledby="titre-inscription"
+              className="border-t-4 border-bleu bg-white p-6"
+            >
+              <h2 id="titre-inscription" className="titre-affiche text-2xl">
+                {inscriptions.complet ? "Complet" : "S'inscrire"}
+              </h2>
+              {inscriptions.complet ? (
+                <p className="mt-2 text-gris">
+                  Toutes les places sont prises. Surveillez l&apos;agenda pour
+                  les prochaines dates.
+                </p>
+              ) : (
+                <div className="mt-4">
+                  <FormulaireInscription
+                    action={actionInscrire.bind(null, e.id)}
+                    restantes={inscriptions.restantes}
+                  />
+                </div>
+              )}
+            </section>
+          )}
 
           <p className="border-l-4 border-rouge pl-4">
             Organisé par{" "}

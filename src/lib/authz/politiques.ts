@@ -59,6 +59,8 @@ export const peutModifierEvenement = (a: Acteur, ev: EvenementPourDroits) =>
 export const peutPublierCommunaute = (a: Acteur, communauteId: string) => estAdmin(a) || estResponsableDe(a, communauteId);
 // Affiche et photos : n'entrent pas dans les statistiques, donc gérables même après validation.
 export const peutGererMediasEvenement = (a: Acteur, ev: Pick<EvenementPourDroits, "communityId">) => peutPublierCommunaute(a, ev.communityId);
+// Inscriptions du public : l'organisateur ouvre, ferme, consulte et exporte.
+export const peutGererInscriptions = (a: Acteur, ev: Pick<EvenementPourDroits, "communityId">) => peutPublierCommunaute(a, ev.communityId);
 export const peutPublierEvenement = (a: Acteur, ev: Pick<EvenementPourDroits, "communityId">) => peutPublierCommunaute(a, ev.communityId);
 
 // Conventions : espace réservé à l'Institut, sans exception pour les responsables.

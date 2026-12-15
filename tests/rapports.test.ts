@@ -121,19 +121,19 @@ describe("exports", () => {
     expect(relu.getTitle()).toContain("Rapport d'activité");
   });
 
-  it("produit un classeur Excel valide : archive intègre, sept feuilles, styles", async () => {
+  it("produit un classeur Excel valide : archive intègre, huit feuilles, styles", async () => {
     const permises = await listerCommunautesCourtes(db, resp1);
     const { contenu, type, nom } = await exporterRapport(db, resp1, filtresDe({}, permises), "excel", MAINTENANT);
     expect(type).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     expect(nom).toMatch(/\.xlsx$/);
     const entrees = lireZip(contenu);
     expect(entrees.map((e) => e.nom)).toEqual(
-      expect.arrayContaining(["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/styles.xml", "xl/_rels/workbook.xml.rels", "xl/worksheets/sheet7.xml"]),
+      expect.arrayContaining(["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/styles.xml", "xl/_rels/workbook.xml.rels", "xl/worksheets/sheet8.xml"]),
     );
     for (const e of entrees) expect(crc32(e.octets)).toBe(e.crc);
     const classeur = new TextDecoder().decode(entrees.find((e) => e.nom === "xl/workbook.xml")!.octets);
-    expect([...classeur.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(["Synthèse", "Évolution", "Domaines", "Types", "Communautés", "Événements", "Méthodologie"]);
-    const liste = new TextDecoder().decode(entrees.find((e) => e.nom === "xl/worksheets/sheet6.xml")!.octets);
+    expect([...classeur.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(["Synthèse", "Évolution", "Année précédente", "Domaines", "Types", "Communautés", "Événements", "Méthodologie"]);
+    const liste = new TextDecoder().decode(entrees.find((e) => e.nom === "xl/worksheets/sheet7.xml")!.octets);
     expect(liste).toMatch(/<autoFilter ref="A5:I\d+"\/>/);
     expect(liste).toContain('state="frozen"');
   });
@@ -141,7 +141,7 @@ describe("exports", () => {
   it("écrit une formule de l'utilisateur comme du texte, jamais comme une formule", async () => {
     const permises = await listerCommunautesCourtes(db, resp1);
     const { contenu } = await exporterRapport(db, resp1, filtresDe({}, permises), "excel", MAINTENANT);
-    const liste = new TextDecoder().decode(lireZip(contenu).find((e) => e.nom === "xl/worksheets/sheet6.xml")!.octets);
+    const liste = new TextDecoder().decode(lireZip(contenu).find((e) => e.nom === "xl/worksheets/sheet7.xml")!.octets);
     expect(liste).toContain(`t="inlineStr"><is><t xml:space="preserve">=HYPERLINK(&quot;http://exemple.invalid&quot;) Fusée 🚀 Lomé</t>`);
     expect(liste).not.toContain("<f>");
   });

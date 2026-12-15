@@ -23,6 +23,7 @@ import {
   slugDepuisNom,
   TAILLE_PAGE_COMMUNAUTES,
 } from "@/lib/validation/communautes";
+import { schemaPosition } from "@/lib/validation/communautes";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
 
 // Répertoire des communautés. Toute lecture passe par conditionPortee : un responsable
@@ -285,4 +286,39 @@ export async function listerResponsablesAttribuables(db: Db, acteur: Acteur, com
     .from(users)
     .where(and(eq(users.role, "responsable"), eq(users.status, "actif"), sql`${users.id} not in (${deja})`))
     .orderBy(asc(users.name));
+}
+
+/**
+ * Place la communauté sur la carte, ou l'en retire (null). Même droit que le champ « lieu » :
+ * l'Institut, ou le responsable de cette communauté. Journalisé sans les coordonnées.
+ */
+export async function positionnerCommunaute(
+  db: Db,
+  acteur: Acteur,
+  id: string,
+  entree: unknown,
+) {
+  const actuelle = await chargerCommunauteAutorisee(db, acteur, id);
+  if (actuelle.archivedAt)
+    throw new ErreurMetier(
+      "Une communauté archivée doit être restaurée avant toute modification.",
+    );
+  if (!champsModifiablesCommunaute(acteur, id).includes("location"))
+    throw interdit();
+  const p = schemaPosition.parse(entree);
+  await db
+    .update(communities)
+    .set({
+      latitude: p?.latitude ?? null,
+      longitude: p?.longitude ?? null,
+      updatedAt: new Date(),
+    })
+    .where(eq(communities.id, id));
+  await journaliser(db, {
+    acteurId: acteur.id,
+    action: ACTIONS_AUDIT.communauteModifiee,
+    typeRessource: "communaute",
+    idRessource: id,
+    metadonnees: { champs: [p ? "position" : "position_retiree"] },
+  });
 }

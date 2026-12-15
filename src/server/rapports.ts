@@ -7,7 +7,11 @@ import { ACTIONS_AUDIT, journaliser } from "./audit";
 import { listerCommunautesCourtes } from "./communautes";
 import { genererPdfRapport } from "./rapports-pdf";
 import { genererXlsxRapport } from "./rapports-xlsx";
-import { chargerIndicateurs, conditionEvenementsComptes } from "./statistiques";
+import {
+  chargerIndicateurs,
+  comparaisonAnnuelle,
+  conditionEvenementsComptes,
+} from "./statistiques";
 
 // Rapports d'activité. Les chiffres viennent du même service que le tableau de bord
 // (chargerIndicateurs), avec la même portée : un export ne voit jamais plus que l'écran.
@@ -18,8 +22,9 @@ export const MAX_EVENEMENTS_RAPPORT = 2000;
 
 export async function chargerRapport(db: Db, acteur: Acteur, f: FiltresRapport, maintenant = new Date()) {
   const comptes = conditionEvenementsComptes(acteur, f);
-  const [indicateurs, mesCommunautes, parCommunaute, liste, [auteur]] = await Promise.all([
+  const [indicateurs, comparaison, mesCommunautes, parCommunaute, liste, [auteur]] = await Promise.all([
     chargerIndicateurs(db, acteur, f),
+    comparaisonAnnuelle(db, acteur, f, maintenant),
     listerCommunautesCourtes(db, acteur),
     db
       .select({
@@ -85,6 +90,7 @@ export async function chargerRapport(db: Db, acteur: Acteur, f: FiltresRapport, 
     toutesCommunautes: !nomCommunaute && estAdmin(acteur),
     inclureAttente: f.inclureAttente,
     ...indicateurs,
+    comparaison,
     parCommunaute,
     evenements: liste.slice(0, MAX_EVENEMENTS_RAPPORT),
     tronque: liste.length > MAX_EVENEMENTS_RAPPORT,
