@@ -39,7 +39,7 @@ export function ActionConfirmee<T>({ libelle, question, confirmer = "Confirmer",
           {enCours ? "Traitement…" : libelle}
         </button>
       ) : (
-        <div className="apparition flex flex-col gap-3 border-l-4 border-ocre bg-ocre-voile p-4" role="group" aria-label="Confirmation">
+        <div className="rounded-xl apparition flex flex-col gap-3 border-l-4 border-ocre bg-ocre-voile p-4" role="group" aria-label="Confirmation">
           <p className="text-sm font-medium">{question}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={`btn btn-${variante === "danger" ? "danger" : "primaire"} min-h-10`} disabled={enCours} onClick={lancer} autoFocus>

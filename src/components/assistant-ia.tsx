@@ -28,7 +28,7 @@ function Cadre({ titre, etat, consigne, children }: { titre: string; etat: Etat;
       <p className="mt-2 max-w-prose text-sm text-gris">{consigne}</p>
 
       {!etat.configuree && (
-        <div className="mt-4 border-l-4 border-rouge-fonce bg-rouge-voile px-4 py-3 text-sm text-rouge-fonce">
+        <div className="rounded-xl mt-4 border-l-4 border-rouge-fonce bg-rouge-voile px-4 py-3 text-sm text-rouge-fonce">
           <p className="font-bold">La fonction IA n&apos;est pas configurée sur ce serveur.</p>
           <p className="mt-1">
             Aucune génération n&apos;est possible et aucun texte n&apos;est simulé. Pour l&apos;activer, renseigner{" "}
@@ -185,7 +185,7 @@ export function AssistantBrouillon({
         <div className="apparition mt-5 flex flex-col gap-4">
           <Avertissement modele={r.modele} />
           {r.aVerifier.length > 0 && (
-            <div role="status" className="border-l-4 border-rouge-fonce bg-rouge-voile px-4 py-3 text-sm text-rouge-fonce">
+            <div role="status" className="rounded-xl border-l-4 border-rouge-fonce bg-rouge-voile px-4 py-3 text-sm text-rouge-fonce">
               <p className="font-bold">Chiffres absents des données transmises, à vérifier : {r.aVerifier.join(", ")}.</p>
               <p className="mt-1">Il peut s&apos;agir d&apos;un calcul du modèle ou d&apos;une erreur. Comparez-les à l&apos;aperçu avant de les garder.</p>
             </div>

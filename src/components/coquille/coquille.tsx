@@ -30,8 +30,7 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
       {/* Rail latéral, grand écran */}
-      <aside className="sticky top-0 hidden h-screen flex-col bg-bleu text-white lg:flex">
-        <div className="bandeau-tricolore" />
+      <aside className="sticky top-0 hidden h-screen flex-col bg-encre text-white lg:flex">
         <div className="px-6 py-6">
           <Link href="/tableau-de-bord">
             <Marque inverse />
@@ -45,7 +44,7 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
           <button
             type="button"
             onClick={palette.ouvrir}
-            className="flex w-full items-center justify-between border border-white/25 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+            className="flex w-full items-center justify-between rounded-lg border border-white/25 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
           >
             <span>Aller à…</span>
             <kbd className="text-xs text-white/60">Ctrl K</kbd>
@@ -54,7 +53,6 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <div className="bandeau-tricolore lg:hidden" />
         <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-trait bg-papier/90 px-4 py-3 backdrop-blur sm:px-8">
           <Link href="/tableau-de-bord" className="lg:hidden">
             <Marque compacte />
@@ -67,11 +65,11 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
                 <span className="block font-semibold">{utilisateur.nom}</span>
                 <span className="block text-xs text-gris lg:hidden">{ROLE[utilisateur.role]}</span>
               </span>
-              <span className="grid size-10 place-items-center bg-encre text-sm font-bold text-white group-open:bg-rouge">
+              <span className="grid size-10 place-items-center rounded-full bg-bleu text-sm font-bold text-white group-open:bg-bleu-fonce">
                 {initiales(utilisateur.nom)}
               </span>
             </summary>
-            <div className="apparition absolute right-0 mt-2 w-64 border border-trait bg-papier py-2 shadow-xl">
+            <div className="apparition absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-trait bg-papier py-2 shadow-xl">
               <p className="px-4 pb-2 text-sm font-semibold sm:hidden">{utilisateur.nom}</p>
               <Link href="/mot-de-passe" className="block px-4 py-2 text-sm hover:bg-bleu-voile">
                 Changer mon mot de passe

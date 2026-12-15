@@ -12,7 +12,6 @@ export default async function PageMotDePasse() {
   const obligatoire = acteur.doitChangerMotDePasse;
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="bandeau-tricolore" />
       <header className="flex items-center justify-between border-b border-trait bg-papier px-6 py-4">
         <Marque />
         <form action={actionDeconnexion}>
@@ -22,7 +21,7 @@ export default async function PageMotDePasse() {
         </form>
       </header>
       <main id="contenu" className="mx-auto w-full max-w-xl flex-1 px-6 py-12 apparition">
-        <p className="surtitre text-rouge">{obligatoire ? "Première connexion" : "Mon compte"}</p>
+        <p className="surtitre text-vert">{obligatoire ? "Première connexion" : "Mon compte"}</p>
         <h1 className="titre-affiche mt-2 text-5xl">Mot de passe</h1>
         <p className="mt-3 text-gris">
           {obligatoire

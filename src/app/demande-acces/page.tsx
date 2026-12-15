@@ -11,11 +11,10 @@ export default async function PageDemandeAcces() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="bandeau-tricolore" />
       <main id="contenu" className="flex flex-1 flex-col items-center px-6 py-12 sm:px-12">
         <div className="w-full max-w-xl apparition">
           <Marque />
-          <p className="surtitre mt-10 text-rouge">Responsables de communauté</p>
+          <p className="surtitre mt-10 text-vert">Responsables de communauté</p>
           <h1 className="titre-affiche mt-2 text-5xl">Demander un accès</h1>
           <p className="mt-3 text-gris">
             Vous animez une communauté technologique partenaire, ou qui souhaite le devenir ? Présentez-vous : l&apos;équipe

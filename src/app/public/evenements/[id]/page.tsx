@@ -161,8 +161,8 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
 
       {photos.length > 0 && (
         <section id="photos" aria-labelledby="titre-photos" className="flex flex-col gap-5">
-          <div className="border-b-2 border-encre pb-3">
-            <p className="surtitre text-rouge">Archives</p>
+          <div className="border-b border-trait pb-3">
+            <p className="surtitre text-vert">Archives</p>
             <h2 id="titre-photos" className="titre-affiche mt-1 text-3xl sm:text-4xl">
               Retour en images
             </h2>

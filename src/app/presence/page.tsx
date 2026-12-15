@@ -15,7 +15,6 @@ const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeri
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="bandeau-tricolore" />
       <main id="contenu" className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-8 px-5 py-10">
         <Link href="/public" aria-label="Espace public de Communautés+">
           <Marque />
@@ -35,7 +34,7 @@ export default async function PagePresence({ searchParams }: { searchParams: Pro
     return (
       <Cadre>
         <div>
-          <p className="surtitre text-rouge">Présence</p>
+          <p className="surtitre text-vert">Présence</p>
           <h1 className="titre-affiche mt-2 text-4xl">Lien non valable</h1>
           <p className="mt-4 text-gris">
             Pour signaler votre présence, scannez le QR code affiché à l&apos;Institut français du Togo. Ce lien est incomplet
@@ -60,7 +59,7 @@ export default async function PagePresence({ searchParams }: { searchParams: Pro
   return (
     <Cadre>
       <div>
-        <p className="surtitre text-rouge first-letter:uppercase">{fmtJour.format(maintenant)}</p>
+        <p className="surtitre text-vert first-letter:uppercase">{fmtJour.format(maintenant)}</p>
         <h1 className="titre-affiche mt-2 text-4xl">Je signale ma présence</h1>
       </div>
       {evenements.length === 0 ? (

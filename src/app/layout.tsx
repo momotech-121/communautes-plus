@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
 
 // Police auto-hébergée par Next au build : aucune requête vers un service tiers côté visiteur.
-// L'axe de largeur sert aux titres capitales serrés.
-const archivo = Archivo({
+// DM Sans, la police de l'IFT sur son site, en minuscules partout.
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -23,12 +22,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#000091",
+  themeColor: "#3558a2",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={archivo.variable}>
+    <html lang="fr" className={dmSans.variable}>
       <body className="min-h-screen">
         <a
           href="#contenu"

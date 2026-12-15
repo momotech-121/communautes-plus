@@ -24,12 +24,12 @@ export const urlImage = (id: string, vignette = true) => `/api/medias/${id}${vig
 export const dateLongue = (d: Date) => fmtJour.format(d);
 export const heure = (d: Date) => fmtHeure.format(d);
 
-/** Bloc date du réseau : jour en grand, mois en dessous, filet rouge. */
+/** Pastille de date du réseau : jour en grand, mois en dessous, sur fond terre ou blanc. */
 export function BlocDate({ date, inverse = false }: { date: Date; inverse?: boolean }) {
   return (
-    <span className={`grid w-16 shrink-0 place-items-center border-t-4 border-rouge py-2 text-center leading-none ${inverse ? "bg-white" : "bg-bleu-voile"}`}>
-      <span className="chiffre text-3xl text-bleu">{date.getUTCDate()}</span>
-      <span className="mt-1 text-xs font-semibold uppercase text-bleu">{fmtMois.format(date)}</span>
+    <span className={`grid w-16 shrink-0 place-items-center rounded-xl py-2 text-center leading-none ${inverse ? "bg-white shadow" : "bg-terre-voile"}`}>
+      <span className="chiffre text-[1.6rem] text-rouge">{date.getUTCDate()}</span>
+      <span className="mt-1 text-xs font-bold text-rouge">{fmtMois.format(date)}</span>
     </span>
   );
 }
@@ -53,7 +53,7 @@ export function Visuel({ e, className = "" }: { e: EvenementPublic; className?: 
     <span aria-hidden className={`relative flex flex-col justify-between overflow-hidden bg-bleu p-4 text-white ${className}`}>
       <span className="surtitre text-white/70">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
       <span className="titre-affiche line-clamp-3 text-2xl">{e.titre}</span>
-      <span className="absolute -bottom-6 -right-6 size-20 rotate-45 bg-rouge" />
+      <span className="absolute -bottom-8 -right-8 size-28 rounded-full bg-vert-vif" />
     </span>
   );
 }
@@ -63,21 +63,21 @@ export function CarteEvenement({ e }: { e: EvenementPublic }) {
   const annule = e.statut === "annule";
   return (
     <li>
-      <Link href={`/public/evenements/${e.id}`} className="group flex h-full flex-col border border-trait bg-white transition-shadow hover:shadow-lg">
+      <Link href={`/public/evenements/${e.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-trait bg-white transition-shadow hover:shadow-lg">
         <span className="relative block">
           <Visuel e={e} className="aspect-[4/3] w-full" />
           <span className="absolute left-3 top-3">
             <BlocDate date={e.debut} inverse />
           </span>
           {annule && <span className="pastille absolute right-3 top-3 bg-rouge text-white">Annulé</span>}
-          {!annule && e.inscriptions && e.fin > new Date() && <span className="pastille absolute right-3 top-3 bg-rouge text-white">Inscriptions ouvertes</span>}
+          {!annule && e.inscriptions && e.fin > new Date() && <span className="pastille absolute right-3 top-3 bg-vert text-white">Inscriptions ouvertes</span>}
           {!annule && e.photos > 0 && (
             <span className="pastille absolute bottom-3 right-3 bg-white text-encre">{e.photos} photo{e.photos > 1 ? "s" : ""}</span>
           )}
         </span>
         <span className="flex flex-1 flex-col gap-1 p-4">
-          <span className="text-xs font-semibold uppercase tracking-wide text-rouge">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
-          <span className={`font-bold leading-snug group-hover:text-bleu ${annule ? "line-through" : ""}`}>{e.titre}</span>
+          <span className="text-[13px] font-bold text-rouge">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
+          <span className={`text-lg font-bold leading-snug group-hover:text-bleu ${annule ? "line-through" : ""}`}>{e.titre}</span>
           <span className="mt-auto pt-2 text-sm text-gris first-letter:uppercase">
             {dateLongue(e.debut)}, {heure(e.debut)}
           </span>
@@ -123,16 +123,16 @@ export function LigneEvenement({ e }: { e: EvenementPublic }) {
 /** Titre de section de l'espace public, avec un lien facultatif à droite. */
 export function TitreSection({ id, titre, surtitre, lien }: { id: string; titre: string; surtitre?: string; lien?: { href: string; libelle: string } }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-encre pb-3">
+    <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        {surtitre && <p className="surtitre text-rouge">{surtitre}</p>}
+        {surtitre && <p className="surtitre text-vert">{surtitre}</p>}
         <h2 id={id} className="titre-affiche mt-1 text-3xl sm:text-4xl">
           {titre}
         </h2>
       </div>
       {lien && (
-        <Link href={lien.href} className="lien text-sm font-semibold">
-          {lien.libelle}
+        <Link href={lien.href} className="font-bold text-bleu hover:underline hover:underline-offset-4">
+          {lien.libelle} <span aria-hidden>→</span>
         </Link>
       )}
     </div>

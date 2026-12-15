@@ -38,15 +38,15 @@ const STYLE: Record<TypeCellule, number> = {
 };
 const ZEBRE: Partial<Record<TypeCellule, number>> = { texte: 13, nombre: 14, date: 15, pourcent: 16 };
 
-const BLEU = "FF000091";
+const BLEU = "FF3558A2";
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>
 <fonts count="6">
-<font><sz val="11"/><color rgb="FF161616"/><name val="Calibri"/><family val="2"/></font>
-<font><b/><sz val="11"/><color rgb="FF161616"/><name val="Calibri"/><family val="2"/></font>
+<font><sz val="11"/><color rgb="FF14213D"/><name val="Calibri"/><family val="2"/></font>
+<font><b/><sz val="11"/><color rgb="FF14213D"/><name val="Calibri"/><family val="2"/></font>
 <font><b/><sz val="16"/><color rgb="${BLEU}"/><name val="Calibri"/><family val="2"/></font>
-<font><i/><sz val="10"/><color rgb="FF555555"/><name val="Calibri"/><family val="2"/></font>
+<font><i/><sz val="10"/><color rgb="FF5A6479"/><name val="Calibri"/><family val="2"/></font>
 <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>
 <font><b/><sz val="12"/><color rgb="${BLEU}"/><name val="Calibri"/><family val="2"/></font>
 </fonts>
@@ -54,12 +54,12 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fill><patternFill patternType="none"/></fill>
 <fill><patternFill patternType="gray125"/></fill>
 <fill><patternFill patternType="solid"><fgColor rgb="${BLEU}"/><bgColor indexed="64"/></patternFill></fill>
-<fill><patternFill patternType="solid"><fgColor rgb="FFE3E3FD"/><bgColor indexed="64"/></patternFill></fill>
-<fill><patternFill patternType="solid"><fgColor rgb="FFF5F5FE"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFE6ECF7"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFF4F6FB"/><bgColor indexed="64"/></patternFill></fill>
 </fills>
 <borders count="2">
 <border><left/><right/><top/><bottom/><diagonal/></border>
-<border><left style="thin"><color rgb="FFB4B4C8"/></left><right style="thin"><color rgb="FFB4B4C8"/></right><top style="thin"><color rgb="FFB4B4C8"/></top><bottom style="thin"><color rgb="FFB4B4C8"/></bottom><diagonal/></border>
+<border><left style="thin"><color rgb="FFC9D3E8"/></left><right style="thin"><color rgb="FFC9D3E8"/></right><top style="thin"><color rgb="FFC9D3E8"/></top><bottom style="thin"><color rgb="FFC9D3E8"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
 <cellXfs count="17">

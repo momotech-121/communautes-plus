@@ -82,7 +82,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
               <span className={`pastille ${STYLE_STATUT[e.status]}`}>{LIBELLES_STATUT_EVENEMENT[e.status]}</span>
               <span className="pastille bg-fond text-encre">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
               {e.validatedAt && <span className="pastille bg-bleu text-white">Validé</span>}
-              {e.publishedAt && <span className="pastille bg-rouge text-white">Public</span>}
+              {e.publishedAt && <span className="pastille bg-vert text-white">Public</span>}
             </div>
             <h1 className={`titre-affiche mt-3 text-4xl sm:text-6xl ${e.status === "annule" ? "line-through decoration-4" : ""}`}>{e.title}</h1>
             <p className="mt-3 text-lg first-letter:uppercase">

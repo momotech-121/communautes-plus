@@ -22,9 +22,9 @@ const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeri
 const fmtHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Africa/Lome" });
 const fmt = new Intl.NumberFormat("fr-FR");
 
-const PASTILLE_RESULTAT = { succes: "bg-vert-voile text-vert", refuse: "bg-rouge text-white", erreur: "bg-ocre-voile text-ocre" } as const;
+const PASTILLE_RESULTAT = { succes: "bg-vert-voile text-vert", refuse: "bg-rouge-fonce text-white", erreur: "bg-ocre-voile text-ocre" } as const;
 const REPERE_CATEGORIE: Record<string, string> = {
-  securite: "bg-rouge",
+  securite: "bg-rouge-fonce",
   comptes: "bg-encre",
   communautes: "bg-bleu",
   evenements: "bg-vert",
@@ -54,7 +54,7 @@ export default async function PageJournal({ searchParams }: { searchParams: Prom
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4 apparition">
         <div>
-          <p className="surtitre text-rouge">Traçabilité</p>
+          <p className="surtitre text-vert">Traçabilité</p>
           <h1 className="titre-affiche mt-2 text-5xl">Journal d&apos;audit</h1>
           <p className="mt-2 max-w-2xl text-gris">
             Toutes les actions sensibles, en ajout seul : personne, pas même l&apos;application, ne peut modifier ou effacer une ligne. Les mots de passe, jetons, notes internes et contenus de convention n&apos;y figurent jamais.
@@ -74,14 +74,14 @@ export default async function PageJournal({ searchParams }: { searchParams: Prom
         ].map(([v, l, d, href]) => (
           <Link key={String(l)} href={String(href)} className="carte p-5 transition-colors hover:border-bleu">
             <p className="surtitre text-gris">{l}</p>
-            <p className={`chiffre mt-3 text-4xl ${l === "Refus" && Number(v) > 0 ? "text-rouge" : "text-bleu"}`}>{fmt.format(Number(v))}</p>
+            <p className={`chiffre mt-3 text-4xl ${l === "Refus" && Number(v) > 0 ? "text-rouge-fonce" : "text-bleu"}`}>{fmt.format(Number(v))}</p>
             <p className="mt-1 text-sm text-gris">{d}</p>
           </Link>
         ))}
       </section>
 
       {synthese.signaux.length > 0 && (
-        <section className="border-l-4 border-rouge bg-rouge-voile p-5" aria-labelledby="titre-signaux">
+        <section className="rounded-2xl border-l-4 border-rouge-fonce bg-rouge-voile p-5" aria-labelledby="titre-signaux">
           <h2 id="titre-signaux" className="font-bold">
             À surveiller : refus répétés sur 24 heures
           </h2>
@@ -199,7 +199,7 @@ export default async function PageJournal({ searchParams }: { searchParams: Prom
           <div className="flex flex-col gap-8">
             {[...jours].map(([jour, liste]) => (
               <section key={jour} aria-label={jour}>
-                <h3 className="surtitre sticky top-0 z-[1] border-b-2 border-encre bg-fond/95 py-2 backdrop-blur first-letter:uppercase">{jour}</h3>
+                <h3 className="surtitre sticky top-0 z-[1] border-b border-trait bg-fond/95 py-2 backdrop-blur first-letter:uppercase">{jour}</h3>
                 <ol className="divide-y divide-trait">
                   {liste.map((l) => {
                     const cat = categorieAction(l.action);

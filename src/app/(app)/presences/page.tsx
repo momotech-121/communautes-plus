@@ -24,7 +24,7 @@ export default async function PagePresences() {
   return (
     <div className="flex flex-col gap-8">
       <header className="apparition">
-        <p className="surtitre text-rouge">Accueil des participants</p>
+        <p className="surtitre text-vert">Accueil des participants</p>
         <h1 className="titre-affiche mt-2 text-4xl sm:text-6xl">QR code de présence</h1>
         <p className="mt-3 max-w-2xl text-gris">
           Un seul code, affiché à l&apos;Institut. En le scannant, chaque participant choisit l&apos;événement du jour auquel il

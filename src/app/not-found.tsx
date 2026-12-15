@@ -7,7 +7,6 @@ export default async function Introuvable() {
   await connection();
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="bandeau-tricolore" />
       <main id="contenu" className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 py-16">
         <Marque />
         <p className="chiffre mt-12 text-[9rem] leading-none text-bleu sm:text-[12rem]">

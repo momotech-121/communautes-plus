@@ -14,7 +14,7 @@ export default async function ArchivesPubliques() {
   return (
     <div className="flex flex-col gap-12">
       <header>
-        <p className="surtitre text-rouge">Archives</p>
+        <p className="surtitre text-vert">Archives</p>
         <h1 className="titre-affiche mt-2 text-5xl sm:text-6xl">En images</h1>
         <p className="mt-3 max-w-2xl text-gris">
           Les photos partagées par les communautés après leurs événements. Chaque album renvoie à la page de l&apos;événement.

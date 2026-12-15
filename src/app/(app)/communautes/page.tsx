@@ -37,7 +37,7 @@ export default async function PageCommunautes({ searchParams }: { searchParams: 
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4 apparition">
         <div>
-          <p className="surtitre text-rouge">{admin ? "Répertoire" : "Mes communautés"}</p>
+          <p className="surtitre text-vert">{admin ? "Répertoire" : "Mes communautés"}</p>
           <h1 className="titre-affiche mt-2 text-5xl">Communautés</h1>
           <p className="mt-2 text-gris">
             {admin ? "Toutes les communautés partenaires de l'Institut." : "Les communautés dont vous êtes responsable."}

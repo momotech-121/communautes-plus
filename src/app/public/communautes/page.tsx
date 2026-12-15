@@ -16,7 +16,7 @@ export default async function AnnuairePublic() {
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <p className="surtitre text-rouge">Annuaire</p>
+        <p className="surtitre text-vert">Annuaire</p>
         <h1 className="titre-affiche mt-2 text-4xl sm:text-6xl">
           Les communautés
         </h1>

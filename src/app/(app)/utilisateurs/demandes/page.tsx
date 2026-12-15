@@ -105,7 +105,7 @@ export default async function PageDemandes({ searchParams }: { searchParams: Pro
                 )}
               </dl>
               {d.message && (
-                <blockquote className="whitespace-pre-line border-l-4 border-bleu bg-bleu-voile px-4 py-3 text-sm">{d.message}</blockquote>
+                <blockquote className="rounded-xl whitespace-pre-line border-l-4 border-bleu bg-bleu-voile px-4 py-3 text-sm">{d.message}</blockquote>
               )}
               {d.statut === "en_attente" ? (
                 <TraitementDemande id={d.id} nom={d.nom} communautes={communautes} />

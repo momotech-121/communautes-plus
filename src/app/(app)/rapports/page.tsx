@@ -65,7 +65,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-8">
       <header className="apparition">
-        <p className="surtitre text-rouge">Rapports</p>
+        <p className="surtitre text-vert">Rapports</p>
         <h1 className="titre-affiche mt-2 text-5xl sm:text-6xl">Rapport d&apos;activité</h1>
         <p className="mt-2 max-w-2xl text-gris">
           Choisissez la période et les filtres, relisez l&apos;aperçu, puis exportez. Les fichiers reprennent exactement les chiffres affichés, dans la limite de vos droits.
@@ -213,7 +213,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
               { libelle: "Jeunes bénéficiaires", valeur: r.actuel.jeunes, avant: r.precedent.jeunes },
               { libelle: "Communautés actives", valeur: r.communautes.actives, detail: `${fmt.format(r.actuel.communautesActives)} avec un événement compté` },
             ].map((k) => (
-              <div key={k.libelle} className="border-l-4 border-bleu bg-fond p-4">
+              <div key={k.libelle} className="rounded-xl border-l-4 border-bleu bg-fond p-4">
                 <p className="surtitre text-gris">{k.libelle}</p>
                 <p className="chiffre mt-2 text-4xl text-bleu">{fmt.format(k.valeur)}</p>
                 <p className="mt-1 text-xs text-gris">
@@ -304,7 +304,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
                             {fmt.format(avant)}
                           </td>
                           <td
-                            className={`py-2 text-right tabular-nums ${ev === null ? "text-gris" : ev >= 0 ? "text-vert" : "text-rouge"}`}
+                            className={`py-2 text-right tabular-nums ${ev === null ? "text-gris" : ev >= 0 ? "text-vert" : "text-rouge-fonce"}`}
                           >
                             {ev === null
                               ? "sans référence"
@@ -359,7 +359,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[28rem] text-left text-sm">
                 <thead>
-                  <tr className="border-b-2 border-encre text-gris">
+                  <tr className="border-b border-trait text-gris">
                     <th scope="col" className="py-2 font-semibold">Communauté</th>
                     <th scope="col" className="py-2 text-right font-semibold">Événements</th>
                     <th scope="col" className="py-2 text-right font-semibold">Participations</th>
@@ -399,7 +399,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[40rem] text-left text-sm">
                 <thead>
-                  <tr className="border-b-2 border-encre text-gris">
+                  <tr className="border-b border-trait text-gris">
                     <th scope="col" className="py-2 font-semibold">Date</th>
                     <th scope="col" className="py-2 font-semibold">Événement</th>
                     <th scope="col" className="py-2 font-semibold">Communauté</th>

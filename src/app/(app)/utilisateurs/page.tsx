@@ -30,7 +30,7 @@ export default async function PageUtilisateurs({ searchParams }: { searchParams:
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4 apparition">
         <div>
-          <p className="surtitre text-rouge">Administration</p>
+          <p className="surtitre text-vert">Administration</p>
           <h1 className="titre-affiche mt-2 text-5xl">Utilisateurs</h1>
           <p className="mt-2 text-gris">Comptes de l&apos;équipe et des responsables de communauté.</p>
         </div>

@@ -58,9 +58,9 @@ function Evolution({ actuel, precedent }: { actuel: number; precedent: number })
 }
 
 function Indicateur({ libelle, valeur, detail, ton = "bleu", href }: { libelle: string; valeur: string; detail?: React.ReactNode; ton?: "bleu" | "rouge" | "ocre"; href?: string }) {
-  const couleur = { bleu: "text-bleu", rouge: "text-rouge", ocre: "text-ocre" }[ton];
+  const couleur = { bleu: "text-bleu", rouge: "text-rouge-fonce", ocre: "text-ocre" }[ton];
   // Filet de couleur en tête de carte : les quatre chiffres clés dominent la page.
-  const filet = { bleu: "border-t-bleu", rouge: "border-t-rouge", ocre: "border-t-ocre" }[ton];
+  const filet = { bleu: "border-t-bleu", rouge: "border-t-rouge-fonce", ocre: "border-t-ocre" }[ton];
   const cadre = `carte flex flex-col border-t-4 p-5 sm:p-6 ${filet}`;
   const contenu = (
     <>
@@ -79,9 +79,9 @@ function Indicateur({ libelle, valeur, detail, ton = "bleu", href }: { libelle: 
 }
 
 const STYLE_ALERTE: Record<AlerteTdb["niveau"], string> = {
-  critique: "border-rouge bg-rouge-voile",
-  attention: "border-ocre bg-ocre-voile",
-  info: "border-bleu bg-bleu-voile",
+  critique: "rounded-xl border-rouge-fonce bg-rouge-voile",
+  attention: "rounded-xl border-ocre bg-ocre-voile",
+  info: "rounded-xl border-bleu bg-bleu-voile",
 };
 
 export default async function TableauDeBord({ searchParams }: { searchParams: Promise<Recherche> }) {
@@ -115,7 +115,7 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
       {p.mdp === "ok" && <Alerte type="succes">Mot de passe enregistré.</Alerte>}
 
       <header className="apparition">
-        <p className="surtitre text-rouge">{admin ? "Institut français du Togo" : "Espace responsable"}</p>
+        <p className="surtitre text-vert">{admin ? "Institut français du Togo" : "Espace responsable"}</p>
         <h1 className="titre-affiche mt-2 text-5xl sm:text-6xl">
           {heure < 18 ? "Bonjour" : "Bonsoir"}, {prenom}.
         </h1>

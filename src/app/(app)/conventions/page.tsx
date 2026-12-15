@@ -26,7 +26,7 @@ function lien(p: Recherche, sur: Partial<Recherche>) {
 function Periode({ debut, fin, aujourdhui, statut }: { debut: string; fin: string; aujourdhui: string; statut: StatutAffiche }) {
   const total = Math.max(1, joursAvant(fin, debut));
   const ecoule = Math.min(Math.max(joursAvant(aujourdhui, debut), 0), total);
-  const couleur = statut === "expiree" ? "bg-rouge" : statut === "expire_bientot" ? "bg-ocre" : statut === "resiliee" ? "bg-gris" : "bg-bleu";
+  const couleur = statut === "expiree" ? "bg-rouge-fonce" : statut === "expire_bientot" ? "bg-ocre" : statut === "resiliee" ? "bg-gris" : "bg-bleu";
   return (
     <div className="mt-2 h-1 w-full bg-fond" aria-hidden>
       <div className={`h-full ${couleur}`} style={{ width: `${(ecoule / total) * 100}%` }} />
@@ -60,8 +60,8 @@ export default async function PageConventions({ searchParams }: { searchParams: 
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4 apparition">
         <div>
-          <p className="surtitre flex items-center gap-2 text-rouge">
-            <span aria-hidden className="inline-block size-2 bg-rouge" />
+          <p className="surtitre flex items-center gap-2 text-vert">
+            <span aria-hidden className="inline-block size-2 rounded-full bg-vert-vif" />
             Espace confidentiel
           </p>
           <h1 className="titre-affiche mt-2 text-5xl">Conventions</h1>
@@ -84,7 +84,7 @@ export default async function PageConventions({ searchParams }: { searchParams: 
               aria-current={actif ? "true" : undefined}
               className={`carte flex flex-col gap-1 p-4 transition-colors ${actif ? "border-bleu bg-bleu text-white" : "hover:border-bleu"}`}
             >
-              <span className={`chiffre text-3xl ${actif ? "" : s === "expiree" ? "text-rouge" : s === "expire_bientot" ? "text-ocre" : "text-bleu"}`}>{compteurs[s]}</span>
+              <span className={`chiffre text-3xl ${actif ? "" : s === "expiree" ? "text-rouge-fonce" : s === "expire_bientot" ? "text-ocre" : "text-bleu"}`}>{compteurs[s]}</span>
               <span className="text-sm font-semibold">{LIBELLES_STATUT_CONVENTION[s]}</span>
             </Link>
           );
@@ -148,7 +148,7 @@ export default async function PageConventions({ searchParams }: { searchParams: 
           ) : (
             <div className="carte overflow-x-auto">
               <table className="w-full min-w-[44rem] text-left text-sm">
-                <thead className="border-b-2 border-encre">
+                <thead className="border-b border-trait">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-semibold">Référence</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Communauté</th>

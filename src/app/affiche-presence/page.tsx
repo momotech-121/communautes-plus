@@ -17,11 +17,10 @@ export default async function AffichePresence() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[210mm] flex-col bg-white print:min-h-0">
-      <div className="bandeau-tricolore" />
       <div className="flex flex-1 flex-col items-center gap-8 px-10 py-12 text-center">
         <Marque />
         <div>
-          <p className="surtitre text-rouge">Vous participez à un événement aujourd&apos;hui ?</p>
+          <p className="surtitre text-vert">Vous participez à un événement aujourd&apos;hui ?</p>
           <h1 className="titre-affiche mt-3 text-6xl">Signalez votre présence</h1>
         </div>
         <CodeQr texte={lienPresence(jeton)} titre="QR code de présence" className="w-[110mm] max-w-full" />

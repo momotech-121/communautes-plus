@@ -14,13 +14,12 @@ export default async function MiseEnPagePublique({ children }: { children: React
   const connecte = Boolean(await acteurCourant());
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="bandeau-tricolore" />
       <header className="border-b border-trait bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
           <Link href="/public" aria-label="Accueil de l'espace public">
             <Marque />
           </Link>
-          <nav aria-label="Espace public" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
+          <nav aria-label="Espace public" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] font-medium">
             <Link href="/public/agenda" className="hover:text-bleu">
               Agenda
             </Link>
@@ -30,7 +29,7 @@ export default async function MiseEnPagePublique({ children }: { children: React
             <Link href="/public/archives" className="hover:text-bleu">
               Archives
             </Link>
-            <Link href={connecte ? "/tableau-de-bord" : "/connexion"} className="btn btn-secondaire min-h-9 px-3">
+            <Link href={connecte ? "/tableau-de-bord" : "/connexion"} className="btn btn-primaire min-h-10 px-4">
               {connecte ? "Mon espace" : "Espace responsables"}
             </Link>
           </nav>
@@ -39,12 +38,14 @@ export default async function MiseEnPagePublique({ children }: { children: React
       <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">
         {children}
       </main>
-      <footer className="border-t border-trait bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-6 text-sm text-gris">
-          <p>Communautés+ · Institut français du Togo, Lomé</p>
+      <footer className="mt-10 bg-encre text-[#c9d3e8]">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 text-sm">
+          <p>
+            <span className="font-bold text-white">Communautés+</span> · Institut français du Togo, Lomé
+          </p>
           <p>
             Ne figurent ici que les informations que les communautés ont choisi de publier.{" "}
-            <Link href="/demande-acces" className="lien">
+            <Link href="/demande-acces" className="font-semibold text-white underline underline-offset-4 hover:text-[#c9d3e8]">
               Votre communauté veut rejoindre le réseau ?
             </Link>
           </p>

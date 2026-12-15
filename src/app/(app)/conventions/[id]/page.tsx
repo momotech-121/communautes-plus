@@ -66,8 +66,8 @@ export default async function PageConvention({ params, searchParams }: { params:
           <div className="min-w-0 flex-1 basis-96">
             <div className="flex flex-wrap items-center gap-2">
               <PastilleStatut statut={f.statut} />
-              <span className="surtitre flex items-center gap-2 text-rouge">
-                <span aria-hidden className="inline-block size-2 bg-rouge" />
+              <span className="surtitre flex items-center gap-2 text-vert">
+                <span aria-hidden className="inline-block size-2 rounded-full bg-vert-vif" />
                 Confidentiel
               </span>
             </div>
@@ -114,7 +114,7 @@ export default async function PageConvention({ params, searchParams }: { params:
           </div>
         </div>
         <div className="relative mt-6 h-2 bg-fond" role="img" aria-label={`${Math.round((ecoule / total) * 100)} % de la période écoulée`}>
-          <div className={`h-full ${f.statut === "expiree" ? "bg-rouge" : f.statut === "expire_bientot" ? "bg-ocre" : "bg-bleu"}`} style={{ width: `${(ecoule / total) * 100}%` }} />
+          <div className={`h-full ${f.statut === "expiree" ? "bg-rouge-fonce" : f.statut === "expire_bientot" ? "bg-ocre" : "bg-bleu"}`} style={{ width: `${(ecoule / total) * 100}%` }} />
           {/* Repères des seuils d'alerte, placés avant l'expiration. */}
           {f.seuils.map((s) => {
             const pos = ((total - s) / total) * 100;
@@ -133,7 +133,7 @@ export default async function PageConvention({ params, searchParams }: { params:
             <h2 className="surtitre text-gris">Objet</h2>
             <p className="mt-4 whitespace-pre-line leading-relaxed">{c.purpose}</p>
           </section>
-          <section className="carte border-l-4 border-l-rouge p-6">
+          <section className="rounded-xl carte border-l-4 border-l-rouge p-6">
             <h2 className="surtitre text-gris">Notes internes</h2>
             <p className="mt-4 whitespace-pre-line leading-relaxed">{c.internalNotes || <span className="text-gris">Aucune note.</span>}</p>
           </section>

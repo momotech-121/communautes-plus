@@ -79,7 +79,7 @@ export default async function PageEvenements({ searchParams }: { searchParams: P
       {p.ok === "supprime" && <Alerte type="succes">Brouillon supprimé.</Alerte>}
       <header className="flex flex-wrap items-end justify-between gap-4 apparition">
         <div>
-          <p className="surtitre text-rouge">Programmation</p>
+          <p className="surtitre text-vert">Programmation</p>
           <h1 className="titre-affiche mt-2 text-5xl">Événements</h1>
           <p className="mt-2 text-gris">
             {admin ? "Tous les événements déclarés par les communautés." : "Les événements de vos communautés : déclarez, complétez le bilan, transmettez le compte rendu."}
@@ -95,7 +95,7 @@ export default async function PageEvenements({ searchParams }: { searchParams: P
       {admin && enAttente > 0 && (
         <Link
           href={lien({}, { avalider: aValider ? undefined : "1" })}
-          className={`flex items-center justify-between gap-4 border-l-4 border-rouge p-4 transition-colors ${aValider ? "bg-rouge text-white" : "bg-rouge-voile hover:bg-rouge hover:text-white"}`}
+          className={`flex items-center justify-between gap-4 rounded-xl border-l-4 border-rouge p-4 transition-colors ${aValider ? "bg-rouge text-white" : "bg-terre-voile hover:bg-rouge hover:text-white"}`}
         >
           <span>
             <span className="chiffre text-3xl">{enAttente}</span>{" "}
@@ -206,7 +206,7 @@ export default async function PageEvenements({ searchParams }: { searchParams: P
           <div className="flex flex-col gap-8">
             {[...mois].map(([nomMois, liste]) => (
               <section key={nomMois} aria-label={nomMois}>
-                <h3 className="titre-affiche sticky top-0 z-[1] border-b-2 border-encre bg-fond/95 py-2 text-2xl backdrop-blur">{nomMois}</h3>
+                <h3 className="titre-affiche sticky top-0 z-[1] border-b border-trait bg-fond/95 py-2 text-2xl backdrop-blur">{nomMois}</h3>
                 <ol className="divide-y divide-trait">
                   {liste.map((e) => (
                     <li key={e.id}>

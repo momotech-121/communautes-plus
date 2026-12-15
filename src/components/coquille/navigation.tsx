@@ -20,8 +20,8 @@ export function NavigationRail({ entrees }: { entrees: Entree[] }) {
               <Link
                 href={e.href}
                 aria-current={actif ? "page" : undefined}
-                className={`group flex items-baseline gap-4 border-l-4 px-6 py-3 transition-colors ${
-                  actif ? "border-rouge bg-white/10 text-white" : "border-transparent text-white/70 hover:bg-white/5 hover:text-white"
+                className={`group mx-3 flex items-baseline gap-4 rounded-lg border-l-4 px-4 py-3 transition-colors ${
+                  actif ? "border-[#5fd3b3] bg-white/10 text-white" : "border-transparent text-white/70 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 <span className="chiffre text-sm text-white/70 group-aria-[current=page]:text-white">
@@ -64,7 +64,7 @@ export function NavigationMobile({ entrees, onRecherche }: { entrees: Entree[]; 
                 href={e.href}
                 aria-current={actif ? "page" : undefined}
                 className={`flex h-14 flex-col items-center justify-center border-t-2 text-xs font-semibold ${
-                  actif ? "border-rouge text-bleu" : "border-transparent text-gris"
+                  actif ? "border-bleu text-bleu" : "border-transparent text-gris"
                 }`}
               >
                 {e.court}

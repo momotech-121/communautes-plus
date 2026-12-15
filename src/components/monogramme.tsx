@@ -3,7 +3,8 @@ import { DOMAINES } from "@/lib/constantes";
 // Pastille typographique à la place d'un logo : initiales sur la couleur du domaine principal.
 // Rendue côté serveur, sans image à charger.
 
-const TEINTES = ["#000091", "#e1000f", "#18753c", "#b34000", "#161616", "#6a6af4", "#a94645", "#3558a2", "#7d4e5b", "#009081"];
+// Teintes du thème, toutes lisibles en blanc (contraste supérieur à 4,5:1).
+const TEINTES = ["#3558a2", "#0f6b56", "#b9501f", "#26407a", "#14213d", "#5b4a9e", "#8c5e00", "#1f6f8b", "#7d4e5b", "#a51c1c"];
 const MOTS_IGNORES = new Set(["de", "des", "du", "et", "la", "le", "les", "l", "d", "démo", "demo"]);
 
 export function initialesCommunaute(nom: string) {
@@ -23,10 +24,9 @@ export function Monogramme({ nom, domaine, taille = "md" }: { nom: string; domai
   return (
     <span
       aria-hidden
-      className={`relative grid shrink-0 place-items-center overflow-hidden font-black text-white ${dims}`}
-      style={{ background: teinteDomaine(domaine), fontStretch: "75%" }}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-xl font-bold text-white ${dims}`}
+      style={{ background: teinteDomaine(domaine) }}
     >
-      <span className="absolute inset-x-0 bottom-0 h-1 bg-white/30" />
       {initialesCommunaute(nom)}
     </span>
   );

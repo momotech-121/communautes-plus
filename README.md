@@ -2,7 +2,7 @@
 
 Portail de suivi des communautés technologiques de Lomé partenaires de l'Institut français du Togo : communautés, responsables, événements, conventions confidentielles, statistiques et rapports.
 
-Projet réalisé pour le hackathon du Portail des Communautés. Les données de démonstration sont fictives et marquées comme telles. Le portail n'est pas un site officiel : son identité visuelle reprend les codes des sites institutionnels français (bleu profond, rouge, angles droits, bandeau tricolore) sans reproduire aucun logo.
+Projet réalisé pour le hackathon du Portail des Communautés. Les données de démonstration sont fictives et marquées comme telles. Le portail n'est pas un site officiel : son identité visuelle s'inspire de l'univers du réseau des Instituts français (bleu #3558A2, fond clair, cartes arrondies, police DM Sans) sans reproduire aucun logo, et n'emprunte ni la police ni les couleurs de la marque de l'État.
 
 ## Où en est le projet
 

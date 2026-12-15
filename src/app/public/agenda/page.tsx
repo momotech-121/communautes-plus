@@ -21,7 +21,7 @@ export default async function AgendaPublic({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-6">
         <div>
-          <p className="surtitre text-rouge">Agenda public</p>
+          <p className="surtitre text-vert">Agenda public</p>
           <h1 className="titre-affiche mt-2 text-5xl sm:text-6xl">{quand === "passes" ? "Ils ont eu lieu" : "À venir"}</h1>
           <p className="mt-3 max-w-2xl text-gris">
             {quand === "passes"
