@@ -63,6 +63,7 @@ export async function listerCommunautes(db: Db, acteur: Acteur, f: FiltresCommun
       slug: communities.slug,
       description: communities.description,
       domaines: communities.domains,
+      logoMaj: communities.logoUpdatedAt,
       lieu: communities.location,
       statut: communities.status,
       effectif: communities.estimatedMembers,

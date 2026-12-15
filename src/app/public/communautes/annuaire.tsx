@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Monogramme } from "@/components/monogramme";
 
-type Communaute = { slug: string; nom: string; description: string | null; domaines: string[]; lieu: string | null; active: boolean };
+type Communaute = { slug: string; nom: string; description: string | null; domaines: string[]; lieu: string | null; active: boolean; logo: string | null };
 
 const normaliser = (s: string) =>
   s
@@ -98,7 +98,7 @@ export function Annuaire({ communautes }: { communautes: Communaute[] }) {
                 className="carte group flex h-full flex-col gap-4 p-5 transition hover:-translate-y-0.5 hover:border-bleu hover:shadow-lg"
               >
                 <span className="flex items-center gap-3">
-                  <Monogramme nom={c.nom} domaine={c.domaines[0]} />
+                  <Monogramme nom={c.nom} domaine={c.domaines[0]} logo={c.logo} />
                   <span className="min-w-0">
                     <span className="block font-bold leading-tight [overflow-wrap:anywhere] group-hover:text-bleu">{c.nom}</span>
                     {c.lieu && <span className="block truncate text-sm text-gris">{c.lieu}</span>}

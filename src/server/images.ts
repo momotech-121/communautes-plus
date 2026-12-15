@@ -19,6 +19,26 @@ export function estImageAcceptee(octets: Uint8Array) {
   return SIGNATURES.some(([sig, dec]) => sig.every((b, i) => octets[dec + i] === b));
 }
 
+export const COTE_LOGO = 320;
+
+/**
+ * Logo de communauté : centré dans un carré transparent de 320 px, transparence conservée,
+ * sans métadonnées. Un logo très allongé reste lisible, avec des marges.
+ */
+export async function traiterLogo(octets: Uint8Array): Promise<Uint8Array> {
+  if (!estImageAcceptee(octets)) throw new ErreurMetier("Format refusé : seules les images PNG, JPEG et WebP sont acceptées.");
+  try {
+    const sortie = await sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" })
+      .rotate()
+      .resize({ width: COTE_LOGO, height: COTE_LOGO, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .webp({ quality: 88, alphaQuality: 100 })
+      .toBuffer();
+    return new Uint8Array(sortie);
+  } catch {
+    throw new ErreurMetier("Image illisible ou trop grande. Essayez avec une autre image.");
+  }
+}
+
 export type ImageTraitee = { grande: Uint8Array; vignette: Uint8Array; largeur: number; hauteur: number };
 
 export async function traiterImage(octets: Uint8Array): Promise<ImageTraitee> {

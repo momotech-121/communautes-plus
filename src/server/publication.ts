@@ -3,6 +3,7 @@ import { communities, events } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { introuvable, peutPublierCommunaute, peutPublierEvenement, type Acteur } from "@/lib/authz";
 import { ErreurMetier } from "@/lib/erreurs-metier";
+import { urlLogo } from "@/lib/logos";
 import type { FiltresAgenda } from "@/lib/validation/agenda";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
 
@@ -140,7 +141,7 @@ export async function evenementPublic(db: Db, id: string) {
 const communauteVisible = and(isNotNull(communities.publishedAt), isNull(communities.archivedAt));
 
 export async function communautesPubliques(db: Db) {
-  return db
+  const lignes = await db
     .select({
       slug: communities.slug,
       nom: communities.name,
@@ -150,10 +151,13 @@ export async function communautesPubliques(db: Db) {
       active: sql<boolean>`${communities.status} = 'active'`,
       latitude: communities.latitude,
       longitude: communities.longitude,
+      logoMaj: communities.logoUpdatedAt,
     })
     .from(communities)
     .where(communauteVisible)
     .orderBy(asc(communities.name));
+  // Adresse du logo par le slug : le portail ne divulgue pas les identifiants internes.
+  return lignes.map(({ logoMaj, ...c }) => ({ ...c, logo: urlLogo(c.slug, logoMaj) }));
 }
 
 export async function communautePublique(db: Db, slug: string, maintenant = new Date()) {
@@ -168,6 +172,7 @@ export async function communautePublique(db: Db, slug: string, maintenant = new 
       creeeLe: communities.foundedOn,
       liens: communities.socialLinks,
       active: sql<boolean>`${communities.status} = 'active'`,
+      logoMaj: communities.logoUpdatedAt,
     })
     .from(communities)
     .where(and(eq(communities.slug, slug), communauteVisible))
@@ -180,10 +185,11 @@ export async function communautePublique(db: Db, slug: string, maintenant = new 
     .where(and(eq(events.communityId, c.id), evenementVisible))
     .orderBy(desc(events.startsAt))
     .limit(30);
-  const { id: _id, ...publique } = c;
+  const { id: _id, logoMaj, ...publique } = c;
   void _id;
   return {
     ...publique,
+    logo: urlLogo(c.slug, logoMaj),
     aVenir: evenementsPublics.filter((e) => e.fin >= maintenant).reverse(),
     passes: evenementsPublics.filter((e) => e.fin < maintenant),
   };

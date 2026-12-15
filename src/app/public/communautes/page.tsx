@@ -51,7 +51,7 @@ export default async function AnnuairePublic() {
         <p className="text-gris">Aucune communauté n&apos;a encore publié sa fiche.</p>
       ) : (
         <Annuaire
-          communautes={communautes.map((c) => ({ slug: c.slug, nom: c.nom, description: c.description, domaines: c.domaines, lieu: c.lieu, active: c.active }))}
+          communautes={communautes.map((c) => ({ slug: c.slug, nom: c.nom, description: c.description, domaines: c.domaines, lieu: c.lieu, active: c.active, logo: c.logo }))}
         />
       )}
     </div>

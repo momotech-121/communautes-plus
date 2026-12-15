@@ -31,7 +31,7 @@ export default async function CommunautePublique({ params }: { params: Promise<{
         <FilAriane etapes={[{ href: "/public/communautes", libelle: "Communautés" }]} courant={c.nom} />
 
         <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end">
-          <Monogramme nom={c.nom} domaine={c.domaines[0]} taille="xl" />
+          <Monogramme nom={c.nom} domaine={c.domaines[0]} logo={c.logo} taille="xl" />
           <div className="min-w-0">
             <div className="flex flex-wrap gap-1.5">
               {c.domaines.map((d) => (

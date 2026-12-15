@@ -5,7 +5,9 @@ import { ViewTransition } from "react";
 import { Alerte } from "@/components/formulaire";
 import { Monogramme } from "@/components/monogramme";
 import { getDb } from "@/db";
-import { estAdmin } from "@/lib/authz";
+import { estAdmin, peutPublierCommunaute } from "@/lib/authz";
+import { urlLogo } from "@/lib/logos";
+import { GestionLogo } from "./logo";
 import { LIBELLES_STATUT_EVENEMENT, LIBELLES_TYPE_EVENEMENT } from "@/lib/constantes";
 import { LIBELLES_RESEAU, RESEAUX } from "@/lib/validation/communautes";
 import { schemaUuid } from "@/lib/validation/comptes";
@@ -27,6 +29,8 @@ const LIBELLES_AUDIT: Record<string, string> = {
   "communaute.modifiee": "Modification",
   "communaute.archivee": "Archivage",
   "communaute.restauree": "Restauration",
+  "communaute.logo_modifie": "Logo ajouté ou remplacé",
+  "communaute.logo_retire": "Logo retiré",
   "responsable.attribue": "Responsable attribué",
   "responsable.retire": "Responsable retiré",
   "acces.refuse": "Accès refusé",
@@ -58,6 +62,7 @@ export default async function PageCommunaute({
   const c = f.communaute;
   const liens = RESEAUX.filter((r) => c.socialLinks[r]);
   const peutModifier = f.champsModifiables.length > 0 && !c.archivedAt;
+  const logo = urlLogo(c.id, c.logoUpdatedAt);
 
   return (
     <div className="flex flex-col gap-8">
@@ -75,7 +80,7 @@ export default async function PageCommunaute({
         </Link>
         <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-end">
           <ViewTransition name={`communaute-${c.id}`}>
-            <Monogramme nom={c.name} domaine={c.domains[0]} taille="xl" />
+            <Monogramme nom={c.name} domaine={c.domains[0]} logo={logo} taille="xl" />
           </ViewTransition>
           <div className="min-w-0 flex-1 basis-80">
             <div className="flex flex-wrap gap-1.5">
@@ -174,6 +179,9 @@ export default async function PageCommunaute({
         </div>
 
         <div className="flex flex-col gap-6">
+          {peutModifier && peutPublierCommunaute(acteur, c.id) && (
+            <GestionLogo communauteId={c.id} nom={c.name} domaine={c.domains[0]} logo={logo} />
+          )}
           {peutModifier && f.champsModifiables.includes("location") && (
             <PositionCommunaute
               communauteId={c.id}

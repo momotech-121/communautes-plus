@@ -10,7 +10,12 @@ export const communities = pgTable(
     name: text("name").notNull(),
     slug: text("slug").notNull().unique(),
     description: text("description").notNull().default(""),
+    // Ancienne colonne d'adresse externe, jamais affichée : le logo est désormais déposé (logoKey).
     logoUrl: text("logo_url"),
+    // Logo déposé par la communauté : clé du WebP réencodé dans le stockage privé.
+    logoKey: text("logo_key"),
+    // Date du dernier logo, ajoutée à l'adresse de l'image pour renouveler le cache.
+    logoUpdatedAt: timestamp("logo_updated_at", { withTimezone: true }),
     domains: text("domains").array().notNull().default(sql`'{}'::text[]`),
     foundedOn: date("founded_on", { mode: "string" }),
     location: text("location"),

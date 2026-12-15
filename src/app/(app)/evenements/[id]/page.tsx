@@ -5,6 +5,7 @@ import { actionResumerCompteRendu } from "@/app/actions-ia";
 import { AssistantResume } from "@/components/assistant-ia";
 import { Alerte } from "@/components/formulaire";
 import { Monogramme } from "@/components/monogramme";
+import { urlLogo } from "@/lib/logos";
 import { getDb } from "@/db";
 import { peutUtiliserIa } from "@/lib/authz";
 import { LIBELLES_STATUT_EVENEMENT, LIBELLES_TYPE_EVENEMENT } from "@/lib/constantes";
@@ -105,7 +106,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
           </div>
         </div>
         <Link href={`/communautes/${e.communityId}`} className="mt-6 inline-flex items-center gap-3 hover:text-bleu">
-          <Monogramme nom={f.communaute} domaine={f.domaine ?? undefined} />
+          <Monogramme nom={f.communaute} domaine={f.domaine ?? undefined} logo={urlLogo(e.communityId, f.logoMaj)} />
           <span>
             <span className="block text-xs uppercase tracking-wide text-gris">Organisé par</span>
             <span className="font-bold">{f.communaute}</span>

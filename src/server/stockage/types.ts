@@ -8,7 +8,7 @@ export interface Stockage {
 }
 
 /** Clés générées par le serveur uniquement : préfixe, identifiants UUID, aucun « .. ». */
-export const MOTIF_CLE = /^(evenements|conventions)\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/;
+export const MOTIF_CLE = /^(evenements|conventions|communautes)\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/;
 
 export function verifierCle(cle: string) {
   if (!MOTIF_CLE.test(cle)) throw new Error("Clé de stockage invalide");

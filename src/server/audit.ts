@@ -19,6 +19,8 @@ export const ACTIONS_AUDIT = {
   communauteModifiee: "communaute.modifiee",
   communauteArchivee: "communaute.archivee",
   communauteRestauree: "communaute.restauree",
+  communauteLogoModifie: "communaute.logo_modifie",
+  communauteLogoRetire: "communaute.logo_retire",
   evenementCree: "evenement.cree",
   evenementModifie: "evenement.modifie",
   evenementValide: "evenement.valide",

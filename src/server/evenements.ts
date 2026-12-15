@@ -113,6 +113,7 @@ export async function chargerEvenement(db: Db, acteur: Acteur, id: string) {
       communaute: communities.name,
       communauteArchivee: communities.archivedAt,
       domaine: sql<string | null>`${communities.domains}[1]`,
+      logoMaj: communities.logoUpdatedAt,
       createur: createur.name,
       validateur: validateur.name,
     })

@@ -226,7 +226,7 @@ export default async function AccueilPublic() {
             {communautes.slice(0, 8).map((c) => (
               <li key={c.slug}>
                 <Link href={`/public/communautes/${c.slug}`} className="carte flex h-full items-center gap-3 p-4 transition-shadow hover:border-bleu hover:shadow-md">
-                  <Monogramme nom={c.nom} domaine={c.domaines[0]} />
+                  <Monogramme nom={c.nom} domaine={c.domaines[0]} logo={c.logo} />
                   <span className="min-w-0">
                     <span className="block font-bold leading-tight [overflow-wrap:anywhere]">{c.nom}</span>
                     <span className="block truncate text-xs text-gris">{c.domaines.join(" · ")}</span>

@@ -32,6 +32,8 @@ export const DEFINITIONS_AUDIT: Record<string, Definition> = {
   "communaute.modifiee": { libelle: "Communauté modifiée", categorie: "communautes" },
   "communaute.archivee": { libelle: "Communauté archivée", categorie: "communautes" },
   "communaute.restauree": { libelle: "Communauté restaurée", categorie: "communautes" },
+  "communaute.logo_modifie": { libelle: "Logo de communauté ajouté ou remplacé", categorie: "communautes" },
+  "communaute.logo_retire": { libelle: "Logo de communauté retiré", categorie: "communautes" },
   "evenement.cree": { libelle: "Événement déclaré", categorie: "evenements" },
   "evenement.modifie": { libelle: "Événement modifié", categorie: "evenements" },
   "evenement.valide": { libelle: "Bilan validé", categorie: "evenements" },

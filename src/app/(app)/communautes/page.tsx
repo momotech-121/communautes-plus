@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { Monogramme } from "@/components/monogramme";
+import { urlLogo } from "@/lib/logos";
 import { getDb } from "@/db";
 import { estAdmin, peutCreerCommunaute } from "@/lib/authz";
 import { DOMAINES, STATUTS_COMMUNAUTE, type Domaine, type StatutCommunaute } from "@/lib/constantes";
@@ -134,7 +135,7 @@ export default async function PageCommunautes({ searchParams }: { searchParams: 
                 >
                   <div className="flex items-start gap-4">
                     <ViewTransition name={`communaute-${c.id}`}>
-                      <Monogramme nom={c.nom} domaine={c.domaines[0]} />
+                      <Monogramme nom={c.nom} domaine={c.domaines[0]} logo={urlLogo(c.id, c.logoMaj)} />
                     </ViewTransition>
                     <div className="min-w-0">
                       <p className="font-bold leading-tight group-hover:text-bleu">{c.nom}</p>
