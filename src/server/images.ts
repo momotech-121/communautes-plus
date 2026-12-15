@@ -19,18 +19,46 @@ export function estImageAcceptee(octets: Uint8Array) {
   return SIGNATURES.some(([sig, dec]) => sig.every((b, i) => octets[dec + i] === b));
 }
 
+/** Un coin est vide s'il est transparent ou presque blanc. */
+const estVide = ([r, g, b, a]: number[]) => a! < 16 || (r! > 240 && g! > 240 && b! > 240);
+
+/**
+ * Retire les marges vides autour du dessin, seulement si les quatre coins sont vides :
+ * un logo plein cadre (badge sur fond de couleur) est gardé tel quel, sans être entamé.
+ * Un rognage qui ne laisse presque rien (image quasi vide) est ignoré.
+ */
+async function rognerMarges(png: Buffer): Promise<Buffer> {
+  const { width: l = 0, height: h = 0 } = await sharp(png).metadata();
+  if (l < 3 || h < 3) return png;
+  const coins = await Promise.all(
+    [[0, 0], [l - 1, 0], [0, h - 1], [l - 1, h - 1]].map(async ([left, top]) => [
+      ...(await sharp(png).extract({ left: left!, top: top!, width: 1, height: 1 }).ensureAlpha().raw().toBuffer()),
+    ]),
+  );
+  if (!coins.every(estVide)) return png;
+  try {
+    const { data, info } = await sharp(png).trim({ threshold: 12 }).png().toBuffer({ resolveWithObject: true });
+    return info.width >= 8 && info.height >= 8 ? data : png;
+  } catch {
+    return png;
+  }
+}
+
+/** Hauteur maximale d'un logo ; la largeur va jusqu'au double, pour les logos allongés. */
 export const COTE_LOGO = 320;
 
 /**
- * Logo de communauté : centré dans un carré transparent de 320 px, transparence conservée,
- * sans métadonnées. Un logo très allongé reste lisible, avec des marges.
+ * Logo de communauté : marges vides rognées (fond transparent ou uni autour du dessin),
+ * proportions d'origine conservées, 640 x 320 px au plus, transparence gardée, sans
+ * métadonnées. Le cadre d'affichage suit ensuite la forme réelle du logo.
+ * Rejouer le traitement sur un logo déjà traité ne change pas ses dimensions.
  */
 export async function traiterLogo(octets: Uint8Array): Promise<Uint8Array> {
   if (!estImageAcceptee(octets)) throw new ErreurMetier("Format refusé : seules les images PNG, JPEG et WebP sont acceptées.");
   try {
-    const sortie = await sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" })
-      .rotate()
-      .resize({ width: COTE_LOGO, height: COTE_LOGO, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    const droite = await sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" }).rotate().png().toBuffer();
+    const sortie = await sharp(await rognerMarges(droite))
+      .resize({ width: COTE_LOGO * 2, height: COTE_LOGO, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 88, alphaQuality: 100 })
       .toBuffer();
     return new Uint8Array(sortie);

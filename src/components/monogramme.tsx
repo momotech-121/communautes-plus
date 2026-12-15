@@ -34,11 +34,18 @@ export function Pastille({ nom, domaine, taille = "md" }: { nom: string; domaine
   );
 }
 
+// Cadre d'un logo : même hauteur que la pastille, largeur qui suit les proportions du logo
+// (carré au minimum, environ 2,5 fois la hauteur au plus pour un logo très allongé).
+const CADRES = {
+  md: { cadre: "h-14 min-w-14 px-2 py-1.5", image: "max-w-32" },
+  xl: { cadre: "h-24 min-w-24 px-3 py-2 sm:h-32 sm:min-w-32", image: "max-w-56 sm:max-w-72" },
+} as const;
+
 /** Logo déposé par la communauté s'il existe, sinon ses initiales. */
 export function Monogramme({ nom, domaine, logo, taille = "md" }: { nom: string; domaine?: string; logo?: string | null; taille?: "md" | "xl" }) {
   if (!logo) return <Pastille nom={nom} domaine={domaine} taille={taille} />;
   return (
-    <ImageLogo src={logo} classe={DIMENSIONS[taille]}>
+    <ImageLogo key={logo} src={logo} cadre={CADRES[taille].cadre} image={CADRES[taille].image}>
       <Pastille nom={nom} domaine={domaine} taille={taille} />
     </ImageLogo>
   );

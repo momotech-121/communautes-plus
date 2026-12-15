@@ -1,4 +1,5 @@
 import { and, eq, isNotNull } from "drizzle-orm";
+import sharp from "sharp";
 import { communities } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { conditionPortee, exiger, introuvable, peutPublierCommunaute, type Acteur } from "@/lib/authz";
@@ -54,6 +55,44 @@ export async function retirerLogo(db: Db, stockage: Stockage, acteur: Acteur, co
   await db.update(communities).set({ logoKey: null, logoUpdatedAt: null }).where(eq(communities.id, communauteId));
   await stockage.supprimer(c.cle).catch(() => undefined);
   await journaliser(db, { acteurId: acteur.id, action: ACTIONS_AUDIT.communauteLogoRetire, typeRessource: "communaute", idRessource: communauteId });
+}
+
+/**
+ * Repasse les logos enregistrés dans le traitement actuel (marges vides rognées, proportions
+ * gardées). Sert une fois pour les logos de l'ancien format, carrés et rembourrés ; un logo
+ * déjà au bon format garde ses dimensions et n'est pas réécrit, si bien qu'on peut relancer
+ * l'opération sans risque. Un logo illisible est laissé tel quel.
+ */
+export async function recadrerLogos(db: Db, stockage: Stockage) {
+  const lignes = await db
+    .select({ id: communities.id, cle: communities.logoKey })
+    .from(communities)
+    .where(isNotNull(communities.logoKey));
+  let recadres = 0;
+  let echecs = 0;
+  for (const { id, cle } of lignes) {
+    try {
+      const avant = await stockage.lire(cle!);
+      const apres = await traiterLogo(avant);
+      const [ma, mb] = await Promise.all([sharp(Buffer.from(avant)).metadata(), sharp(Buffer.from(apres)).metadata()]);
+      if (ma.width === mb.width && ma.height === mb.height) continue;
+      const nouvelle = `communautes/${id}/${crypto.randomUUID()}`;
+      await stockage.deposer(nouvelle, apres, "image/webp");
+      await db.update(communities).set({ logoKey: nouvelle, logoUpdatedAt: new Date() }).where(eq(communities.id, id));
+      await stockage.supprimer(cle!).catch(() => undefined);
+      await journaliser(db, {
+        acteurId: null,
+        action: ACTIONS_AUDIT.communauteLogoModifie,
+        typeRessource: "communaute",
+        idRessource: id,
+        metadonnees: { recadrage: true },
+      });
+      recadres++;
+    } catch {
+      echecs++;
+    }
+  }
+  return { total: lignes.length, recadres, echecs };
 }
 
 /**

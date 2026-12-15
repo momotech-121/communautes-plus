@@ -78,15 +78,14 @@ export function GestionLogo({ communauteId, nom, domaine, logo }: Props) {
       </div>
 
       <div className="flex items-center gap-4">
-        {apercu ? (
-          <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-bleu bg-white p-1">
-            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local avant envoi */}
-            <img src={apercu} alt="Aperçu du nouveau logo" className="size-full object-contain" />
-          </span>
-        ) : (
-          <Monogramme nom={nom} domaine={domaine} logo={logo} />
-        )}
-        <p className="text-sm">{apercu ? "Aperçu du nouveau logo, pas encore enregistré." : logo ? "Logo actuel." : "Pas de logo : initiales affichées."}</p>
+        <Monogramme nom={nom} domaine={domaine} logo={apercu ?? logo} />
+        <p className="text-sm">
+          {apercu
+            ? "Aperçu du nouveau logo, pas encore enregistré. Les marges vides autour du dessin seront retirées."
+            : logo
+              ? "Logo actuel."
+              : "Pas de logo : initiales affichées."}
+        </p>
       </div>
 
       <label className="flex cursor-pointer flex-col items-center gap-1 border-2 border-dashed border-trait p-4 text-center hover:border-bleu has-focus-visible:outline-2 has-focus-visible:outline-[#0a76f6]">

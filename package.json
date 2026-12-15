@@ -21,9 +21,10 @@
     "db:seed": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/seed.ts",
     "db:reset": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/seed.ts --reset",
     "db:vitrine": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/vitrine.ts",
+    "logos:recadrer": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/recadrer-logos.ts",
     "admin:creer": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/creer-admin.ts",
     "stockage:verifier": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/verifier-stockage.ts",
-    "build:vercel": "npm run db:migrate && next build"
+    "build:vercel": "npm run db:migrate && npm run logos:recadrer && next build"
   },
   "dependencies": {
     "better-auth": "1.7.30",

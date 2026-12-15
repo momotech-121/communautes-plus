@@ -11,7 +11,7 @@ import { chargerActeur, ErreurAcces, type Acteur } from "@/lib/authz";
 import { ErreurMetier } from "@/lib/erreurs-metier";
 import { urlLogo } from "@/lib/logos";
 import { COTE_LOGO, traiterLogo } from "@/server/images";
-import { deposerLogo, lireLogo, retirerLogo } from "@/server/logos";
+import { deposerLogo, lireLogo, recadrerLogos, retirerLogo } from "@/server/logos";
 import { communautePublique, communautesPubliques } from "@/server/publication";
 import { creerStockageLocal } from "@/server/stockage/local";
 import type { Stockage } from "@/server/stockage/types";
@@ -62,12 +62,54 @@ afterAll(async () => {
   await rm(dossier, { recursive: true, force: true });
 });
 
+const dimensions = async (octets: Uint8Array) => {
+  const m = await sharp(Buffer.from(octets)).metadata();
+  return [m.width, m.height];
+};
+const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+const surFond = async (largeur: number, hauteur: number, fond: string | typeof transparent, dessin: { l: number; h: number; x: number; y: number }, format: "png" | "jpeg" | "webp" = "png") =>
+  new Uint8Array(
+    await sharp({ create: { width: largeur, height: hauteur, channels: 4, background: fond } })
+      .composite([{ input: { create: { width: dessin.l, height: dessin.h, channels: 4, background: "#b9501f" } }, left: dessin.x, top: dessin.y }])
+      .toFormat(format)
+      .toBuffer(),
+  );
+
 describe("traitement du logo", () => {
-  it("réencode en WebP carré de 320 px, garde la transparence, retire les métadonnées", async () => {
+  it("réencode en WebP, garde les proportions et la transparence, retire les métadonnées", async () => {
     const webp = await traiterLogo(logoPng);
     const m = await sharp(Buffer.from(webp)).metadata();
-    expect(m).toMatchObject({ format: "webp", width: COTE_LOGO, height: COTE_LOGO, hasAlpha: true });
+    // 1200 x 400 : ramené à 640 x 320 au plus, sans rembourrage carré.
+    expect(m).toMatchObject({ format: "webp", width: COTE_LOGO * 2, height: Math.round((COTE_LOGO * 2) / 3), hasAlpha: true });
     expect(m.exif).toBeUndefined();
+  });
+
+  it("rogne les marges vides, transparentes ou blanches, autour du dessin", async () => {
+    const large = await surFond(1600, 900, transparent, { l: 600, h: 200, x: 300, y: 350 });
+    expect(await dimensions(await traiterLogo(large))).toEqual([600, 200]);
+    const carreBlanc = await surFond(800, 800, "#ffffff", { l: 300, h: 300, x: 250, y: 250 }, "jpeg");
+    const [l, h] = await dimensions(await traiterLogo(carreBlanc));
+    expect(Math.abs(l! - 300)).toBeLessThanOrEqual(4);
+    expect(Math.abs(h! - 300)).toBeLessThanOrEqual(4);
+  });
+
+  it("ne rogne pas un logo plein cadre sur fond de couleur", async () => {
+    const badge = await surFond(400, 400, "#0f6b56", { l: 200, h: 80, x: 100, y: 160 });
+    expect(await dimensions(await traiterLogo(badge))).toEqual([320, 320]);
+  });
+
+  it("respecte les logos en hauteur et n'agrandit pas les petits", async () => {
+    const portrait = await surFond(300, 900, "#0f6b56", { l: 1, h: 1, x: 0, y: 0 });
+    expect(await dimensions(await traiterLogo(portrait))).toEqual([107, 320]);
+    const petit = await surFond(90, 60, "#5b4a9e", { l: 1, h: 1, x: 0, y: 0 });
+    expect(await dimensions(await traiterLogo(petit))).toEqual([90, 60]);
+  });
+
+  it("recadre un logo de l'ancien format carré, et rejouer le traitement ne change plus rien", async () => {
+    const ancien = await surFond(320, 320, transparent, { l: 320, h: 107, x: 0, y: 107 }, "webp");
+    const recadre = await traiterLogo(ancien);
+    expect(await dimensions(recadre)).toEqual([320, 107]);
+    expect(await dimensions(await traiterLogo(recadre))).toEqual([320, 107]);
   });
 
   it("refuse un SVG ou un fichier qui n'est pas une image", async () => {
@@ -140,6 +182,23 @@ describe("lecture et visibilité", () => {
     expect(await codeDe(stockage.lire(avant!.cle!))).not.toBe("aucune erreur");
     expect((await communautePublique(db, lomeWeb.slug))!.logo).toBeNull();
     expect(await codeDe(lireLogo(db, stockage, admin, { id: lomeWeb.id }))).toBe("introuvable");
+  });
+
+  it("recadre une seule fois les logos de l'ancien format carré", async () => {
+    const ancien = await surFond(320, 320, transparent, { l: 320, h: 107, x: 0, y: 107 }, "webp");
+    const cle = `communautes/${lomeWeb.id}/${crypto.randomUUID()}`;
+    await stockage.deposer(cle, ancien, "image/webp");
+    await db.update(communities).set({ logoKey: cle, logoUpdatedAt: new Date(0) }).where(eq(communities.id, lomeWeb.id));
+
+    expect(await recadrerLogos(db, stockage)).toEqual({ total: 1, recadres: 1, echecs: 0 });
+    const [c] = await db.select().from(communities).where(eq(communities.id, lomeWeb.id));
+    expect(c!.logoKey).not.toBe(cle);
+    expect(c!.logoUpdatedAt!.getTime()).toBeGreaterThan(0);
+    expect(await dimensions(await stockage.lire(c!.logoKey!))).toEqual([320, 107]);
+    expect(await codeDe(stockage.lire(cle))).not.toBe("aucune erreur");
+    // Relancé, il ne réécrit rien.
+    expect(await recadrerLogos(db, stockage)).toEqual({ total: 1, recadres: 0, echecs: 0 });
+    await retirerLogo(db, stockage, admin, lomeWeb.id);
   });
 
   it("une communauté archivée ne peut plus changer de logo", async () => {
