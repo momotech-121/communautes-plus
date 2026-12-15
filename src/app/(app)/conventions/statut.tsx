@@ -4,7 +4,7 @@ export const STYLE_STATUT_CONVENTION: Record<StatutAffiche, string> = {
   en_preparation: "bg-fond text-encre",
   active: "bg-vert-voile text-vert",
   expire_bientot: "bg-ocre-voile text-ocre",
-  expiree: "bg-rouge-fonce text-white",
+  expiree: "bg-alerte text-white",
   resiliee: "bg-encre text-white",
 };
 

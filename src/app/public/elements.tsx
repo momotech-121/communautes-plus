@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoInstitut, PHOTOS, type Photo } from "@/components/institut";
 import { LIBELLES_TYPE_EVENEMENT, type TypeEvenement } from "@/lib/constantes";
 
 const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
@@ -28,13 +29,51 @@ export const heure = (d: Date) => fmtHeure.format(d);
 export function BlocDate({ date, inverse = false }: { date: Date; inverse?: boolean }) {
   return (
     <span className={`grid w-16 shrink-0 place-items-center rounded-xl py-2 text-center leading-none ${inverse ? "bg-white shadow" : "bg-terre-voile"}`}>
-      <span className="chiffre text-[1.6rem] text-rouge">{date.getUTCDate()}</span>
-      <span className="mt-1 text-xs font-bold text-rouge">{fmtMois.format(date)}</span>
+      <span className="chiffre text-[1.6rem] text-terre">{date.getUTCDate()}</span>
+      <span className="mt-1 text-xs font-bold text-terre">{fmtMois.format(date)}</span>
     </span>
   );
 }
 
-/** Visuel d'un événement : son affiche, ou à défaut un aplat aux couleurs du réseau. */
+// Sans affiche, une carte prend une photo de l'Institut, choisie de façon stable d'après
+// l'identifiant : le même événement garde toujours la même image.
+const PHOTOS_DE_REPLI = [PHOTOS.scene, PHOTOS.conference, PHOTOS.mediatheque, PHOTOS.entree, PHOTOS.batiment];
+function photoDeRepli(id: string) {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return PHOTOS_DE_REPLI[h % PHOTOS_DE_REPLI.length]!;
+}
+
+/** En-tête des pages du portail : titre et texte à gauche, photo de l'Institut à droite. */
+export function EnTetePage({
+  surtitre,
+  titre,
+  photo,
+  children,
+}: {
+  surtitre: string;
+  titre: React.ReactNode;
+  photo: Photo;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <div>
+        <p className="surtitre text-vert">{surtitre}</p>
+        <h1 className="titre-affiche mt-2 text-4xl sm:text-6xl">{titre}</h1>
+        {children}
+      </div>
+      <div className="relative">
+        <span aria-hidden className="hachures absolute -bottom-3 -right-3 hidden h-24 w-40 sm:block" />
+        <div className="relative aspect-[16/7] overflow-hidden rounded-2xl lg:aspect-[16/10]">
+          <PhotoInstitut photo={photo} sizes="(min-width: 1024px) 40vw, 100vw" priority />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Visuel d'un événement : son affiche, ou à défaut une photo de l'Institut. */
 export function Visuel({ e, className = "" }: { e: EvenementPublic; className?: string }) {
   if (e.affiche) {
     return (
@@ -50,10 +89,10 @@ export function Visuel({ e, className = "" }: { e: EvenementPublic; className?: 
     );
   }
   return (
-    <span aria-hidden className={`relative flex flex-col justify-between overflow-hidden bg-bleu p-4 text-white ${className}`}>
-      <span className="surtitre text-white/70">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
-      <span className="titre-affiche line-clamp-3 text-2xl">{e.titre}</span>
-      <span className="absolute -bottom-8 -right-8 size-28 rounded-full bg-vert-vif" />
+    <span aria-hidden className={`relative block overflow-hidden bg-encre ${className}`}>
+      <span className="absolute inset-0">
+        <PhotoInstitut photo={photoDeRepli(e.id)} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" decorative />
+      </span>
     </span>
   );
 }
@@ -69,14 +108,14 @@ export function CarteEvenement({ e }: { e: EvenementPublic }) {
           <span className="absolute left-3 top-3">
             <BlocDate date={e.debut} inverse />
           </span>
-          {annule && <span className="pastille absolute right-3 top-3 bg-rouge text-white">Annulé</span>}
+          {annule && <span className="pastille absolute right-3 top-3 bg-terre text-white">Annulé</span>}
           {!annule && e.inscriptions && e.fin > new Date() && <span className="pastille absolute right-3 top-3 bg-vert text-white">Inscriptions ouvertes</span>}
           {!annule && e.photos > 0 && (
             <span className="pastille absolute bottom-3 right-3 bg-white text-encre">{e.photos} photo{e.photos > 1 ? "s" : ""}</span>
           )}
         </span>
         <span className="flex flex-1 flex-col gap-1 p-4">
-          <span className="text-[13px] font-bold text-rouge">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
+          <span className="text-[13px] font-bold text-terre">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
           <span className={`text-lg font-bold leading-snug group-hover:text-bleu ${annule ? "line-through" : ""}`}>{e.titre}</span>
           <span className="mt-auto pt-2 text-sm text-gris first-letter:uppercase">
             {dateLongue(e.debut)}, {heure(e.debut)}

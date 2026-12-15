@@ -20,6 +20,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/migrer.ts",
     "db:seed": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/seed.ts",
     "db:reset": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/seed.ts --reset",
+    "db:vitrine": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/vitrine.ts",
     "admin:creer": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/creer-admin.ts",
     "stockage:verifier": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/verifier-stockage.ts",
     "build:vercel": "npm run db:migrate && next build"

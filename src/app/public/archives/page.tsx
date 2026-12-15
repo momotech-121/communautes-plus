@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db";
 import { albumsPublics } from "@/server/medias";
+import { PHOTOS } from "@/components/institut";
+import { EnTetePage } from "../elements";
 import { Galerie } from "../galerie";
 
 export const metadata: Metadata = { title: "Archives" };
@@ -13,13 +15,11 @@ export default async function ArchivesPubliques() {
   const albums = await albumsPublics(getDb(), { limite: 24, photosParAlbum: 8 });
   return (
     <div className="flex flex-col gap-12">
-      <header>
-        <p className="surtitre text-vert">Archives</p>
-        <h1 className="titre-affiche mt-2 text-5xl sm:text-6xl">En images</h1>
-        <p className="mt-3 max-w-2xl text-gris">
+      <EnTetePage surtitre="Archives" titre="En images" photo={PHOTOS.mediatheque}>
+        <p className="mt-3 max-w-2xl text-lg text-gris">
           Les photos partagées par les communautés après leurs événements. Chaque album renvoie à la page de l&apos;événement.
         </p>
-      </header>
+      </EnTetePage>
       {albums.length === 0 ? (
         <p className="text-gris">Aucune photo publiée pour le moment.</p>
       ) : (

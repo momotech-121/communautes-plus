@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CarteCommunautes } from "@/components/carte";
+import { PHOTOS } from "@/components/institut";
+import { EnTetePage } from "../elements";
 import { Annuaire } from "./annuaire";
 import { getDb } from "@/db";
 import { communautesPubliques } from "@/server/publication";
@@ -14,16 +16,12 @@ export default async function AnnuairePublic() {
   );
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <p className="surtitre text-vert">Annuaire</p>
-        <h1 className="titre-affiche mt-2 text-4xl sm:text-6xl">
-          Les communautés
-        </h1>
-        <p className="mt-3 max-w-2xl text-gris">
+      <EnTetePage surtitre="Annuaire" titre="Les communautés" photo={PHOTOS.conference}>
+        <p className="mt-3 max-w-2xl text-lg text-gris">
           Développement, données, cybersécurité, inclusion numérique : des collectifs animés par des bénévoles, qui se
           retrouvent régulièrement à Lomé.
         </p>
-      </header>
+      </EnTetePage>
       {placees.length > 0 && (
         <section aria-labelledby="titre-carte" className="flex flex-col gap-2">
           <h2 id="titre-carte" className="sr-only">

@@ -114,7 +114,7 @@ export default async function PageConvention({ params, searchParams }: { params:
           </div>
         </div>
         <div className="relative mt-6 h-2 bg-fond" role="img" aria-label={`${Math.round((ecoule / total) * 100)} % de la période écoulée`}>
-          <div className={`h-full ${f.statut === "expiree" ? "bg-rouge-fonce" : f.statut === "expire_bientot" ? "bg-ocre" : "bg-bleu"}`} style={{ width: `${(ecoule / total) * 100}%` }} />
+          <div className={`h-full ${f.statut === "expiree" ? "bg-alerte" : f.statut === "expire_bientot" ? "bg-ocre" : "bg-bleu"}`} style={{ width: `${(ecoule / total) * 100}%` }} />
           {/* Repères des seuils d'alerte, placés avant l'expiration. */}
           {f.seuils.map((s) => {
             const pos = ((total - s) / total) * 100;
@@ -133,7 +133,7 @@ export default async function PageConvention({ params, searchParams }: { params:
             <h2 className="surtitre text-gris">Objet</h2>
             <p className="mt-4 whitespace-pre-line leading-relaxed">{c.purpose}</p>
           </section>
-          <section className="rounded-xl carte border-l-4 border-l-rouge p-6">
+          <section className="rounded-xl carte border-l-4 border-l-terre p-6">
             <h2 className="surtitre text-gris">Notes internes</h2>
             <p className="mt-4 whitespace-pre-line leading-relaxed">{c.internalNotes || <span className="text-gris">Aucune note.</span>}</p>
           </section>

@@ -60,7 +60,7 @@ export function Colonnes({ titre, sousTitre, points, unite }: { titre: string; s
                   )}
                   <span
                     aria-hidden
-                    className="block w-full max-w-6 rounded-t-[4px] bg-bleu transition-colors group-hover:bg-rouge group-focus-visible:bg-rouge"
+                    className="block w-full max-w-6 rounded-t-[4px] bg-bleu transition-colors group-hover:bg-terre group-focus-visible:bg-terre"
                     style={{ height: p.valeur > 0 ? `max(2px, ${h}%)` : "0" }}
                   />
                   {/* Zone de survol pleine hauteur, plus large que la colonne elle-même. */}

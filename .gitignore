@@ -11,3 +11,7 @@ coverage
 .DS_Store
 .pglite/
 .claude/
+
+# Fichiers d'environnement : jamais commités, sauf le modèle.
+.env.*
+!.env.example

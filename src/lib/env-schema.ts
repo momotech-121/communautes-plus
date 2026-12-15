@@ -29,6 +29,8 @@ const brut = z.object({
   AI_PROVIDER: z.enum(["none", "gemini"]).default("none"),
   AI_MODEL: z.string().min(1).default("gemini-3.1-flash-lite"),
   GEMINI_API_KEY: z.string().optional(),
+  // Secret de la tâche planifiée de réveil (/api/reveil). Facultatif : sans lui, la route reste fermée.
+  CRON_SECRET: z.string().min(32, "CRON_SECRET doit faire au moins 32 caractères").optional(),
 });
 
 export const envSchema = brut.superRefine((env, ctx) => {

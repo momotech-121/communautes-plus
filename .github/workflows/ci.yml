@@ -1,0 +1,35 @@
+# Vérifications à chaque envoi et pull request : lint, types, tests (base PGlite en mémoire).
+# Les variables ci-dessous sont des valeurs de test factices : aucune clé réelle ici.
+name: Vérifications
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgres://test:test@localhost:5432/test
+      BETTER_AUTH_SECRET: valeur-de-test-ci-non-secrete-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+      AI_PROVIDER: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test

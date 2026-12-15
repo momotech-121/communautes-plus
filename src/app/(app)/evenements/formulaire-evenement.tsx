@@ -170,7 +170,7 @@ export function FormulaireEvenement({ action, valeurs, communautes, libelleEnvoi
         <ZoneTexte nom="objectives" etiquette="Objectifs" valeur={valeurs.objectives} lignes={3} max={4000} erreur={erreurs.objectives} />
       </fieldset>
 
-      <fieldset className={`grid gap-5 border-l-4 pl-5 transition-colors ${bilan ? "border-rouge" : "border-trait"}`}>
+      <fieldset className={`grid gap-5 border-l-4 pl-5 transition-colors ${bilan ? "border-terre" : "border-trait"}`}>
         <legend className="surtitre mb-4 text-gris">Bilan {bilan ? "" : "(une fois l'événement réalisé)"}</legend>
         <div className="grid gap-5 sm:grid-cols-2">
           <Champ

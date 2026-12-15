@@ -37,7 +37,7 @@ export default async function PageUtilisateurs({ searchParams }: { searchParams:
         <div className="flex flex-wrap gap-3">
           <Link href="/utilisateurs/demandes" className="btn btn-secondaire">
             Demandes d&apos;accès
-            {demandes > 0 && <span className="ml-1 bg-rouge px-1.5 text-xs font-bold text-white">{demandes}</span>}
+            {demandes > 0 && <span className="ml-1 bg-terre px-1.5 text-xs font-bold text-white">{demandes}</span>}
           </Link>
           <Link href="/utilisateurs/nouveau" className="btn btn-primaire">
             Créer un compte

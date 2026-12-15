@@ -6,7 +6,8 @@ import { getDb } from "@/db";
 import { LIBELLES_TYPE_EVENEMENT, TYPES_EVENEMENT } from "@/lib/constantes";
 import { albumsPublics } from "@/server/medias";
 import { agendaPublic, chiffresPublics, communautesPubliques } from "@/server/publication";
-import { BlocDate, GrilleEvenements, heure, TitreSection, urlImage, Visuel } from "./elements";
+import { PhotoInstitut, PHOTOS } from "@/components/institut";
+import { BlocDate, GrilleEvenements, heure, TitreSection, urlImage } from "./elements";
 
 export const metadata: Metadata = { title: { absolute: "Communautés+ · Communautés tech de Lomé" } };
 export const dynamic = "force-dynamic";
@@ -65,33 +66,32 @@ export default async function AccueilPublic() {
           </div>
         </div>
 
-        <div className="relative">
+        <div className="relative pb-24 sm:pb-16">
           <span aria-hidden className="absolute -right-4 -top-6 hidden size-56 rounded-full bg-vert-vif sm:block" />
-          <span aria-hidden className="trame-points absolute -bottom-5 -left-5 hidden h-32 w-40 text-bleu sm:block" />
+          <span aria-hidden className="trame-points absolute bottom-6 -left-5 hidden h-32 w-40 text-bleu sm:block" />
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] shadow-[0_12px_40px_rgba(20,33,61,0.18)]">
+            <PhotoInstitut photo={PHOTOS.batiment} priority />
+          </div>
           {vedette ? (
             <Link
               href={`/public/evenements/${vedette.id}`}
-              className="group relative block overflow-hidden rounded-[20px] bg-white text-encre shadow-[0_12px_40px_rgba(20,33,61,0.14)]"
+              className="group absolute inset-x-3 bottom-0 flex items-center gap-4 rounded-2xl bg-white p-4 text-encre shadow-[0_12px_32px_rgba(20,33,61,0.18)] transition hover:-translate-y-0.5 sm:inset-x-auto sm:-left-6 sm:max-w-sm"
             >
-              <Visuel e={vedette} className="aspect-[4/3] w-full" />
-              <span className="absolute left-4 top-4 rounded-lg bg-white px-3 py-1.5 text-[13px] font-bold text-bleu shadow">
-                Prochain rendez-vous · <span className="text-rouge">{echeance(vedette.debut)}</span>
-              </span>
-              <span className="flex items-center gap-4 p-5">
-                <BlocDate date={vedette.debut} />
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-bold text-rouge">{LIBELLES_TYPE_EVENEMENT[vedette.type]}</span>
-                  <span className="mt-0.5 block text-xl font-bold leading-snug group-hover:text-bleu">{vedette.titre}</span>
-                  <span className="mt-1 block text-sm text-gris">
-                    {heure(vedette.debut)} · {vedette.communaute}
-                  </span>
+              <BlocDate date={vedette.debut} />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-bold text-gris">
+                  Prochain rendez-vous · <span className="text-terre">{echeance(vedette.debut)}</span>
+                </span>
+                <span className="mt-0.5 block font-bold leading-snug group-hover:text-bleu">{vedette.titre}</span>
+                <span className="mt-0.5 block text-sm text-gris">
+                  {LIBELLES_TYPE_EVENEMENT[vedette.type]} · {heure(vedette.debut)} · {vedette.communaute}
                 </span>
               </span>
             </Link>
           ) : (
-            <div className="relative grid aspect-[4/3] place-items-center rounded-[20px] bg-bleu-voile p-8 text-center text-gris">
+            <p className="absolute inset-x-3 bottom-0 rounded-2xl bg-white p-4 text-sm text-gris shadow-lg sm:inset-x-auto sm:-left-6 sm:max-w-sm">
               Le prochain rendez-vous s&apos;affichera ici dès qu&apos;une communauté l&apos;aura publié.
-            </div>
+            </p>
           )}
         </div>
       </section>
@@ -170,7 +170,7 @@ export default async function AccueilPublic() {
         {communautes.length === 0 ? (
           <p className="text-gris">Les communautés n&apos;ont pas encore publié leur fiche.</p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {communautes.slice(0, 8).map((c) => (
               <li key={c.slug}>
                 <Link href={`/public/communautes/${c.slug}`} className="carte flex h-full items-center gap-3 p-4 transition-shadow hover:border-bleu hover:shadow-md">

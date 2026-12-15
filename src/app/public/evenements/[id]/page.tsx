@@ -72,7 +72,7 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
 
           <div className="flex flex-wrap gap-1.5">
             <span className="pastille bg-bleu-voile text-bleu">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
-            {annule && <span className="pastille bg-rouge text-white">Annulé</span>}
+            {annule && <span className="pastille bg-terre text-white">Annulé</span>}
             {passe && !annule && <span className="pastille bg-fond text-gris">Passé</span>}
           </div>
           <h1 className={`titre-affiche text-4xl sm:text-6xl ${annule ? "line-through decoration-4" : ""}`}>{e.titre}</h1>

@@ -85,7 +85,7 @@ export default async function PageCommunaute({
                 </span>
               ))}
               {c.status === "inactive" && <span className="pastille bg-fond text-gris">Inactive</span>}
-              {c.publishedAt && !c.archivedAt && <span className="pastille bg-rouge text-white">Publique</span>}
+              {c.publishedAt && !c.archivedAt && <span className="pastille bg-terre text-white">Publique</span>}
             </div>
             <h1 className="titre-affiche mt-3 text-4xl sm:text-6xl">{c.name}</h1>
             <p className="mt-2 text-gris">
@@ -231,7 +231,7 @@ export default async function PageCommunaute({
                       ) : (
                         <p className="font-semibold">{r.nom}</p>
                       )}
-                      {r.statut === "desactive" && <span className="ml-2 pastille bg-rouge-voile text-rouge-fonce">Désactivé</span>}
+                      {r.statut === "desactive" && <span className="ml-2 pastille bg-alerte-voile text-alerte">Désactivé</span>}
                     </div>
                     {admin && !c.archivedAt && <RetraitResponsable communauteId={c.id} userId={r.id} nom={r.nom} />}
                   </li>
@@ -256,7 +256,7 @@ export default async function PageCommunaute({
                 <ol className="mt-4 flex flex-col gap-3 border-l-2 border-trait pl-4">
                   {f.historique.map((h) => (
                     <li key={h.id} className="relative text-sm">
-                      <span aria-hidden className={`absolute -left-[1.35rem] top-1.5 size-2.5 ${h.resultat === "succes" ? "bg-bleu" : "bg-rouge"}`} />
+                      <span aria-hidden className={`absolute -left-[1.35rem] top-1.5 size-2.5 ${h.resultat === "succes" ? "bg-bleu" : "bg-terre"}`} />
                       <p className="font-semibold">{LIBELLES_AUDIT[h.action] ?? h.action}</p>
                       <p className="text-gris">
                         {fmtDateHeure.format(h.date)}

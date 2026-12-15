@@ -20,7 +20,7 @@ export function FormulaireInscription({ action, restantes }: { action: Action; r
   return (
     <form action={envoyer} className="flex flex-col gap-5" noValidate>
       {restantes !== null && (
-        <p className="text-sm font-semibold text-rouge">
+        <p className="text-sm font-semibold text-terre">
           {restantes} place{restantes > 1 ? "s" : ""} restante
           {restantes > 1 ? "s" : ""}
         </p>

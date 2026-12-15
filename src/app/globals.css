@@ -5,18 +5,17 @@
   Alignée sur l'univers du réseau des Instituts français : bleu #3558A2, fond clair bleuté,
   cartes blanches arrondies, DM Sans en minuscules. Deux accents : l'émeraude (jeunesse,
   réussite, ce qui est ouvert au public) et la « terre de Lomé » (temps forts), tirée de la
-  brique du bâtiment de l'IFT. Aucun logo officiel, ni la police ni les couleurs de la marque
-  de l'État. Le rouge franc est réservé aux erreurs, refus et échéances dépassées.
-  Les noms de jetons (rouge, ocre…) sont conservés pour ne pas toucher toutes les pages :
-  « rouge » désigne désormais l'accent terre, « rouge-fonce » le rouge d'alerte.
+  brique du bâtiment de l'IFT. Le logo et les photos de l'Institut sont fournis par l'équipe ;
+  ni la police ni les couleurs de la marque de l'État ne sont utilisées. Le jeton « alerte »
+  (rouge franc) est réservé aux erreurs, refus et échéances dépassées ; « terre » est l'accent.
 */
 @theme {
   --color-bleu: #3558a2;
   --color-bleu-fonce: #26407a;
   --color-bleu-voile: #e6ecf7;
-  --color-rouge: #b9501f;
-  --color-rouge-fonce: #a51c1c;
-  --color-rouge-voile: #fbeaea;
+  --color-terre: #b9501f;
+  --color-alerte: #a51c1c;
+  --color-alerte-voile: #fbeaea;
   --color-terre-voile: #fff1e8;
   --color-encre: #14213d;
   --color-gris: #5a6479;
@@ -141,8 +140,8 @@ body {
     background: var(--color-bleu-voile);
   }
   .btn-danger {
-    background: var(--color-rouge-voile);
-    color: var(--color-rouge-fonce);
+    background: var(--color-alerte-voile);
+    color: var(--color-alerte);
   }
   .btn-danger:hover:not(:disabled) {
     background: #f6d5d5;
@@ -176,7 +175,7 @@ body {
     box-shadow: 0 0 0 3px var(--color-bleu-voile);
   }
   .champ[aria-invalid="true"] {
-    border-color: var(--color-rouge-fonce);
+    border-color: var(--color-alerte);
   }
   .etiquette {
     display: block;
@@ -192,7 +191,7 @@ body {
   .erreur-champ {
     margin-top: 0.375rem;
     font-size: 0.875rem;
-    color: var(--color-rouge-fonce);
+    color: var(--color-alerte);
   }
 
   .carte {

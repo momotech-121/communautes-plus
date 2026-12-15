@@ -187,7 +187,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
         <div aria-hidden className="grid h-1.5 grid-cols-3">
           <span className="bg-bleu" />
           <span />
-          <span className="bg-rouge" />
+          <span className="bg-terre" />
         </div>
         <div className="flex flex-col gap-10 p-6 sm:p-10">
           <header>
@@ -304,7 +304,7 @@ export default async function PageRapports({ searchParams }: { searchParams: Pro
                             {fmt.format(avant)}
                           </td>
                           <td
-                            className={`py-2 text-right tabular-nums ${ev === null ? "text-gris" : ev >= 0 ? "text-vert" : "text-rouge-fonce"}`}
+                            className={`py-2 text-right tabular-nums ${ev === null ? "text-gris" : ev >= 0 ? "text-vert" : "text-alerte"}`}
                           >
                             {ev === null
                               ? "sans référence"

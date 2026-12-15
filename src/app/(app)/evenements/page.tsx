@@ -95,7 +95,7 @@ export default async function PageEvenements({ searchParams }: { searchParams: P
       {admin && enAttente > 0 && (
         <Link
           href={lien({}, { avalider: aValider ? undefined : "1" })}
-          className={`flex items-center justify-between gap-4 rounded-xl border-l-4 border-rouge p-4 transition-colors ${aValider ? "bg-rouge text-white" : "bg-terre-voile hover:bg-rouge hover:text-white"}`}
+          className={`flex items-center justify-between gap-4 rounded-xl border-l-4 border-terre p-4 transition-colors ${aValider ? "bg-terre text-white" : "bg-terre-voile hover:bg-terre hover:text-white"}`}
         >
           <span>
             <span className="chiffre text-3xl">{enAttente}</span>{" "}

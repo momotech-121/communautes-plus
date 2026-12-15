@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { PhotoInstitut, PHOTOS } from "@/components/institut";
 import { Marque } from "@/components/marque";
 import { acteurCourant } from "@/server/session";
 import { FormulaireDemandeAcces } from "./formulaire";
@@ -10,7 +11,12 @@ export default async function PageDemandeAcces() {
   if (await acteurCourant()) redirect("/tableau-de-bord");
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="grid min-h-screen lg:grid-cols-[1fr_1.2fr]">
+      <aside aria-hidden className="relative hidden lg:block">
+        <div className="sticky top-0 h-screen">
+          <PhotoInstitut photo={PHOTOS.conference} sizes="45vw" decorative priority />
+        </div>
+      </aside>
       <main id="contenu" className="flex flex-1 flex-col items-center px-6 py-12 sm:px-12">
         <div className="w-full max-w-xl apparition">
           <Marque />

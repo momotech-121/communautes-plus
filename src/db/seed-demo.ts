@@ -60,6 +60,16 @@ const COMMUNAUTES = [
   { nom: "Makers Lomé Démo", slug: "makers-lome-demo", domaines: ["Robotique et objets connectés"], membres: 30, lieu: "Lomé, Nyékonakpoè", resp: null, inactive: true },
 ] as const;
 
+// Positions fictives à l'échelle du quartier, pour la carte de l'annuaire.
+export const POSITIONS_DEMO: Record<string, [number, number]> = {
+  "lome-web-demo": [6.145, 1.219], // Tokoin
+  "donnees-ia-togo-demo": [6.17, 1.155], // Adidogomé
+  "cybersecurite-lome-demo": [6.133, 1.24], // Bè
+  "filles-et-tech-demo": [6.235, 1.195], // Agoè
+  "reseaux-cloud-demo": [6.164, 1.246], // Hédzranawoé
+  "makers-lome-demo": [6.128, 1.205], // Nyékonakpoè
+};
+
 const TYPES: TypeEvenement[] = ["atelier", "formation", "conference", "meetup", "hackathon", "atelier", "meetup"];
 const THEMES = ["Introduction", "Bonnes pratiques", "Projet pratique", "Retour d'expérience", "Initiation", "Atelier ouvert"];
 
@@ -91,14 +101,6 @@ export async function seedDemo(db: Db, options: { motDePasse: string; maintenant
     }
 
     const idsCommunautes: Record<string, string> = {};
-    const POSITIONS_DEMO: Record<string, [number, number]> = {
-      "lome-web-demo": [6.145, 1.219], // Tokoin
-      "donnees-ia-togo-demo": [6.17, 1.155], // Adidogomé
-      "cybersecurite-lome-demo": [6.133, 1.24], // Bè
-      "filles-et-tech-demo": [6.235, 1.195], // Agoè
-      "reseaux-cloud-demo": [6.164, 1.246], // Hédzranawoé
-      "makers-lome-demo": [6.128, 1.205], // Nyékonakpoè
-    };
     for (const c of COMMUNAUTES) {
       const [row] = await tx
         .insert(communities)

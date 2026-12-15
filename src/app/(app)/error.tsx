@@ -3,7 +3,7 @@
 // retry() relance le chargement des données du segment avant de réafficher la page.
 export default function Erreur({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <div className="rounded-xl carte apparition mx-auto mt-10 max-w-xl border-l-4 border-l-rouge-fonce p-8">
+    <div className="rounded-xl carte apparition mx-auto mt-10 max-w-xl border-l-4 border-l-alerte p-8">
       <p className="surtitre text-vert">Incident</p>
       <h1 className="titre-affiche mt-2 text-4xl">Quelque chose a coincé</h1>
       <p className="mt-3 text-gris">

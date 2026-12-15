@@ -26,7 +26,7 @@ export function BarresClassees({ titre, sousTitre, lignes, vide = "Aucune donné
                   <span className="sr-only"> : </span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="h-3.5 rounded-r-[4px] bg-bleu transition-colors group-hover:bg-rouge group-focus-visible:bg-rouge" style={{ width: `max(2px, ${(l.valeur / max) * 100}%)` }} aria-hidden />
+                  <span className="h-3.5 rounded-r-[4px] bg-bleu transition-colors group-hover:bg-terre group-focus-visible:bg-terre" style={{ width: `max(2px, ${(l.valeur / max) * 100}%)` }} aria-hidden />
                   <span className="shrink-0 text-sm font-semibold tabular-nums">{fmt.format(l.valeur)}</span>
                 </span>
                 {l.detail && <span className="sr-only">, {l.detail}</span>}

@@ -122,7 +122,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
           <p className="chiffre mt-3 text-4xl text-bleu">{e.youthCount === null ? "–" : fmt.format(e.youthCount)}</p>
           {taux !== null && (
             <div className="mt-3 h-1.5 bg-fond" role="img" aria-label={`${taux} % des participants`}>
-              <div className="h-full bg-rouge" style={{ width: `${taux}%` }} />
+              <div className="h-full bg-terre" style={{ width: `${taux}%` }} />
             </div>
           )}
         </div>

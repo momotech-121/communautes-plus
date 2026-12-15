@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LogoInstitut } from "@/components/institut";
 import { EnTetePublic } from "./en-tete";
 import { acteurCourant } from "@/server/session";
 
@@ -21,7 +22,11 @@ export default async function MiseEnPagePublique({ children }: { children: React
       <footer className="mt-10 bg-encre text-[#c9d3e8]">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-sm sm:grid-cols-[1.4fr_1fr_1fr]">
           <div className="flex flex-col gap-3">
-            <p className="text-lg font-bold text-white">Communautés+</p>
+            <div className="flex items-center gap-4">
+              <p className="text-lg font-bold text-white">Communautés+</p>
+              <span aria-hidden className="h-8 w-px bg-white/25" />
+              <LogoInstitut ton="clair" className="h-9" />
+            </div>
             <p className="max-w-sm leading-relaxed">
               Le réseau des communautés tech de Lomé accompagnées par l&apos;Institut français du Togo. Ne figurent ici que les
               informations que les communautés ont choisi de publier.
@@ -55,6 +60,10 @@ export default async function MiseEnPagePublique({ children }: { children: React
             </Link>
           </div>
         </div>
+        <p className="mx-auto max-w-6xl border-t border-white/10 px-5 py-4 text-xs text-white/60">
+          Prototype réalisé pour le hackathon de l&apos;Institut français du Togo. Les communautés et événements marqués « Démo » sont fictifs. Logo et
+          photos : Institut français du Togo.
+        </p>
       </footer>
     </div>
   );

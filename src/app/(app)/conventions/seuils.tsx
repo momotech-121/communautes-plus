@@ -34,7 +34,7 @@ export function ReglageSeuils({ seuils }: { seuils: number[] }) {
               <button
                 type="button"
                 onClick={() => setListe((l) => l.filter((_, j) => j !== i))}
-                className="grid size-11 place-items-center text-gris hover:text-rouge"
+                className="grid size-11 place-items-center text-gris hover:text-terre"
                 aria-label={`Retirer le seuil ${v || i + 1}`}
               >
                 ×

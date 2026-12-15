@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { like } from "drizzle-orm";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PhotoInstitut, PHOTOS } from "@/components/institut";
 import { Marque } from "@/components/marque";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
@@ -37,9 +38,15 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
       <div className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
         {/* Panneau éditorial */}
         <aside aria-label="Présentation du portail" className="relative hidden overflow-hidden bg-bleu text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+          <span aria-hidden className="absolute inset-0">
+            <PhotoInstitut photo={PHOTOS.batiment} sizes="55vw" decorative priority />
+          </span>
+          <span aria-hidden className="absolute inset-0 bg-bleu/85" />
           <span aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-vert-vif" />
           <span aria-hidden className="trame-points pointer-events-none absolute bottom-10 right-10 h-40 w-56 text-white/30" />
-          <Marque inverse />
+          <div className="relative">
+            <Marque inverse />
+          </div>
           <div className="relative max-w-lg">
             <p className="surtitre text-white/70">Lomé · Réseau des communautés tech</p>
             <h1 className="titre-affiche mt-4 text-6xl xl:text-7xl">

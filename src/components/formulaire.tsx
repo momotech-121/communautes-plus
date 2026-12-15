@@ -82,7 +82,7 @@ export function BoutonEnvoi({
 
 export function Alerte({ type, children }: { type: "erreur" | "succes" | "info"; children: ReactNode }) {
   const styles = {
-    erreur: "border-rouge-fonce bg-rouge-voile text-rouge-fonce",
+    erreur: "border-alerte bg-alerte-voile text-alerte",
     succes: "border-vert bg-vert-voile text-vert",
     info: "border-bleu bg-bleu-voile text-bleu",
   }[type];

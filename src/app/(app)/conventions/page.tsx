@@ -26,7 +26,7 @@ function lien(p: Recherche, sur: Partial<Recherche>) {
 function Periode({ debut, fin, aujourdhui, statut }: { debut: string; fin: string; aujourdhui: string; statut: StatutAffiche }) {
   const total = Math.max(1, joursAvant(fin, debut));
   const ecoule = Math.min(Math.max(joursAvant(aujourdhui, debut), 0), total);
-  const couleur = statut === "expiree" ? "bg-rouge-fonce" : statut === "expire_bientot" ? "bg-ocre" : statut === "resiliee" ? "bg-gris" : "bg-bleu";
+  const couleur = statut === "expiree" ? "bg-alerte" : statut === "expire_bientot" ? "bg-ocre" : statut === "resiliee" ? "bg-gris" : "bg-bleu";
   return (
     <div className="mt-2 h-1 w-full bg-fond" aria-hidden>
       <div className={`h-full ${couleur}`} style={{ width: `${(ecoule / total) * 100}%` }} />
@@ -84,7 +84,7 @@ export default async function PageConventions({ searchParams }: { searchParams: 
               aria-current={actif ? "true" : undefined}
               className={`carte flex flex-col gap-1 p-4 transition-colors ${actif ? "border-bleu bg-bleu text-white" : "hover:border-bleu"}`}
             >
-              <span className={`chiffre text-3xl ${actif ? "" : s === "expiree" ? "text-rouge-fonce" : s === "expire_bientot" ? "text-ocre" : "text-bleu"}`}>{compteurs[s]}</span>
+              <span className={`chiffre text-3xl ${actif ? "" : s === "expiree" ? "text-alerte" : s === "expire_bientot" ? "text-ocre" : "text-bleu"}`}>{compteurs[s]}</span>
               <span className="text-sm font-semibold">{LIBELLES_STATUT_CONVENTION[s]}</span>
             </Link>
           );

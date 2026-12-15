@@ -4,7 +4,8 @@ import { getDb } from "@/db";
 import { agendaPublic, communautesPubliques } from "@/server/publication";
 import { lireFiltresAgenda } from "@/lib/validation/agenda";
 import { getEnv } from "@/lib/env";
-import { GrilleEvenements } from "../elements";
+import { PHOTOS } from "@/components/institut";
+import { EnTetePage, GrilleEvenements } from "../elements";
 import { AbonnementAgenda } from "./abonnement";
 import { FiltresAgenda } from "./filtres";
 
@@ -30,15 +31,13 @@ export default async function AgendaPublic({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-6">
-        <div>
-          <p className="surtitre text-vert">Agenda public</p>
-          <h1 className="titre-affiche mt-2 text-5xl sm:text-6xl">{quand === "passes" ? "Ils ont eu lieu" : "À venir"}</h1>
-          <p className="mt-3 max-w-2xl text-gris">
+        <EnTetePage surtitre="Agenda public" titre={quand === "passes" ? "Ils ont eu lieu" : "À venir"} photo={PHOTOS.scene}>
+          <p className="mt-3 max-w-2xl text-lg text-gris">
             {quand === "passes"
               ? "Les événements passés des communautés, avec leurs photos quand elles ont été partagées."
               : "Les prochains rendez-vous des communautés tech de Lomé, ouverts au public."}
           </p>
-        </div>
+        </EnTetePage>
         <AbonnementAgenda
           webcal={`webcal://${new URL(getEnv().BETTER_AUTH_URL).host}/public/agenda.ics`}
           https={new URL(

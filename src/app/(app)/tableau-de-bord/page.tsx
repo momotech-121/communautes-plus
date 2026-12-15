@@ -10,6 +10,7 @@ import { PRESETS_PERIODE, resoudrePeriode, type Periode } from "@/lib/periode";
 import { listerCommunautesCourtes } from "@/server/communautes";
 import { exigerActeurPage } from "@/server/session";
 import { chargerTableauDeBord, type Alerte as AlerteTdb } from "@/server/statistiques";
+import { PhotoInstitut, PHOTOS } from "@/components/institut";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -48,7 +49,7 @@ function Evolution({ actuel, precedent }: { actuel: number; precedent: number })
   const hausse = actuel > precedent;
   const ecart = actuel - precedent;
   return (
-    <span className={hausse ? "text-vert" : "text-rouge-fonce"}>
+    <span className={hausse ? "text-vert" : "text-alerte"}>
       <span aria-hidden>{hausse ? "▲" : "▼"} </span>
       {hausse ? "+" : "−"}
       {fmt.format(Math.abs(ecart))}
@@ -58,9 +59,9 @@ function Evolution({ actuel, precedent }: { actuel: number; precedent: number })
 }
 
 function Indicateur({ libelle, valeur, detail, ton = "bleu", href }: { libelle: string; valeur: string; detail?: React.ReactNode; ton?: "bleu" | "rouge" | "ocre"; href?: string }) {
-  const couleur = { bleu: "text-bleu", rouge: "text-rouge-fonce", ocre: "text-ocre" }[ton];
+  const couleur = { bleu: "text-bleu", rouge: "text-alerte", ocre: "text-ocre" }[ton];
   // Filet de couleur en tête de carte : les quatre chiffres clés dominent la page.
-  const filet = { bleu: "border-t-bleu", rouge: "border-t-rouge-fonce", ocre: "border-t-ocre" }[ton];
+  const filet = { bleu: "border-t-bleu", rouge: "border-t-alerte", ocre: "border-t-ocre" }[ton];
   const cadre = `carte flex flex-col border-t-4 p-5 sm:p-6 ${filet}`;
   const contenu = (
     <>
@@ -79,7 +80,7 @@ function Indicateur({ libelle, valeur, detail, ton = "bleu", href }: { libelle: 
 }
 
 const STYLE_ALERTE: Record<AlerteTdb["niveau"], string> = {
-  critique: "rounded-xl border-rouge-fonce bg-rouge-voile",
+  critique: "rounded-xl border-alerte bg-alerte-voile",
   attention: "rounded-xl border-ocre bg-ocre-voile",
   info: "rounded-xl border-bleu bg-bleu-voile",
 };
@@ -114,7 +115,8 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
     <div className="flex flex-col gap-8">
       {p.mdp === "ok" && <Alerte type="succes">Mot de passe enregistré.</Alerte>}
 
-      <header className="apparition">
+      <header className="apparition grid overflow-hidden rounded-2xl border border-trait bg-white lg:grid-cols-[1.6fr_1fr]">
+        <div className="p-6 sm:p-8">
         <p className="surtitre text-vert">{admin ? "Institut français du Togo" : "Espace responsable"}</p>
         <h1 className="titre-affiche mt-2 text-5xl sm:text-6xl">
           {heure < 18 ? "Bonjour" : "Bonsoir"}, {prenom}.
@@ -126,6 +128,10 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
               ? `Le réseau des communautés partenaires, ${periode.libelle.toLowerCase()}.`
               : `${acteur.communauteIds.length > 1 ? `Vos ${acteur.communauteIds.length} communautés` : "Votre communauté"}, ${periode.libelle.toLowerCase()}.`}
         </p>
+        </div>
+        <div className="relative hidden min-h-52 lg:block">
+          <PhotoInstitut photo={PHOTOS.entree} sizes="30vw" priority />
+        </div>
       </header>
 
       {/* Une seule rangée de filtres, au-dessus de tout ce qu'elle concerne. */}

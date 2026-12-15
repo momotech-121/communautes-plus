@@ -55,6 +55,7 @@ Sur Vercel, le disque des fonctions est éphémère : les pièces jointes et les
    | `STORAGE_DRIVER` | `s3` |
    | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | les valeurs de l'étape 2 |
    | `AI_PROVIDER`, `GEMINI_API_KEY`, `AI_MODEL` | facultatives ; sans elles, l'IA s'affiche comme non configurée |
+   | `CRON_SECRET` | facultative mais conseillée : au moins 32 caractères aléatoires. Elle active le réveil quotidien de la base et du stockage |
 
    Aucune variable ne doit porter le préfixe `NEXT_PUBLIC_` : rien de tout cela ne doit atteindre le navigateur. Pour l'environnement « Preview », reprendre les mêmes noms avec un `BETTER_AUTH_SECRET` différent et `BETTER_AUTH_URL` sur l'adresse de prévisualisation.
 3. Déployer. La configuration est validée à la première requête : si une variable manque ou est incohérente, les pages échouent et le journal de la fonction dans Vercel nomme la variable à corriger.
@@ -73,4 +74,5 @@ Sur Vercel, le disque des fonctions est éphémère : les pièces jointes et les
 * **Nouvelle version du schéma** : les migrations s'appliquent seules au build suivant. Relire le SQL produit dans `drizzle/` avant de fusionner : une suppression de colonne ou de table s'appliquerait telle quelle à la production.
 * **Sauvegardes** : Neon garde un historique qui permet de restaurer la base à un instant donné (durée selon l'offre). Pour le bucket, activer le versionnage d'objets si l'offre le permet.
 * **Rotation des secrets** : changer `BETTER_AUTH_SECRET` déconnecte tout le monde, sans autre effet. Une clé S3 ou Gemini se remplace dans Vercel puis par un redéploiement.
+* **Vitrine de démonstration** : `npx tsx --env-file=.env.vitrine --tsconfig tsconfig.json scripts/vitrine.ts` publie les données « -demo » et complète l'agenda à venir, sans rien effacer. Le relancer toutes les quelques semaines garde l'agenda rempli.
 * **Surveillance** : brancher un service de disponibilité sur `/api/health`. Les erreurs serveur apparaissent dans les journaux Vercel, sans mot de passe, jeton ni contenu de convention.

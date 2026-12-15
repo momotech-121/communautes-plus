@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 import { Marque } from "@/components/marque";
+import { LogoInstitut } from "@/components/institut";
 import { PORTAIL_PUBLIC } from "@/lib/navigation";
 import { NavigationMobile, NavigationRail } from "./navigation";
 import { Palette, usePalette, type CommandePalette } from "./palette";
@@ -34,9 +35,17 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
       <aside className="sticky top-0 hidden h-screen flex-col bg-encre text-white lg:flex">
         <div className="px-6 py-6">
           <Link href="/tableau-de-bord">
-            <Marque inverse />
+            <Marque inverse institut={false} />
             <span className="sr-only">, tableau de bord</span>
           </Link>
+          <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4">
+            <LogoInstitut ton="clair" className="h-10" />
+            <span className="text-xs leading-snug text-white/70">
+              Espace de suivi
+              <br />
+              des partenariats
+            </span>
+          </div>
         </div>
         <div className="mt-4 flex-1 overflow-y-auto">
           <NavigationRail entrees={sections} />
@@ -101,7 +110,7 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
                 Changer mon mot de passe
               </Link>
               <form action={deconnexion}>
-                <button type="submit" className="block w-full px-4 py-2 text-left text-sm text-rouge-fonce hover:bg-rouge-voile">
+                <button type="submit" className="block w-full px-4 py-2 text-left text-sm text-alerte hover:bg-alerte-voile">
                   Se déconnecter
                 </button>
               </form>

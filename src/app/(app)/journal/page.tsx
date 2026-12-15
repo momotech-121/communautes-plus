@@ -22,9 +22,9 @@ const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeri
 const fmtHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Africa/Lome" });
 const fmt = new Intl.NumberFormat("fr-FR");
 
-const PASTILLE_RESULTAT = { succes: "bg-vert-voile text-vert", refuse: "bg-rouge-fonce text-white", erreur: "bg-ocre-voile text-ocre" } as const;
+const PASTILLE_RESULTAT = { succes: "bg-vert-voile text-vert", refuse: "bg-alerte text-white", erreur: "bg-ocre-voile text-ocre" } as const;
 const REPERE_CATEGORIE: Record<string, string> = {
-  securite: "bg-rouge-fonce",
+  securite: "bg-alerte",
   comptes: "bg-encre",
   communautes: "bg-bleu",
   evenements: "bg-vert",
@@ -74,14 +74,14 @@ export default async function PageJournal({ searchParams }: { searchParams: Prom
         ].map(([v, l, d, href]) => (
           <Link key={String(l)} href={String(href)} className="carte p-5 transition-colors hover:border-bleu">
             <p className="surtitre text-gris">{l}</p>
-            <p className={`chiffre mt-3 text-4xl ${l === "Refus" && Number(v) > 0 ? "text-rouge-fonce" : "text-bleu"}`}>{fmt.format(Number(v))}</p>
+            <p className={`chiffre mt-3 text-4xl ${l === "Refus" && Number(v) > 0 ? "text-alerte" : "text-bleu"}`}>{fmt.format(Number(v))}</p>
             <p className="mt-1 text-sm text-gris">{d}</p>
           </Link>
         ))}
       </section>
 
       {synthese.signaux.length > 0 && (
-        <section className="rounded-2xl border-l-4 border-rouge-fonce bg-rouge-voile p-5" aria-labelledby="titre-signaux">
+        <section className="rounded-2xl border-l-4 border-alerte bg-alerte-voile p-5" aria-labelledby="titre-signaux">
           <h2 id="titre-signaux" className="font-bold">
             À surveiller : refus répétés sur 24 heures
           </h2>
@@ -206,7 +206,7 @@ export default async function PageJournal({ searchParams }: { searchParams: Prom
                     const lien = lienRessource(l.typeRessource, l.idRessource);
                     const details = resumeMetadonnees(l.metadonnees);
                     return (
-                      <li key={l.id} className={`grid grid-cols-[4.5rem_1fr] gap-3 py-3 sm:grid-cols-[5rem_1fr_auto] ${l.resultat === "refuse" ? "bg-rouge-voile/40" : ""}`}>
+                      <li key={l.id} className={`grid grid-cols-[4.5rem_1fr] gap-3 py-3 sm:grid-cols-[5rem_1fr_auto] ${l.resultat === "refuse" ? "bg-alerte-voile/40" : ""}`}>
                         <time dateTime={l.date.toISOString()} className="flex items-start gap-2 pt-0.5 font-mono text-xs text-gris">
                           <span aria-hidden className={`mt-1 size-2 shrink-0 ${REPERE_CATEGORIE[cat ?? ""] ?? "bg-gris"}`} />
                           {fmtHeure.format(l.date)}
