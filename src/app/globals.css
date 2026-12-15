@@ -236,6 +236,18 @@ body {
   animation: monter 0.45s var(--ease-sortie) both;
 }
 
+/* Sections qui montent doucement en entrant à l'écran, pilotées par le défilement.
+   Navigateurs sans « animation-timeline » : le contenu s'affiche simplement. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revele {
+      animation: monter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
 @keyframes pulsation {
   0%,
   100% {

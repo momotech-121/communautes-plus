@@ -120,6 +120,35 @@ export function LigneEvenement({ e }: { e: EvenementPublic }) {
   );
 }
 
+/** Fil d'Ariane : on sait toujours où l'on est et comment revenir à l'accueil. */
+export function FilAriane({ etapes, courant }: { etapes: { href: string; libelle: string }[]; courant: string }) {
+  return (
+    <nav aria-label="Fil d'Ariane" className="text-sm">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-gris">
+        <li>
+          <Link href="/public" className="font-semibold text-bleu hover:underline">
+            Accueil
+          </Link>
+        </li>
+        {etapes.map((e) => (
+          <li key={e.href} className="flex items-center gap-2">
+            <span aria-hidden>›</span>
+            <Link href={e.href} className="font-semibold text-bleu hover:underline">
+              {e.libelle}
+            </Link>
+          </li>
+        ))}
+        <li className="flex min-w-0 items-center gap-2">
+          <span aria-hidden>›</span>
+          <span aria-current="page" className="max-w-[16rem] truncate">
+            {courant}
+          </span>
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
 /** Titre de section de l'espace public, avec un lien facultatif à droite. */
 export function TitreSection({ id, titre, surtitre, lien }: { id: string; titre: string; surtitre?: string; lien?: { href: string; libelle: string } }) {
   return (

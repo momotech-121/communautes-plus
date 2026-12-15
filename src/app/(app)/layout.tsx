@@ -1,7 +1,7 @@
 import { Coquille } from "@/components/coquille/coquille";
 import { getDb } from "@/db";
 import { listerCommunautesCourtes } from "@/server/communautes";
-import { raccourcisPour, sectionsPour } from "@/lib/navigation";
+import { PORTAIL_PUBLIC, raccourcisPour, sectionsPour } from "@/lib/navigation";
 import { exigerActeurPage } from "@/server/session";
 import { actionDeconnexion } from "../actions-session";
 
@@ -16,6 +16,7 @@ export default async function MiseEnPageApplication({ children }: { children: Re
     ...sections.map((s) => ({ href: s.href, libelle: s.libelle, groupe: "Page" })),
     ...raccourcisPour(acteur.role).map((r) => ({ href: r.href, libelle: r.libelle, groupe: "Action", motsCles: r.motsCles })),
     ...communautes.map((c) => ({ href: `/communautes/${c.id}`, libelle: c.nom, groupe: "Communauté" })),
+    ...PORTAIL_PUBLIC.map((p) => ({ href: p.href, libelle: p.libelle, groupe: "Portail public", motsCles: p.motsCles })),
   ];
   return (
     <Coquille

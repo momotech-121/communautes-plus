@@ -6,7 +6,7 @@ import { getDb } from "@/db";
 import { LIBELLES_RESEAU, RESEAUX } from "@/lib/validation/communautes";
 import { communautePublique } from "@/server/publication";
 import { albumsPublics } from "@/server/medias";
-import { GrilleEvenements, LigneEvenement, TitreSection } from "../../elements";
+import { FilAriane, GrilleEvenements, LigneEvenement, TitreSection } from "../../elements";
 import { Galerie } from "../../galerie";
 
 export const dynamic = "force-dynamic";
@@ -28,9 +28,8 @@ export default async function CommunautePublique({ params }: { params: Promise<{
   return (
     <div className="flex flex-col gap-12">
       <header>
-        <Link href="/public/communautes" className="lien text-sm">
-          Communautés
-        </Link>
+        <FilAriane etapes={[{ href: "/public/communautes", libelle: "Communautés" }]} courant={c.nom} />
+
         <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end">
           <Monogramme nom={c.nom} domaine={c.domaines[0]} taille="xl" />
           <div className="min-w-0">
@@ -51,7 +50,7 @@ export default async function CommunautePublique({ params }: { params: Promise<{
       <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
         {c.description ? <p className="whitespace-pre-line text-lg leading-relaxed">{c.description}</p> : <span />}
         {liens.length > 0 && (
-          <aside className="self-start border-t-4 border-rouge bg-white p-6">
+          <aside className="self-start rounded-2xl border border-trait bg-white p-6">
             <h2 className="surtitre text-gris">Suivre la communauté</h2>
             <ul className="mt-4 flex flex-wrap gap-2">
               {liens.map((r) => (
@@ -98,6 +97,7 @@ export default async function CommunautePublique({ params }: { params: Promise<{
             ))}
           </ul>
         </section>
-      )}    </div>
+      )}
+    </div>
   );
 }

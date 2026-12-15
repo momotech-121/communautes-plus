@@ -1,8 +1,9 @@
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, sql, sum } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, ne, or, sql, sum } from "drizzle-orm";
 import { communities, events } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { introuvable, peutPublierCommunaute, peutPublierEvenement, type Acteur } from "@/lib/authz";
 import { ErreurMetier } from "@/lib/erreurs-metier";
+import type { FiltresAgenda } from "@/lib/validation/agenda";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
 
 // Espace public. Règle unique : n'est visible sans compte que ce qui a été publié
@@ -79,9 +80,21 @@ const colonnesEvenementPublic = {
 
 export const TAILLE_PAGE_AGENDA = 12;
 
-export async function agendaPublic(db: Db, quand: "a_venir" | "passes", page = 1, maintenant = new Date()) {
+/** Échappe les jokers de LIKE : la recherche porte sur le texte tel que saisi. */
+const motif = (s: string) => `%${s.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+
+export async function agendaPublic(db: Db, quand: "a_venir" | "passes", page = 1, maintenant = new Date(), filtres: FiltresAgenda = {}) {
   const borne = quand === "a_venir" ? gte(events.endsAt, maintenant) : lt(events.endsAt, maintenant);
-  const ou = and(evenementVisible, borne);
+  const ou = and(
+    evenementVisible,
+    borne,
+    filtres.type ? eq(events.type, filtres.type) : undefined,
+    // Filtre par communauté : seulement une communauté dont la fiche est publiée.
+    filtres.communaute ? and(eq(communities.slug, filtres.communaute), isNotNull(communities.publishedAt)) : undefined,
+    filtres.q
+      ? or(ilike(events.title, motif(filtres.q)), ilike(events.description, motif(filtres.q)), ilike(events.location, motif(filtres.q)), ilike(communities.name, motif(filtres.q)))
+      : undefined,
+  );
   const [{ total }] = (await db
     .select({ total: count() })
     .from(events)

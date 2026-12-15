@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 import { Marque } from "@/components/marque";
+import { PORTAIL_PUBLIC } from "@/lib/navigation";
 import { NavigationMobile, NavigationRail } from "./navigation";
 import { Palette, usePalette, type CommandePalette } from "./palette";
 
@@ -37,8 +38,23 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
             <span className="sr-only">, tableau de bord</span>
           </Link>
         </div>
-        <div className="mt-4 flex-1">
+        <div className="mt-4 flex-1 overflow-y-auto">
           <NavigationRail entrees={sections} />
+          <nav aria-label="Portail public" className="mt-6 border-t border-white/15 px-6 pt-5">
+            <p className="text-[13px] font-bold text-white/60">Portail public</p>
+            <ul className="mt-2 flex flex-col gap-0.5">
+              {PORTAIL_PUBLIC.map((p) => (
+                <li key={p.href}>
+                  <Link href={p.href} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white">
+                    {p.libelle}
+                    <span aria-hidden className="text-white/50">
+                      ↗
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
         <div className="border-t border-white/15 px-6 py-5">
           <button
@@ -59,6 +75,16 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
             <span className="sr-only">COMMUNAUTÉS+, tableau de bord</span>
           </Link>
           <p className="hidden text-sm text-gris lg:block">{ROLE[utilisateur.role]}</p>
+          <div className="flex items-center gap-2 sm:gap-4">
+          <Link
+            href="/public"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-trait bg-papier px-3 text-sm font-semibold text-bleu hover:border-bleu"
+          >
+            <span aria-hidden>⌂</span>
+            <span>
+              Portail<span className="hidden sm:inline"> public</span>
+            </span>
+          </Link>
           <details className="group relative">
             <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
               <span className="hidden text-right text-sm sm:block">
@@ -81,6 +107,7 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
               </form>
             </div>
           </details>
+          </div>
         </header>
 
         <main id="contenu" className="flex-1 px-4 pb-24 pt-6 sm:px-8 lg:pb-12 lg:pt-10">

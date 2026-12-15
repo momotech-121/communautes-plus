@@ -26,9 +26,17 @@ export const RACCOURCIS: readonly Raccourci[] = [
   { href: "/utilisateurs/nouveau", libelle: "Créer un compte", motsCles: "nouveau utilisateur responsable inviter", roles: ["admin"] },
   { href: "/rapports?periode=trimestre", libelle: "Rapport du trimestre", motsCles: "export pdf excel xlsx bilan statistiques", roles: ["admin", "responsable"] },
   { href: "/affiche-presence", libelle: "Imprimer l'affiche du QR code", motsCles: "présence qr code participants scanner", roles: ["admin"] },
-  { href: "/public", libelle: "Voir l'espace public", motsCles: "visiteur agenda annuaire publication", roles: ["admin", "responsable"] },
   { href: "/mot-de-passe", libelle: "Changer mon mot de passe", motsCles: "sécurité compte", roles: ["admin", "responsable"] },
 ];
 
-export const sectionsPour = (role: Role) => SECTIONS.filter((s) => s.roles.includes(role));
+// Pages du portail public, accessibles depuis l'espace de travail pour voir ce que
+// voient les visiteurs. Rien n'y est privé : ces liens valent pour tous les rôles.
+export const PORTAIL_PUBLIC = [
+  { href: "/public", libelle: "Accueil du portail", motsCles: "site visiteur vitrine public" },
+  { href: "/public/agenda", libelle: "Agenda public", motsCles: "événements à venir calendrier visiteurs" },
+  { href: "/public/communautes", libelle: "Annuaire et carte", motsCles: "communautés carte visiteurs fiches" },
+  { href: "/public/archives", libelle: "Archives photos", motsCles: "photos albums images souvenirs" },
+] as const;
+
+export const sectionsPour =(role: Role) => SECTIONS.filter((s) => s.roles.includes(role));
 export const raccourcisPour = (role: Role) => RACCOURCIS.filter((r) => r.roles.includes(role));

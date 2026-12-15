@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Marque } from "@/components/marque";
+import { EnTetePublic } from "./en-tete";
 import { acteurCourant } from "@/server/session";
 
 export const metadata: Metadata = {
@@ -14,41 +14,46 @@ export default async function MiseEnPagePublique({ children }: { children: React
   const connecte = Boolean(await acteurCourant());
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-trait bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
-          <Link href="/public" aria-label="Accueil de l'espace public">
-            <Marque />
-          </Link>
-          <nav aria-label="Espace public" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] font-medium">
-            <Link href="/public/agenda" className="hover:text-bleu">
-              Agenda
-            </Link>
-            <Link href="/public/communautes" className="hover:text-bleu">
-              Communautés
-            </Link>
-            <Link href="/public/archives" className="hover:text-bleu">
-              Archives
-            </Link>
-            <Link href={connecte ? "/tableau-de-bord" : "/connexion"} className="btn btn-primaire min-h-10 px-4">
-              {connecte ? "Mon espace" : "Espace responsables"}
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <EnTetePublic connecte={connecte} />
       <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">
         {children}
       </main>
       <footer className="mt-10 bg-encre text-[#c9d3e8]">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-5 py-8 text-sm">
-          <p>
-            <span className="font-bold text-white">Communautés+</span> · Institut français du Togo, Lomé
-          </p>
-          <p>
-            Ne figurent ici que les informations que les communautés ont choisi de publier.{" "}
-            <Link href="/demande-acces" className="font-semibold text-white underline underline-offset-4 hover:text-[#c9d3e8]">
-              Votre communauté veut rejoindre le réseau ?
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-sm sm:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="flex flex-col gap-3">
+            <p className="text-lg font-bold text-white">Communautés+</p>
+            <p className="max-w-sm leading-relaxed">
+              Le réseau des communautés tech de Lomé accompagnées par l&apos;Institut français du Togo. Ne figurent ici que les
+              informations que les communautés ont choisi de publier.
+            </p>
+          </div>
+          <nav aria-label="Plan du portail" className="flex flex-col gap-2">
+            <p className="font-bold text-white">Explorer</p>
+            <Link href="/public" className="hover:text-white hover:underline">
+              Accueil
             </Link>
-          </p>
+            <Link href="/public/agenda" className="hover:text-white hover:underline">
+              Agenda
+            </Link>
+            <Link href="/public/communautes" className="hover:text-white hover:underline">
+              Communautés et carte
+            </Link>
+            <Link href="/public/archives" className="hover:text-white hover:underline">
+              Archives photos
+            </Link>
+          </nav>
+          <div className="flex flex-col gap-2">
+            <p className="font-bold text-white">Participer</p>
+            <Link href="/demande-acces" className="hover:text-white hover:underline">
+              Inscrire ma communauté
+            </Link>
+            <a href="/public/agenda.ics" className="hover:text-white hover:underline">
+              S&apos;abonner à l&apos;agenda
+            </a>
+            <Link href={connecte ? "/tableau-de-bord" : "/connexion"} className="hover:text-white hover:underline">
+              {connecte ? "Mon espace de travail" : "Espace responsables"}
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

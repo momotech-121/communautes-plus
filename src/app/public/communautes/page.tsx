@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CarteCommunautes } from "@/components/carte";
-import { Monogramme } from "@/components/monogramme";
+import { Annuaire } from "./annuaire";
 import { getDb } from "@/db";
 import { communautesPubliques } from "@/server/publication";
 
@@ -49,31 +48,13 @@ export default async function AnnuairePublic() {
             d&apos;OpenStreetMap.
           </p>
         </section>
-      )}{" "}
+      )}
       {communautes.length === 0 ? (
         <p className="text-gris">Aucune communauté n&apos;a encore publié sa fiche.</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {communautes.map((c) => (
-            <li key={c.slug}>
-              <Link href={`/public/communautes/${c.slug}`} className="carte flex h-full flex-col gap-4 p-5 hover:border-bleu">
-                <span className="flex items-center gap-3">
-                  <Monogramme nom={c.nom} domaine={c.domaines[0]} />
-                  <span className="font-bold leading-tight">{c.nom}</span>
-                </span>
-                {c.description && <span className="line-clamp-3 text-sm text-gris">{c.description}</span>}
-                <span className="mt-auto flex flex-wrap gap-1.5">
-                  {c.domaines.map((d) => (
-                    <span key={d} className="pastille bg-bleu-voile text-bleu">
-                      {d}
-                    </span>
-                  ))}
-                  {!c.active && <span className="pastille bg-fond text-gris">En pause</span>}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Annuaire
+          communautes={communautes.map((c) => ({ slug: c.slug, nom: c.nom, description: c.description, domaines: c.domaines, lieu: c.lieu, active: c.active }))}
+        />
       )}
     </div>
   );

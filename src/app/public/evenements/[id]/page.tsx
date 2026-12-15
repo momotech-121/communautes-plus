@@ -9,7 +9,7 @@ import { mediasPublicsEvenement } from "@/server/medias";
 import { actionInscrire } from "../../actions";
 import { FormulaireInscription } from "./inscription";
 import { evenementPublic } from "@/server/publication";
-import { BlocDate, urlImage } from "../../elements";
+import { BlocDate, FilAriane, urlImage } from "../../elements";
 import { Galerie } from "../../galerie";
 
 export const dynamic = "force-dynamic";
@@ -68,9 +68,8 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
     <article className="flex flex-col gap-12">
       <div className={`grid gap-10 ${affiche ? "lg:grid-cols-[1.3fr_1fr]" : ""}`}>
         <header className="flex flex-col gap-6">
-          <Link href={passe ? "/public/agenda?quand=passes" : "/public/agenda"} className="lien text-sm">
-            Agenda
-          </Link>
+          <FilAriane etapes={[{ href: passe ? "/public/agenda?quand=passes" : "/public/agenda", libelle: passe ? "Agenda passé" : "Agenda" }]} courant={e.titre} />
+
           <div className="flex flex-wrap gap-1.5">
             <span className="pastille bg-bleu-voile text-bleu">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
             {annule && <span className="pastille bg-rouge text-white">Annulé</span>}
@@ -114,7 +113,7 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
           {inscriptions.ouvertes && (
             <section
               aria-labelledby="titre-inscription"
-              className="border-t-4 border-bleu bg-white p-6"
+              className="rounded-2xl border border-trait bg-white p-6 shadow-sm"
             >
               <h2 id="titre-inscription" className="titre-affiche text-2xl">
                 {inscriptions.complet ? "Complet" : "S'inscrire"}
@@ -135,7 +134,7 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
             </section>
           )}
 
-          <p className="border-l-4 border-rouge pl-4">
+          <p className="rounded-xl bg-terre-voile px-4 py-3">
             Organisé par{" "}
             {e.communauteSlug ? (
               <Link href={`/public/communautes/${e.communauteSlug}`} className="lien font-bold">
@@ -150,7 +149,7 @@ export default async function EvenementPublicPage({ params }: { params: Promise<
 
         {affiche && (
           <figure className="self-start lg:sticky lg:top-6">
-            <a href={urlImage(affiche.id, false)} target="_blank" rel="noopener" className="block border border-trait bg-white p-2 shadow-lg">
+            <a href={urlImage(affiche.id, false)} target="_blank" rel="noopener" className="block overflow-hidden rounded-2xl border border-trait bg-white p-2 shadow-lg">
               {/* eslint-disable-next-line @next/next/no-img-element -- image servie par la route contrôlée */}
               <img src={urlImage(affiche.id, false)} alt={`Affiche de ${e.titre}`} width={affiche.largeur} height={affiche.hauteur} className="h-auto w-full" />
             </a>

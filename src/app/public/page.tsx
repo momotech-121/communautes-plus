@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Compteur } from "@/components/compteur";
 import { Monogramme } from "@/components/monogramme";
 import { getDb } from "@/db";
-import { LIBELLES_TYPE_EVENEMENT } from "@/lib/constantes";
+import { LIBELLES_TYPE_EVENEMENT, TYPES_EVENEMENT } from "@/lib/constantes";
 import { albumsPublics } from "@/server/medias";
 import { agendaPublic, chiffresPublics, communautesPubliques } from "@/server/publication";
 import { BlocDate, GrilleEvenements, heure, TitreSection, urlImage, Visuel } from "./elements";
@@ -10,12 +11,22 @@ import { BlocDate, GrilleEvenements, heure, TitreSection, urlImage, Visuel } fro
 export const metadata: Metadata = { title: { absolute: "Communautés+ · Communautés tech de Lomé" } };
 export const dynamic = "force-dynamic";
 
-const fmt = new Intl.NumberFormat("fr-FR");
+const JOUR = 24 * 60 * 60 * 1000;
+
+/** « Aujourd'hui », « Demain », « Dans 5 jours » : en jours calendaires de Lomé (UTC). */
+function echeance(debut: Date, maintenant = new Date()) {
+  const jours = Math.round((Date.UTC(debut.getUTCFullYear(), debut.getUTCMonth(), debut.getUTCDate()) - Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate())) / JOUR);
+  if (jours <= 0) return debut <= maintenant ? "En ce moment" : "Aujourd'hui";
+  if (jours === 1) return "Demain";
+  return `Dans ${jours} jours`;
+}
 
 function Chiffre({ valeur, libelle, filet }: { valeur: number; libelle: string; filet: string }) {
   return (
-    <div className="rounded-2xl bg-white p-6">
-      <p className={`chiffre text-[2.5rem] leading-none ${filet}`}>{fmt.format(valeur)}</p>
+    <div className="rounded-2xl bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-md">
+      <p className={`chiffre text-[2.5rem] leading-none ${filet}`}>
+        <Compteur valeur={valeur} />
+      </p>
       <p className="mt-3 text-[15px] text-[#3d475c]">{libelle}</p>
     </div>
   );
@@ -63,7 +74,9 @@ export default async function AccueilPublic() {
               className="group relative block overflow-hidden rounded-[20px] bg-white text-encre shadow-[0_12px_40px_rgba(20,33,61,0.14)]"
             >
               <Visuel e={vedette} className="aspect-[4/3] w-full" />
-              <span className="absolute left-4 top-4 rounded-lg bg-white px-3 py-1.5 text-[13px] font-bold text-bleu shadow">Prochain rendez-vous</span>
+              <span className="absolute left-4 top-4 rounded-lg bg-white px-3 py-1.5 text-[13px] font-bold text-bleu shadow">
+                Prochain rendez-vous · <span className="text-rouge">{echeance(vedette.debut)}</span>
+              </span>
               <span className="flex items-center gap-4 p-5">
                 <BlocDate date={vedette.debut} />
                 <span className="min-w-0">
@@ -83,7 +96,7 @@ export default async function AccueilPublic() {
         </div>
       </section>
 
-      <section aria-labelledby="titre-chiffres">
+      <section aria-labelledby="titre-chiffres" className="revele">
         <h2 id="titre-chiffres" className="surtitre text-gris">
           Le réseau en {chiffres.annee}
         </h2>
@@ -98,8 +111,19 @@ export default async function AccueilPublic() {
         </p>
       </section>
 
-      <section aria-labelledby="titre-prochains" className="flex flex-col gap-6">
+      <section aria-labelledby="titre-prochains" className="revele flex flex-col gap-6">
         <TitreSection id="titre-prochains" surtitre="Agenda" titre="Ensuite" lien={{ href: "/public/agenda", libelle: "Tout l'agenda" }} />
+        <nav aria-label="Explorer l'agenda par type" className="flex flex-wrap gap-2">
+          {TYPES_EVENEMENT.filter((t) => t !== "autre").map((t) => (
+            <Link
+              key={t}
+              href={`/public/agenda?type=${t}`}
+              className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-encre ring-1 ring-trait transition-colors hover:bg-bleu hover:text-white hover:ring-bleu"
+            >
+              {LIBELLES_TYPE_EVENEMENT[t]}
+            </Link>
+          ))}
+        </nav>
         {prochains.lignes.length === 0 ? (
           <p className="text-gris">Aucun événement public annoncé pour le moment. Revenez bientôt.</p>
         ) : suivants.length === 0 ? (
@@ -110,7 +134,7 @@ export default async function AccueilPublic() {
       </section>
 
       {albums.length > 0 && (
-        <section aria-labelledby="titre-images" className="flex flex-col gap-6">
+        <section aria-labelledby="titre-images" className="revele flex flex-col gap-6">
           <TitreSection id="titre-images" surtitre="Archives" titre="En images" lien={{ href: "/public/archives", libelle: "Toutes les archives" }} />
           <ul className="grid gap-6 lg:grid-cols-3">
             {albums.map((a) => (
@@ -141,7 +165,7 @@ export default async function AccueilPublic() {
         </section>
       )}
 
-      <section aria-labelledby="titre-communautes" className="flex flex-col gap-6">
+      <section aria-labelledby="titre-communautes" className="revele flex flex-col gap-6">
         <TitreSection id="titre-communautes" surtitre="Annuaire" titre="Les communautés" lien={{ href: "/public/communautes", libelle: "Tout l'annuaire" }} />
         {communautes.length === 0 ? (
           <p className="text-gris">Les communautés n&apos;ont pas encore publié leur fiche.</p>

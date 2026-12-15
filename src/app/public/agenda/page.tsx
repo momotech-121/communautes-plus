@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/db";
-import { agendaPublic } from "@/server/publication";
+import { agendaPublic, communautesPubliques } from "@/server/publication";
+import { lireFiltresAgenda } from "@/lib/validation/agenda";
 import { getEnv } from "@/lib/env";
 import { GrilleEvenements } from "../elements";
 import { AbonnementAgenda } from "./abonnement";
+import { FiltresAgenda } from "./filtres";
 
 export const metadata: Metadata = { title: "Agenda" };
 export const dynamic = "force-dynamic";
 
-export default async function AgendaPublic({ searchParams }: { searchParams: Promise<{ quand?: string; page?: string }> }) {
+export default async function AgendaPublic({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const quand = sp.quand === "passes" ? "passes" : "a_venir";
-  const page = Number.parseInt(sp.page ?? "1", 10) || 1;
-  const r = await agendaPublic(getDb(), quand, page);
-  const lien = (p: number) => `/public/agenda?${new URLSearchParams({ ...(quand === "passes" ? { quand } : {}), page: String(p) })}`;
-  const onglet = (actif: boolean) => `border-b-4 px-1 pb-2 text-lg font-bold ${actif ? "border-rouge text-encre" : "border-transparent text-gris hover:text-bleu"}`;
+  const page = Number.parseInt(String(sp.page ?? "1"), 10) || 1;
+  const filtres = lireFiltresAgenda(sp);
+  const [r, communautes] = await Promise.all([agendaPublic(getDb(), quand, page, new Date(), filtres), communautesPubliques(getDb())]);
+  // Les liens gardent les filtres en cours : on change de période ou de page sans les perdre.
+  const avecFiltres = (extra: Record<string, string>) => {
+    const p = new URLSearchParams(extra);
+    for (const [k, v] of Object.entries(filtres)) if (v) p.set(k, v);
+    const qs = p.toString();
+    return qs ? `/public/agenda?${qs}` : "/public/agenda";
+  };
+  const lien = (p: number) => avecFiltres({ ...(quand === "passes" ? { quand } : {}), page: String(p) });
+  const onglet = (actif: boolean) => `rounded-lg px-4 py-2 text-base font-bold transition-colors ${actif ? "bg-bleu text-white" : "text-gris hover:bg-bleu-voile hover:text-bleu"}`;
 
   return (
     <div className="flex flex-col gap-8">
@@ -36,18 +46,38 @@ export default async function AgendaPublic({ searchParams }: { searchParams: Pro
             getEnv().BETTER_AUTH_URL,
           ).toString()}
         />
-        <nav aria-label="Période" className="flex gap-6 border-b border-trait">
-          <Link href="/public/agenda" aria-current={quand === "a_venir" ? "page" : undefined} className={onglet(quand === "a_venir")}>
+        <nav aria-label="Période" className="flex gap-2">
+          <Link href={avecFiltres({})} scroll={false} aria-current={quand === "a_venir" ? "page" : undefined} className={onglet(quand === "a_venir")}>
             À venir
           </Link>
-          <Link href="/public/agenda?quand=passes" aria-current={quand === "passes" ? "page" : undefined} className={onglet(quand === "passes")}>
+          <Link href={avecFiltres({ quand: "passes" })} scroll={false} aria-current={quand === "passes" ? "page" : undefined} className={onglet(quand === "passes")}>
             Passés
           </Link>
         </nav>
+        <FiltresAgenda quand={quand} valeurs={filtres} communautes={communautes.map((c) => ({ slug: c.slug, nom: c.nom }))} total={r.total} />
       </header>
 
       {r.lignes.length === 0 ? (
-        <p className="text-gris">{quand === "passes" ? "Aucun événement passé publié." : "Aucun événement public annoncé pour le moment."}</p>
+        <div className="rounded-2xl bg-white p-8 text-center">
+          <p className="text-lg font-bold">
+            {filtres.type || filtres.communaute || filtres.q
+              ? "Aucun événement ne correspond à ces filtres."
+              : quand === "passes"
+                ? "Aucun événement passé publié."
+                : "Aucun événement public annoncé pour le moment."}
+          </p>
+          <p className="mt-2 text-gris">
+            {quand === "passes" ? (
+              <Link href={avecFiltres({})} className="font-semibold text-bleu hover:underline">
+                Voir les événements à venir
+              </Link>
+            ) : (
+              <Link href={avecFiltres({ quand: "passes" })} className="font-semibold text-bleu hover:underline">
+                Voir les événements passés
+              </Link>
+            )}
+          </p>
+        </div>
       ) : (
         <GrilleEvenements evenements={r.lignes} />
       )}
