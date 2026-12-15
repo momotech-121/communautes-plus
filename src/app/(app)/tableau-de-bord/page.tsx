@@ -59,19 +59,22 @@ function Evolution({ actuel, precedent }: { actuel: number; precedent: number })
 
 function Indicateur({ libelle, valeur, detail, ton = "bleu", href }: { libelle: string; valeur: string; detail?: React.ReactNode; ton?: "bleu" | "rouge" | "ocre"; href?: string }) {
   const couleur = { bleu: "text-bleu", rouge: "text-rouge", ocre: "text-ocre" }[ton];
+  // Filet de couleur en tête de carte : les quatre chiffres clés dominent la page.
+  const filet = { bleu: "border-t-bleu", rouge: "border-t-rouge", ocre: "border-t-ocre" }[ton];
+  const cadre = `carte flex flex-col border-t-4 p-5 sm:p-6 ${filet}`;
   const contenu = (
     <>
       <p className="surtitre text-gris">{libelle}</p>
-      <p className={`chiffre mt-3 text-5xl ${couleur}`}>{valeur}</p>
+      <p className={`chiffre mt-3 text-6xl ${couleur}`}>{valeur}</p>
       {detail && <p className="mt-2 text-sm">{detail}</p>}
     </>
   );
   return href ? (
-    <Link href={href} className="carte flex flex-col p-5 transition-colors hover:border-bleu">
+    <Link href={href} className={`${cadre} transition-[border-color,box-shadow] hover:border-x-bleu hover:border-b-bleu hover:shadow-[0_6px_20px_-12px_rgba(0,0,145,0.45)]`}>
       {contenu}
     </Link>
   ) : (
-    <div className="carte flex flex-col p-5">{contenu}</div>
+    <div className={cadre}>{contenu}</div>
   );
 }
 
@@ -126,7 +129,7 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
       </header>
 
       {/* Une seule rangée de filtres, au-dessus de tout ce qu'elle concerne. */}
-      <form action="/tableau-de-bord" className="carte flex flex-col gap-4 p-4 apparition [animation-delay:40ms]" aria-label="Filtres du tableau de bord">
+      <form action="/tableau-de-bord" className="flex flex-col gap-4 border-y border-trait py-4 apparition [animation-delay:40ms]" aria-label="Filtres du tableau de bord">
         <div className="flex flex-wrap gap-1" role="group" aria-label="Période">
           {(Object.keys(PRESETS_PERIODE) as (keyof typeof PRESETS_PERIODE)[])
             .filter((k) => k !== "perso")
@@ -182,27 +185,7 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
         </div>
       </form>
 
-      {t.alertes.length > 0 && (
-        <section aria-labelledby="titre-alertes" className="apparition [animation-delay:80ms]">
-          <h2 id="titre-alertes" className="surtitre mb-3 text-gris">
-            Alertes prioritaires
-          </h2>
-          <ul className="grid gap-2 md:grid-cols-2">
-            {t.alertes.map((a) => (
-              <li key={a.href + a.texte}>
-                <Link href={a.href} className={`flex items-center gap-4 border-l-4 p-4 transition-transform hover:translate-x-0.5 ${STYLE_ALERTE[a.niveau]}`}>
-                  <span className="chiffre text-3xl">{fmt.format(a.nombre)}</span>
-                  <span className="font-semibold">{a.texte}</span>
-                  <span className="sr-only">{a.niveau === "critique" ? "(urgent)" : ""}</span>
-                  <span aria-hidden className="ml-auto text-xl">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-label="Indicateurs clés" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 apparition [animation-delay:120ms]">
+      <section aria-label="Indicateurs clés" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 apparition [animation-delay:80ms]">
         <Indicateur
           libelle="Communautés actives"
           valeur={fmt.format(t.communautes.actives)}
@@ -263,6 +246,27 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
       <p className="-mt-4 text-xs text-gris">
         Événements {qualif}, datés dans la période. Les participants additionnent les présences déclarées : une même personne peut être comptée plusieurs fois.
       </p>
+
+      {t.alertes.length > 0 && (
+        <section aria-labelledby="titre-alertes" className="apparition [animation-delay:120ms]">
+          <h2 id="titre-alertes" className="surtitre mb-3 text-gris">
+            Alertes prioritaires
+          </h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {t.alertes.map((a) => (
+              <li key={a.href + a.texte}>
+                <Link href={a.href} className={`flex items-center gap-4 border-l-4 p-4 transition-transform hover:translate-x-0.5 ${STYLE_ALERTE[a.niveau]}`}>
+                  <span className="chiffre text-3xl">{fmt.format(a.nombre)}</span>
+                  <span className="font-semibold">{a.texte}</span>
+                  <span className="sr-only">{a.niveau === "critique" ? "(urgent)" : ""}</span>
+                  <span aria-hidden className="ml-auto text-xl">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="carte p-6">
