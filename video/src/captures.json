@@ -1,0 +1,142 @@
+{
+  "admin-communaute-fiche-complete": {
+    "l": 1920,
+    "h": 2051
+  },
+  "admin-communaute-fiche": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-communaute-nouvelle-remplie": {
+    "l": 1920,
+    "h": 1853
+  },
+  "admin-communaute-nouvelle": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-communautes": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-convention-fiche-complete": {
+    "l": 1920,
+    "h": 1239
+  },
+  "admin-convention-fiche": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-conventions-complet": {
+    "l": 1920,
+    "h": 1222
+  },
+  "admin-conventions": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-evenement-fiche-complete": {
+    "l": 1920,
+    "h": 1929
+  },
+  "admin-evenement-fiche": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-evenement-nouveau": {
+    "l": 1920,
+    "h": 2144
+  },
+  "admin-evenements-complet": {
+    "l": 1920,
+    "h": 3043
+  },
+  "admin-evenements": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-ia-rapport": {
+    "l": 1920,
+    "h": 5926
+  },
+  "admin-ia-resume": {
+    "l": 1920,
+    "h": 2654
+  },
+  "admin-journal-apres-refus": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-journal": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-presences": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-rapports-complet": {
+    "l": 1920,
+    "h": 4842
+  },
+  "admin-rapports": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-tableau-de-bord-complet": {
+    "l": 1920,
+    "h": 2627
+  },
+  "admin-tableau-de-bord": {
+    "l": 1920,
+    "h": 1080
+  },
+  "admin-utilisateurs": {
+    "l": 1920,
+    "h": 1080
+  },
+  "affiche-presence": {
+    "l": 1920,
+    "h": 1080
+  },
+  "connexion": {
+    "l": 1920,
+    "h": 1080
+  },
+  "public-accueil-complet": {
+    "l": 1920,
+    "h": 4341
+  },
+  "public-accueil": {
+    "l": 1920,
+    "h": 1080
+  },
+  "public-agenda": {
+    "l": 1920,
+    "h": 3098
+  },
+  "public-annuaire": {
+    "l": 1920,
+    "h": 2234
+  },
+  "public-evenement": {
+    "l": 1920,
+    "h": 1623
+  },
+  "responsable-communautes": {
+    "l": 1920,
+    "h": 1080
+  },
+  "responsable-convention-refusee": {
+    "l": 1920,
+    "h": 1080
+  },
+  "responsable-evenement-nouveau": {
+    "l": 1920,
+    "h": 2144
+  },
+  "responsable-tableau-de-bord": {
+    "l": 1920,
+    "h": 1080
+  }
+}

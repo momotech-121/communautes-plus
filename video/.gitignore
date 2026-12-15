@@ -1,0 +1,17 @@
+node_modules
+dist
+.DS_Store
+.env
+.claude/
+skills-lock.json
+
+# Rendus : seuls la vidéo finale et la miniature sont versionnées.
+out/*
+!out/COMMUNAUTES_PLUS_DEMO.mp4
+!out/miniature.png
+
+# Extraits de voix servant au choix de la voix.
+public/audio/voix/essai*.mp3
+
+# Musique Pixabay : sa licence interdit de la redistribuer seule. Elle reste dans la vidéo finale.
+public/audio/musique.mp3
