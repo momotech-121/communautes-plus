@@ -36,7 +36,7 @@ export default async function AccueilPublic() {
       <section className="grid gap-12 pt-2 lg:grid-cols-[1.15fr_1fr] lg:items-center">
         <div className="flex flex-col gap-6">
           <p className="surtitre self-start rounded-full bg-vert-voile px-3 py-1.5 text-vert">Réseau des communautés tech de Lomé</p>
-          <h1 className="titre-affiche text-[2.6rem] sm:text-6xl">
+          <h1 className="titre-affiche text-[clamp(1.9rem,11vw,2.6rem)] sm:text-6xl">
             Apprendre, créer, <span className="text-bleu">se retrouver.</span>
           </h1>
           <span aria-hidden className="hachures block h-3.5 w-56" />
