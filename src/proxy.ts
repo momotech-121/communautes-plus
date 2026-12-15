@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // 2. renvoyer vers la connexion quand il n'y a visiblement aucune session (contrôle « optimiste »).
 // La vraie vérification (session en base, rôle, portée) est faite par chaque page et action.
 
-const PAGES_PUBLIQUES = ["/connexion"];
+const PAGES_PUBLIQUES = ["/connexion", "/demande-acces"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

@@ -25,6 +25,9 @@ export const DEFINITIONS_AUDIT: Record<string, Definition> = {
   "utilisateur.mot_de_passe_reinitialise": { libelle: "Mot de passe réinitialisé", categorie: "comptes" },
   "responsable.attribue": { libelle: "Responsable attribué", categorie: "comptes" },
   "responsable.retire": { libelle: "Responsable retiré", categorie: "comptes" },
+  "demande_acces.recue": { libelle: "Demande d'accès reçue", categorie: "comptes" },
+  "demande_acces.acceptee": { libelle: "Demande d'accès acceptée", categorie: "comptes" },
+  "demande_acces.refusee": { libelle: "Demande d'accès refusée", categorie: "comptes" },
   "communaute.creee": { libelle: "Communauté créée", categorie: "communautes" },
   "communaute.modifiee": { libelle: "Communauté modifiée", categorie: "communautes" },
   "communaute.archivee": { libelle: "Communauté archivée", categorie: "communautes" },
@@ -58,6 +61,7 @@ export const actionsDeCategorie = (c: CategorieAudit) => Object.keys(DEFINITIONS
 export const LIBELLES_RESSOURCE: Record<string, string> = {
   session: "Session",
   utilisateur: "Compte",
+  demande_acces: "Demande d'accès",
   communaute: "Communauté",
   evenement: "Événement",
   convention: "Convention",
@@ -74,6 +78,8 @@ export function lienRessource(type: string, id: string | null): string | null {
       return `/utilisateurs/${id}`;
     case "communaute":
       return `/communautes/${id}`;
+    case "demande_acces":
+      return "/utilisateurs/demandes?statut=toutes";
     case "evenement":
       return `/evenements/${id}`;
     case "convention":

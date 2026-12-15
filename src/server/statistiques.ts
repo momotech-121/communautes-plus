@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
-import { communities, communityMemberships, conventions, events, users } from "@/db/schema";
+import { accessRequests, communities, communityMemberships, conventions, events, users } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { conditionPortee, estAdmin, peutAccederAuxConventions, peutValiderEvenement, type Acteur } from "@/lib/authz";
 import type { TypeEvenement } from "@/lib/constantes";
@@ -210,6 +210,13 @@ async function chargerAlertes(db: Db, acteur: Acteur, o: OptionsStatistiques, ma
           sql`not exists (select 1 from ${communityMemberships} m join ${users} u on u.id = m.user_id where m.community_id = ${communities.id} and u.status = 'actif')`,
         ),
       )) as [{ n: number }];
+    const [{ n: demandes }] = (await db
+      .select({ n: count() })
+      .from(accessRequests)
+      .where(eq(accessRequests.status, "en_attente"))) as [{ n: number }];
+    if (demandes > 0) {
+      liste.push({ niveau: "info", nombre: demandes, texte: `demande${demandes > 1 ? "s" : ""} d'accès en attente`, href: "/utilisateurs/demandes" });
+    }
     if (orphelines > 0) {
       liste.push({ niveau: "info", nombre: orphelines, texte: `communauté${orphelines > 1 ? "s" : ""} active${orphelines > 1 ? "s" : ""} sans responsable`, href: "/communautes" });
     }

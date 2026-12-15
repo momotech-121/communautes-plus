@@ -28,7 +28,7 @@ export const COMPTES_DEMO = {
 const TABLES_A_VIDER = [
   "notifications", "ai_generations", "audit_logs", "settings", "conventions", "event_attachments",
   "events", "community_memberships", "communities", "rate_limits", "sessions", "accounts",
-  "verifications", "users",
+  "verifications", "access_requests", "users",
 ];
 
 export async function reinitialiserDonnees(db: Db) {

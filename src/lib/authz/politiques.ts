@@ -61,6 +61,8 @@ export const peutAccederAuxConventions = (a: Acteur) => estAdmin(a);
 export const peutGererUtilisateurs = (a: Acteur) => estAdmin(a);
 export const peutConsulterAudit = (a: Acteur) => estAdmin(a);
 export const peutModifierReglages = (a: Acteur) => estAdmin(a);
+// Demandes d'accès : les lire et les trancher revient à créer des comptes.
+export const peutTraiterDemandesAcces = (a: Acteur) => estAdmin(a);
 
 // Rapports et IA : les données restent limitées à la portée de la personne.
 export const peutProduireRapport = (a: Acteur) => estActif(a);

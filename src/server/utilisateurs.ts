@@ -103,57 +103,72 @@ async function verifierCommunautesAttribuables(db: Db, ids: readonly string[]) {
   }
 }
 
-export async function creerUtilisateur(db: Db, acteur: Acteur, entree: unknown) {
-  exiger(peutGererUtilisateurs(acteur));
-  const donnees = schemaNouvelUtilisateur.parse(entree);
+export type CompteACreer = { nom: string; email: string; role: Role; communauteIds: readonly string[] };
 
-  const [existant] = await db.select({ id: users.id }).from(users).where(eq(users.email, donnees.email)).limit(1);
+/**
+ * Cœur de la création d'un compte, partagé par la création manuelle et l'acceptation
+ * d'une demande d'accès. À appeler dans une transaction ; l'appelant a déjà vérifié le droit
+ * et validé l'entrée. Le mot de passe temporaire n'est renvoyé qu'ici, jamais stocké en clair.
+ */
+export async function insererCompte(tx: Db, donnees: CompteACreer) {
+  const [existant] = await tx.select({ id: users.id }).from(users).where(eq(users.email, donnees.email)).limit(1);
   if (existant) throw new ErreurMetier("Un compte utilise déjà cette adresse.", { email: "Adresse déjà utilisée." });
-  await verifierCommunautesAttribuables(db, donnees.communauteIds);
+  await verifierCommunautesAttribuables(tx, donnees.communauteIds);
 
   const motDePasseTemporaire = genererMotDePasseTemporaire();
   const hache = await hashPassword(motDePasseTemporaire);
+  const [u] = await tx
+    .insert(users)
+    .values({
+      name: donnees.nom,
+      email: donnees.email,
+      emailVerified: true,
+      role: donnees.role,
+      status: "actif",
+      mustChangePassword: true,
+    })
+    .returning({ id: users.id });
+  await tx.insert(accounts).values({ userId: u!.id, accountId: u!.id, providerId: "credential", password: hache });
+  for (const communityId of new Set(donnees.communauteIds)) {
+    await tx.insert(communityMemberships).values({ userId: u!.id, communityId });
+  }
+  return { id: u!.id, motDePasseTemporaire };
+}
 
-  const id = await db.transaction(async (tx) => {
-    const [u] = await tx
-      .insert(users)
-      .values({
-        name: donnees.nom,
-        email: donnees.email,
-        emailVerified: true,
-        role: donnees.role,
-        status: "actif",
-        mustChangePassword: true,
-      })
-      .returning({ id: users.id });
-    await tx.insert(accounts).values({ userId: u!.id, accountId: u!.id, providerId: "credential", password: hache });
-    for (const communityId of new Set(donnees.communauteIds)) {
-      await tx.insert(communityMemberships).values({ userId: u!.id, communityId });
-    }
-    return u!.id;
-  });
-
+/** Traces d'une création de compte : le compte lui-même, puis chaque rattachement. */
+export async function journaliserCreationCompte(
+  db: Db,
+  acteurId: string,
+  id: string,
+  donnees: CompteACreer,
+  origine?: string,
+) {
   await journaliser(db, {
-    acteurId: acteur.id,
+    acteurId,
     action: ACTIONS_AUDIT.utilisateurCree,
     typeRessource: "utilisateur",
     idRessource: id,
-    metadonnees: { role: donnees.role, communautes: donnees.communauteIds.length },
+    metadonnees: { role: donnees.role, communautes: new Set(donnees.communauteIds).size, ...(origine ? { origine } : {}) },
   });
   for (const communityId of new Set(donnees.communauteIds)) {
     await journaliser(db, {
-      acteurId: acteur.id,
+      acteurId,
       action: ACTIONS_AUDIT.responsableAttribue,
       typeRessource: "communaute",
       idRessource: communityId,
       metadonnees: { utilisateurId: id },
     });
   }
-  // Le mot de passe temporaire est renvoyé une seule fois pour être transmis à la personne.
-  // Il n'est ni journalisé ni stocké en clair.
-  return { id, motDePasseTemporaire };
 }
 
+export async function creerUtilisateur(db: Db, acteur: Acteur, entree: unknown) {
+  exiger(peutGererUtilisateurs(acteur));
+  const donnees = schemaNouvelUtilisateur.parse(entree);
+  const r = await db.transaction((tx) => insererCompte(tx as unknown as Db, donnees));
+  await journaliserCreationCompte(db, acteur.id, r.id, donnees);
+  // Le mot de passe temporaire est renvoyé une seule fois pour être transmis à la personne.
+  return r;
+}
 export async function changerStatutUtilisateur(db: Db, acteur: Acteur, id: string, statut: StatutUtilisateur) {
   exiger(peutGererUtilisateurs(acteur));
   if (id === acteur.id && statut === "desactive") {

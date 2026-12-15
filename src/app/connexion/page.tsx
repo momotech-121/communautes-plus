@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { like } from "drizzle-orm";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Constellation } from "@/components/constellation";
 import { Marque } from "@/components/marque";
@@ -53,9 +54,7 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
               Le registre des communautés partenaires, leurs événements et leurs conventions, en un seul endroit.
             </p>
           </div>
-          <p className="relative text-xs text-white/60">
-            Prototype réalisé dans le cadre du hackathon du Portail des Communautés. Non officiel.
-          </p>
+          
         </aside>
 
         {/* Formulaire */}
@@ -73,6 +72,12 @@ export default async function PageConnexion({ searchParams }: { searchParams: Pr
             <div className="mt-8">
               <FormulaireConnexion suite={suite ?? "/tableau-de-bord"} comptesDemo={comptesDemo} />
             </div>
+            <p className="mt-8 border-t border-trait pt-6 text-sm text-gris">
+              Vous animez une communauté et n&apos;avez pas encore de compte ?{" "}
+              <Link href="/demande-acces" className="lien font-semibold">
+                Demander un accès
+              </Link>
+            </p>
           </div>
         </main>
       </div>

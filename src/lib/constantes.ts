@@ -45,6 +45,8 @@ export const TYPES_GENERATION_IA = ["resume_compte_rendu", "brouillon_rapport"] 
 export type TypeGenerationIa = (typeof TYPES_GENERATION_IA)[number];
 
 export const STATUTS_GENERATION_IA = ["reussie", "erreur", "non_configuree"] as const;
+export const STATUTS_DEMANDE_ACCES = ["en_attente", "acceptee", "refusee"] as const;
+export type StatutDemandeAcces = (typeof STATUTS_DEMANDE_ACCES)[number];
 
 export const DOMAINES = [
   "Développement web",

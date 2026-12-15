@@ -4,6 +4,7 @@ import {
   ROLES,
   STATUTS_COMMUNAUTE,
   STATUTS_CONVENTION,
+  STATUTS_DEMANDE_ACCES,
   STATUTS_EVENEMENT,
   STATUTS_GENERATION_IA,
   STATUTS_UTILISATEUR,
@@ -20,3 +21,4 @@ export const statutConventionEnum = pgEnum("statut_convention", STATUTS_CONVENTI
 export const resultatAuditEnum = pgEnum("resultat_audit", RESULTATS_AUDIT);
 export const typeGenerationIaEnum = pgEnum("type_generation_ia", TYPES_GENERATION_IA);
 export const statutGenerationIaEnum = pgEnum("statut_generation_ia", STATUTS_GENERATION_IA);
+export const statutDemandeAccesEnum = pgEnum("statut_demande_acces", STATUTS_DEMANDE_ACCES);

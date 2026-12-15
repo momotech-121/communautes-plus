@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { ROLES, STATUTS_UTILISATEUR, type Role, type StatutUtilisateur } from "@/lib/constantes";
 import { ouIntrouvable } from "@/server/page";
 import { exigerActeurPage } from "@/server/session";
+import { compterDemandesEnAttente } from "@/server/demandes-acces";
 import { listerUtilisateurs } from "@/server/utilisateurs";
 import { Pastilles } from "./pastilles";
 
@@ -23,6 +24,7 @@ export default async function PageUtilisateurs({ searchParams }: { searchParams:
     listerUtilisateurs(getDb(), acteur, { recherche: q, role, statut }),
   );
   const filtre = Boolean(q || role || statut);
+  const demandes = await compterDemandesEnAttente(getDb(), acteur);
 
   return (
     <div className="flex flex-col gap-8">
@@ -32,9 +34,15 @@ export default async function PageUtilisateurs({ searchParams }: { searchParams:
           <h1 className="titre-affiche mt-2 text-5xl">Utilisateurs</h1>
           <p className="mt-2 text-gris">Comptes de l&apos;équipe et des responsables de communauté.</p>
         </div>
-        <Link href="/utilisateurs/nouveau" className="btn btn-primaire">
-          Créer un compte
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/utilisateurs/demandes" className="btn btn-secondaire">
+            Demandes d&apos;accès
+            {demandes > 0 && <span className="ml-1 bg-rouge px-1.5 text-xs font-bold text-white">{demandes}</span>}
+          </Link>
+          <Link href="/utilisateurs/nouveau" className="btn btn-primaire">
+            Créer un compte
+          </Link>
+        </div>
       </header>
 
       <form role="search" className="carte grid gap-4 p-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end" action="/utilisateurs">

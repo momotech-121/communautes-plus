@@ -153,6 +153,18 @@ Mise en ligne réalisée ensuite sur https://communautes-plus.vercel.app : Verce
 
 Non vérifié : aucun essai avec un lecteur d'écran.
 
+## Demande d'accès
+
+1. Formulaire public `/demande-acces`, relié depuis la page de connexion, plutôt qu'une inscription libre : une demande n'ouvre aucun droit, seul un administrateur la transforme en compte. L'envoi d'un lien d'activation par e-mail a été écarté pour l'instant : il demande un nom de domaine vérifié chez un service d'envoi.
+2. Le formulaire est traité comme une entrée hostile. Validation Zod bornée, accord explicite obligatoire, champ piège invisible (un robot qui le remplit reçoit la même réponse, sans effet), limitation en base (5 par heure et par IP, 3 par jour et par adresse). La réponse est identique pour une nouvelle demande, une demande déjà en attente et une adresse qui a déjà un compte : impossible de sonder qui a accès au portail. Le journal trace chaque dépôt sans adresse e-mail ni IP, et aucune IP n'est stockée avec la demande.
+3. Table `access_requests` (migration `0002`, uniquement des ajouts) avec un index unique partiel : une seule demande en attente par adresse.
+4. L'acceptation passe par le même code que la création manuelle d'un compte (`insererCompte`, extrait de `src/server/utilisateurs.ts`), dans une transaction. Le passage « en attente » vers « acceptée » sert de verrou : deux administrateurs simultanés, ou une demande déjà refusée, ne créent jamais de compte. Si la création échoue (communauté archivée, adresse prise entre-temps), tout est annulé et la demande reste en attente.
+5. Refuser efface le message libre et le rôle déclaré ; nom, adresse et communauté restent pour justifier la décision.
+6. Après acceptation, la file n'est pas revalidée : la demande en sortirait et le mot de passe temporaire disparaîtrait de l'écran avant d'être noté. Défaut trouvé au premier essai dans le navigateur, corrigé.
+7. Le formulaire public garde la saisie après une erreur de validation (React vide les formulaires après chaque envoi).
+
+Vérifié : 14 tests (dépôt, normalisation, absence de fuite pour un compte existant, doublon, validation, limitation, refus pour un responsable et un administrateur désactivé, acceptation avec rattachement et mot de passe absent du journal, verrou, annulation complète, refus, ordre de la file, ressource inconnue). Tests de mutation : retirer le contrôle de droit fait échouer 2 tests ; retirer le verrou d'acceptation n'était d'abord détecté par aucun test, d'où l'ajout du cas « demande refusée puis acceptée », qui échoue désormais. Parcours complet dans le navigateur : dépôt incomplet puis complet, alerte du tableau de bord, acceptation, mot de passe affiché, file vidée, journal.
+
 ## Ce qui est vérifié et ce qui ne l'est pas
 
 Étape 4 vérifiée : 85 tests, dont la vraie connexion Better Auth sur PGlite (le schéma écrit à la main est donc confirmé), le blocage après 5 échecs, le refus des comptes désactivés, le changement de mot de passe, et les refus de la gestion des comptes pour un responsable. Test de mutation à la main : retirer le contrôle du statut à la connexion ou le contrôle admin sur la liste des comptes fait échouer 3 tests. Parcours testé dans le navigateur : connexion admin, création d'un responsable, première connexion forcée vers le changement de mot de passe, impossibilité de contourner par l'URL, 404 réels sur l'espace d'administration pour un responsable, désactivation, rendu mobile et palette.

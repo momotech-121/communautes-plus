@@ -39,6 +39,9 @@ export const ACTIONS_AUDIT = {
   journalExporte: "journal.exporte",
   rapportExporte: "rapport.exporte",
   iaGeneration: "ia.generation",
+  demandeAccesRecue: "demande_acces.recue",
+  demandeAccesAcceptee: "demande_acces.acceptee",
+  demandeAccesRefusee: "demande_acces.refusee",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];
