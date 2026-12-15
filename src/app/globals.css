@@ -213,6 +213,14 @@ body {
   }
 }
 
+/* Très petits écrans : les grands titres se règlent sur la largeur pour ne jamais déborder.
+   Hors couche, pour l'emporter sur les utilitaires de taille. */
+@media (max-width: 379px) {
+  .titre-affiche:is(.text-4xl, .text-5xl, .text-6xl) {
+    font-size: min(2.25rem, 11vw);
+  }
+}
+
 /* Apparition douce des blocs, coupée si l'utilisateur préfère moins d'animations. */
 @keyframes monter {
   from {
