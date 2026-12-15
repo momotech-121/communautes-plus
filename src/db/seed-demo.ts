@@ -26,7 +26,7 @@ export const COMPTES_DEMO = {
 } as const;
 
 const TABLES_A_VIDER = [
-  "event_checkins", "notifications", "ai_generations", "audit_logs", "settings", "conventions", "event_attachments",
+  "event_checkins", "event_media", "notifications", "ai_generations", "audit_logs", "settings", "conventions", "event_attachments",
   "events", "community_memberships", "communities", "rate_limits", "sessions", "accounts",
   "verifications", "access_requests", "users",
 ];

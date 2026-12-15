@@ -40,6 +40,8 @@ export const DEFINITIONS_AUDIT: Record<string, Definition> = {
   "piece_jointe.deposee": { libelle: "Pièce jointe ajoutée", categorie: "evenements" },
   "piece_jointe.supprimee": { libelle: "Pièce jointe retirée", categorie: "evenements" },
   "presence.retiree": { libelle: "Présence retirée", categorie: "evenements" },
+  "media.depose": { libelle: "Affiche ou photo ajoutée", categorie: "evenements" },
+  "media.supprime": { libelle: "Affiche ou photo retirée", categorie: "evenements" },
   "evenement.publie": { libelle: "Événement publié", categorie: "evenements" },
   "evenement.depublie": { libelle: "Événement retiré du public", categorie: "evenements" },
   "communaute.publiee": { libelle: "Communauté publiée", categorie: "communautes" },

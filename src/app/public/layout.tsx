@@ -27,6 +27,9 @@ export default async function MiseEnPagePublique({ children }: { children: React
             <Link href="/public/communautes" className="hover:text-bleu">
               Communautés
             </Link>
+            <Link href="/public/archives" className="hover:text-bleu">
+              Archives
+            </Link>
             <Link href={connecte ? "/tableau-de-bord" : "/connexion"} className="btn btn-secondaire min-h-9 px-3">
               {connecte ? "Mon espace" : "Espace responsables"}
             </Link>

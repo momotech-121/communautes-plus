@@ -19,6 +19,7 @@ import { ErreurMetier } from "@/lib/erreurs-metier";
 import { detecterType, nettoyerNomFichier, PIECES_MAX_PAR_EVENEMENT, TAILLE_MAX_FICHIER } from "@/lib/fichiers";
 import { schemaEvenement, schemaModificationEvenement, TAILLE_PAGE_EVENEMENTS } from "@/lib/validation/evenements";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
+import { clesMediasEvenement } from "./medias";
 import type { Stockage } from "./stockage/types";
 
 // Événements. Toute lecture filtre par conditionPortee(events.communityId), y compris
@@ -270,8 +271,9 @@ export async function supprimerEvenement(db: Db, stockage: Stockage, acteur: Act
   exiger(peutModifierEvenement(acteur, ev));
   if (ev.status !== "brouillon") throw new ErreurMetier("Seul un brouillon peut être supprimé. Passer l'événement en « annulé » sinon.");
   const cles = await db.select({ cle: eventAttachments.storageKey }).from(eventAttachments).where(eq(eventAttachments.eventId, id));
+  const clesMedias = await clesMediasEvenement(db, id);
   await db.delete(events).where(eq(events.id, id));
-  await Promise.all(cles.map((c) => stockage.supprimer(c.cle).catch(() => undefined)));
+  await Promise.all([...cles.map((c) => c.cle), ...clesMedias].map((c) => stockage.supprimer(c).catch(() => undefined)));
   await journaliser(db, {
     acteurId: acteur.id,
     action: ACTIONS_AUDIT.evenementSupprime,

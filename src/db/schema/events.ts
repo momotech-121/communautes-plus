@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, index, integer, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, integer, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { communities } from "./communities";
 import { statutEvenementEnum, typeEvenementEnum } from "./enums";
@@ -88,4 +88,34 @@ export const eventCheckins = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("event_checkins_personne_uniq").on(t.eventId, t.nameKey), index("event_checkins_event_idx").on(t.eventId, t.createdAt)],
+);
+
+// Affiche (une au plus) et photos d'un événement. Toujours des images réencodées par
+// le serveur en WebP, sans métadonnées. Elles deviennent visibles du public quand
+// l'événement est publié ; avant, elles suivent les règles de portée de l'événement.
+export const eventMedia = pgTable(
+  "event_media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<"affiche" | "photo">().notNull(),
+    storageKey: text("storage_key").notNull().unique(),
+    thumbKey: text("thumb_key").notNull().unique(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    caption: text("caption").notNull().default(""),
+    uploadedBy: uuid("uploaded_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("event_media_kind", sql`${t.kind} in ('affiche', 'photo')`),
+    check("event_media_dimensions", sql`${t.width} > 0 and ${t.height} > 0 and ${t.sizeBytes} > 0`),
+    uniqueIndex("event_media_une_affiche").on(t.eventId).where(sql`${t.kind} = 'affiche'`),
+    index("event_media_event_idx").on(t.eventId, t.kind, t.createdAt),
+  ],
 );

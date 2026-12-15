@@ -14,7 +14,9 @@ import { tailleLisible } from "@/lib/fichiers";
 import { schemaUuid } from "@/lib/validation/comptes";
 import { chargerEvenement } from "@/server/evenements";
 import { donneesResume } from "@/server/ia";
+import { mediasEvenement, PHOTOS_MAX_PAR_EVENEMENT } from "@/server/medias";
 import { listerPresences } from "@/server/presences";
+import { GestionMedias } from "./medias";
 import { BasculePublication } from "../../publication";
 import { ReporterPresences, RetirerPresence } from "./presences";
 import { ouIntrouvable } from "@/server/page";
@@ -52,6 +54,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
   const ia = e.reportText.trim() && peutUtiliserIa(acteur) ? await donneesResume(getDb(), acteur, e.id) : null;
   const env = getEnv();
   const presences = await listerPresences(getDb(), acteur, e.id);
+  const medias = await mediasEvenement(getDb(), acteur, e.id);
   // Publier ne modifie pas le bilan : permis à l'Institut et au responsable, même après validation.
   const peutPublier = !f.communauteArchivee && (e.status !== "brouillon" || Boolean(e.publishedAt));
   const taux = e.attendanceCount && e.youthCount !== null ? Math.round((e.youthCount / e.attendanceCount) * 100) : null;
@@ -161,6 +164,15 @@ export default async function PageEvenement({ params, searchParams }: { params: 
         </div>
 
         <div className="flex flex-col gap-6 self-start">
+        <GestionMedias
+          evenementId={e.id}
+          titre={e.title}
+          affiche={medias.affiche}
+          photos={medias.photos}
+          gerer={medias.gerer}
+          publie={Boolean(e.publishedAt) && e.status !== "brouillon"}
+          max={PHOTOS_MAX_PAR_EVENEMENT}
+        />
         <section id="presences" className="carte flex flex-col gap-4 p-6" aria-labelledby="titre-presences">
           <h2 id="titre-presences" className="surtitre text-gris">
             Présences par QR code ({presences.total})

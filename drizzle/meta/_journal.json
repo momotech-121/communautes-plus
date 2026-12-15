@@ -29,6 +29,13 @@
       "when": 1797321933270,
       "tag": "0003_presences_et_publication",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797324647591,
+      "tag": "0004_medias_evenements",
+      "breakpoints": true
     }
   ]
 }

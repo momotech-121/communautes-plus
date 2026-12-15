@@ -69,6 +69,10 @@ const colonnesEvenementPublic = {
   communaute: communities.name,
   // Lien vers la fiche seulement si la communauté est publiée elle aussi.
   communauteSlug: sql<string | null>`case when ${communities.publishedAt} is not null then ${communities.slug} end`,
+  affiche: sql<{ id: string; largeur: number; hauteur: number } | null>`(
+    select json_build_object('id', m.id, 'largeur', m.width, 'hauteur', m.height)
+    from event_media m where m.event_id = ${events.id} and m.kind = 'affiche')`,
+  photos: sql<number>`(select count(*)::int from event_media m where m.event_id = ${events.id} and m.kind = 'photo')`,
 };
 
 export const TAILLE_PAGE_AGENDA = 12;
