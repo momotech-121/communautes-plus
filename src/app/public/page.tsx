@@ -138,10 +138,8 @@ export default async function AccueilPublic() {
         </nav>
         {prochains.lignes.length === 0 ? (
           <p className="text-gris">Aucun événement public annoncé pour le moment. Revenez bientôt.</p>
-        ) : suivants.length === 0 ? (
-          <p className="text-gris">Pas d&apos;autre événement annoncé après celui-ci pour l&apos;instant.</p>
         ) : (
-          <FriseJours evenements={suivants} aujourdhui={new Date().toISOString().slice(0, 10)} />
+          <FriseJours tous={prochains.lignes} liste={suivants} aujourdhui={new Date().toISOString().slice(0, 10)} />
         )}
       </section>
 
