@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ViewTransition, type ReactNode } from "react";
+import { Suspense, ViewTransition, type ReactNode } from "react";
+import { BoutonRetour } from "@/components/bouton-retour";
 import { Marque } from "@/components/marque";
 import { LogoInstitut } from "@/components/institut";
 import { PORTAIL_PUBLIC } from "@/lib/navigation";
@@ -79,11 +80,16 @@ export function Coquille({ sections, commandes, utilisateur, deconnexion, childr
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-trait bg-papier/90 px-4 py-3 backdrop-blur sm:px-8">
-          <Link href="/tableau-de-bord" className="lg:hidden">
-            <Marque compacte />
-            <span className="sr-only">COMMUNAUTÉS+, tableau de bord</span>
-          </Link>
-          <p className="hidden text-sm text-gris lg:block">{ROLE[utilisateur.role]}</p>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Link href="/tableau-de-bord" className="shrink-0 lg:hidden">
+              <Marque compacte />
+              <span className="sr-only">COMMUNAUTÉS+, tableau de bord</span>
+            </Link>
+            <Suspense>
+              <BoutonRetour />
+            </Suspense>
+            <p className="hidden text-sm text-gris xl:block">{ROLE[utilisateur.role]}</p>
+          </div>
           <div className="flex items-center gap-2 sm:gap-4">
           <Link
             href="/public"

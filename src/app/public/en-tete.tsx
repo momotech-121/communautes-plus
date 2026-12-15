@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { BoutonRetour } from "@/components/bouton-retour";
 import { Marque } from "@/components/marque";
 
 const LIENS = [
@@ -42,9 +43,14 @@ export function EnTetePublic({ connecte }: { connecte: boolean }) {
   return (
     <header className={`sticky top-0 z-40 border-b bg-white/90 backdrop-blur transition-shadow ${defile ? "border-trait shadow-sm" : "border-transparent"}`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-        <Link href="/public" aria-label="Accueil du portail public">
-          <Marque />
-        </Link>
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Link href="/public" aria-label="Accueil du portail public" className="shrink-0">
+            <Marque />
+          </Link>
+          <Suspense>
+            <BoutonRetour />
+          </Suspense>
+        </div>
 
         <nav aria-label="Portail public" className="hidden items-center gap-1 md:flex">
           {LIENS.map((l) => {
