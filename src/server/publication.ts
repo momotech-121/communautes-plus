@@ -76,6 +76,8 @@ const colonnesEvenementPublic = {
   photos: sql<number>`(select count(*)::int from event_media m where m.event_id = ${events.id} and m.kind = 'photo')`,
   modifieLe: events.updatedAt,
   inscriptions: sql<boolean>`${events.registrationOpen} and ${events.status} <> 'annule'`,
+  // Bilan public : un total agrégé, seulement une fois le bilan validé par l'Institut.
+  participants: sql<number | null>`case when ${events.status} = 'realise' and ${events.validatedAt} is not null then ${events.attendanceCount} end`,
 };
 
 export const TAILLE_PAGE_AGENDA = 12;

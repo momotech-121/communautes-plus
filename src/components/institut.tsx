@@ -5,6 +5,11 @@ import conference from "@/assets/ift/conference.jpg";
 import entree from "@/assets/ift/entree.jpg";
 import mediatheque from "@/assets/ift/mediatheque.jpg";
 import scene from "@/assets/ift/scene.jpg";
+import ludotheque from "@/assets/ift/ludotheque.jpg";
+import jeunesse from "@/assets/ift/jeunesse.jpg";
+import campusFrance from "@/assets/ift/campus-france.jpg";
+import communaute from "@/assets/ift/communaute.jpg";
+import concert from "@/assets/ift/concert.jpg";
 
 // Logo et photos de l'Institut français du Togo, fournis par l'équipe pour ce prototype.
 // Les fichiers sont servis par le site lui-même (optimisés par next/image) : aucune requête externe.
@@ -30,6 +35,11 @@ export const PHOTOS = {
   mediatheque: { src: mediatheque, alt: "La médiathèque de l'Institut français du Togo" },
   scene: { src: scene, alt: "La scène extérieure de l'Institut français du Togo" },
   conference: { src: conference, alt: "Une salle comble pendant une conférence" },
+  ludotheque: { src: ludotheque, alt: "Des jeunes jouent sur console dans l'espace jeux de la médiathèque" },
+  jeunesse: { src: jeunesse, alt: "L'espace jeunesse de la médiathèque, ses étagères d'albums et son mur de briques" },
+  campusFrance: { src: campusFrance, alt: "L'espace Campus France de l'Institut" },
+  communaute: { src: communaute, alt: "Photo de groupe des participants d'une rencontre tech à l'Institut" },
+  concert: { src: concert, alt: "Un concert sur la scène de l'Institut français, sous les projecteurs" },
 } satisfies Record<string, Photo>;
 
 /** Photo de l'Institut en plein cadre de son conteneur (qui fixe la taille et l'arrondi). */

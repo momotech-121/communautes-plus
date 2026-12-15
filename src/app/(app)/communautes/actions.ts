@@ -14,6 +14,7 @@ import {
 } from "@/server/communautes";
 import { exigerActeurAction } from "@/server/session";
 import { attribuerResponsable, retirerResponsable } from "@/server/utilisateurs";
+import { remettreEnVitrine } from "@/server/vitrine";
 
 /**
  * Ne reprend que les champs réellement présents dans le formulaire : le formulaire d'un
@@ -111,5 +112,21 @@ export async function actionRetirerResponsable(communauteId: string, userId: str
     revalidatePath("/communautes");
     revalidatePath(`/utilisateurs/${uid}`);
     return { message: "Responsable retiré." };
+  });
+}
+
+/** Démonstration : publie les données « -demo » et complète l'agenda à venir (administrateur). */
+export async function actionVitrine(): Promise<EtatAction> {
+  const acteur = await exigerActeurAction();
+  return executer({ acteurId: acteur.id, ressource: "demonstration" }, async () => {
+    const b = await remettreEnVitrine(getDb(), acteur);
+    for (const chemin of ["/communautes", "/evenements", "/tableau-de-bord", "/public", "/public/agenda", "/public/communautes"]) revalidatePath(chemin);
+    const total = b.communautesPubliees + b.communautesPlacees + b.evenementsPublies + b.evenementsCrees;
+    return {
+      message:
+        total === 0
+          ? "La vitrine était déjà à jour : rien à ajouter."
+          : `Vitrine mise à jour : ${b.evenementsCrees} rendez-vous à venir créés, ${b.evenementsPublies} événements publiés, ${b.communautesPubliees} communautés publiées.`,
+    };
   });
 }

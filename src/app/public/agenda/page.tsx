@@ -5,7 +5,7 @@ import { agendaPublic, communautesPubliques } from "@/server/publication";
 import { lireFiltresAgenda } from "@/lib/validation/agenda";
 import { getEnv } from "@/lib/env";
 import { PHOTOS } from "@/components/institut";
-import { EnTetePage, GrilleEvenements } from "../elements";
+import { AgendaParMois, EnTetePage } from "../elements";
 import { AbonnementAgenda } from "./abonnement";
 import { FiltresAgenda } from "./filtres";
 
@@ -31,10 +31,10 @@ export default async function AgendaPublic({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-6">
-        <EnTetePage surtitre="Agenda public" titre={quand === "passes" ? "Ils ont eu lieu" : "À venir"} photo={PHOTOS.scene}>
+        <EnTetePage surtitre="Agenda public" titre={quand === "passes" ? "Ils ont eu lieu" : "À venir"} photo={quand === "passes" ? PHOTOS.communaute : PHOTOS.scene}>
           <p className="mt-3 max-w-2xl text-lg text-gris">
             {quand === "passes"
-              ? "Les événements passés des communautés, avec leurs photos quand elles ont été partagées."
+              ? "Les événements passés des communautés, avec leurs photos quand elles ont été partagées et le nombre de participants une fois le bilan validé."
               : "Les prochains rendez-vous des communautés tech de Lomé, ouverts au public."}
           </p>
         </EnTetePage>
@@ -78,7 +78,7 @@ export default async function AgendaPublic({ searchParams }: { searchParams: Pro
           </p>
         </div>
       ) : (
-        <GrilleEvenements evenements={r.lignes} />
+        <AgendaParMois evenements={r.lignes} />
       )}
 
       {r.pages > 1 && (

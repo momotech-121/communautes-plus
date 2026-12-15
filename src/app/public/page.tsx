@@ -6,8 +6,19 @@ import { getDb } from "@/db";
 import { LIBELLES_TYPE_EVENEMENT, TYPES_EVENEMENT } from "@/lib/constantes";
 import { albumsPublics } from "@/server/medias";
 import { agendaPublic, chiffresPublics, communautesPubliques } from "@/server/publication";
-import { PhotoInstitut, PHOTOS } from "@/components/institut";
-import { BlocDate, GrilleEvenements, heure, TitreSection, urlImage } from "./elements";
+import { PhotoInstitut, PHOTOS, type Photo } from "@/components/institut";
+import { Carrousel } from "./carrousel";
+import { BlocDate, CarteEvenement, heure, TitreSection, urlImage } from "./elements";
+import { FriseJours } from "./frise-jours";
+
+// Les espaces où se tiennent les rendez-vous. La légende détaillée apparaît au survol.
+const LIEUX: { nom: string; texte: string; photo: Photo; grand?: boolean }[] = [
+  { nom: "La médiathèque", texte: "Livres, presse, postes de travail : le lieu des ateliers et des formations.", photo: PHOTOS.mediatheque, grand: true },
+  { nom: "L'espace jeux", texte: "Consoles et jeux en accès libre, pour les plus jeunes.", photo: PHOTOS.ludotheque },
+  { nom: "L'espace jeunesse", texte: "Albums et lectures pour les enfants.", photo: PHOTOS.jeunesse },
+  { nom: "La scène extérieure", texte: "Concerts, restitutions de hackathon et grands rendez-vous.", photo: PHOTOS.concert },
+  { nom: "Campus France", texte: "Information et accompagnement pour étudier en France.", photo: PHOTOS.campusFrance },
+];
 
 export const metadata: Metadata = { title: { absolute: "Communautés+ · Communautés tech de Lomé" } };
 export const dynamic = "force-dynamic";
@@ -35,9 +46,10 @@ function Chiffre({ valeur, libelle, filet }: { valeur: number; libelle: string; 
 
 export default async function AccueilPublic() {
   const db = getDb();
-  const [chiffres, prochains, communautes, albums] = await Promise.all([
+  const [chiffres, prochains, passes, communautes, albums] = await Promise.all([
     chiffresPublics(db),
     agendaPublic(db, "a_venir"),
+    agendaPublic(db, "passes"),
     communautesPubliques(db),
     albumsPublics(db, { limite: 3, photosParAlbum: 5 }),
   ]);
@@ -129,8 +141,48 @@ export default async function AccueilPublic() {
         ) : suivants.length === 0 ? (
           <p className="text-gris">Pas d&apos;autre événement annoncé après celui-ci pour l&apos;instant.</p>
         ) : (
-          <GrilleEvenements evenements={suivants.slice(0, 6)} />
+          <FriseJours evenements={suivants} aujourdhui={new Date().toISOString().slice(0, 10)} />
         )}
+      </section>
+
+      {passes.lignes.length > 0 && (
+        <section aria-labelledby="titre-passes" className="revele flex flex-col gap-6">
+          <TitreSection
+            id="titre-passes"
+            surtitre="Retour sur"
+            titre="Ils ont eu lieu"
+            lien={{ href: "/public/agenda?quand=passes", libelle: `Les ${passes.total} événements passés` }}
+          />
+          <Carrousel libelle="Événements passés, du plus récent au plus ancien">
+            {passes.lignes.map((e) => (
+              <CarteEvenement key={e.id} e={e} />
+            ))}
+          </Carrousel>
+        </section>
+      )}
+
+      <section aria-labelledby="titre-lieux" className="revele flex flex-col gap-6">
+        <TitreSection id="titre-lieux" surtitre="Sur place" titre="Les lieux de l'Institut" />
+        <ul className="grid auto-rows-[9rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] lg:grid-cols-4">
+          {LIEUX.map((l) => (
+            <li key={l.nom} className={`group relative overflow-hidden rounded-2xl bg-encre ${l.grand ? "col-span-2 row-span-2" : ""}`}>
+              <figure className="h-full">
+                <PhotoInstitut
+                  photo={l.photo}
+                  sizes={l.grand ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+                  className="transition-transform duration-700 group-hover:scale-105"
+                />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-encre/85 via-encre/20 to-transparent" />
+                <figcaption className="absolute inset-x-0 bottom-0 p-4 text-white">
+                  <span className={`block font-bold leading-tight ${l.grand ? "text-2xl" : "text-base"}`}>{l.nom}</span>
+                  <span className="mt-1 block max-h-0 overflow-hidden text-sm text-white/85 opacity-0 transition-all duration-500 group-hover:max-h-16 group-hover:opacity-100 max-lg:max-h-16 max-lg:opacity-100 max-sm:hidden">
+                    {l.texte}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {albums.length > 0 && (

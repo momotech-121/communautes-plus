@@ -7,6 +7,8 @@ import { estAdmin, peutCreerCommunaute } from "@/lib/authz";
 import { DOMAINES, STATUTS_COMMUNAUTE, type Domaine, type StatutCommunaute } from "@/lib/constantes";
 import { listerCommunautes } from "@/server/communautes";
 import { exigerActeurPage } from "@/server/session";
+import { demonstrationPresente } from "@/server/vitrine";
+import { RemiseEnVitrine } from "./vitrine";
 
 export const metadata: Metadata = { title: "Communautés" };
 
@@ -29,7 +31,10 @@ export default async function PageCommunautes({ searchParams }: { searchParams: 
   const archivees = admin && p.archives === "1";
   const q = (p.q ?? "").slice(0, 100);
 
-  const r = await listerCommunautes(getDb(), acteur, { recherche: q, domaine, statut, archivees, page: Number(p.page) || 1 });
+  const [r, vitrine] = await Promise.all([
+    listerCommunautes(getDb(), acteur, { recherche: q, domaine, statut, archivees, page: Number(p.page) || 1 }),
+    admin ? demonstrationPresente(getDb()) : false,
+  ]);
   const filtre = Boolean(q || domaine || statut || archivees);
   const parametres: Recherche = { q, domaine, statut, archives: archivees ? "1" : undefined };
 
@@ -192,6 +197,7 @@ export default async function PageCommunautes({ searchParams }: { searchParams: 
           </nav>
         )}
       </section>
+      {vitrine && <RemiseEnVitrine />}
     </div>
   );
 }

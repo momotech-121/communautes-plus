@@ -60,6 +60,7 @@ export const DEFINITIONS_AUDIT: Record<string, Definition> = {
   "convention.archivee": { libelle: "Convention archivée", categorie: "conventions" },
   "convention.restauree": { libelle: "Convention restaurée", categorie: "conventions" },
   "reglages.seuils_alerte": { libelle: "Seuils d'alerte modifiés", categorie: "reglages" },
+  "demonstration.vitrine": { libelle: "Démonstration remise en vitrine", categorie: "reglages" },
   "journal.exporte": { libelle: "Journal exporté", categorie: "reglages" },
   "rapport.exporte": { libelle: "Rapport exporté", categorie: "reglages" },
   "ia.generation": { libelle: "Génération IA demandée", categorie: "reglages" },

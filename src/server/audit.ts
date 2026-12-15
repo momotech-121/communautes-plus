@@ -53,6 +53,7 @@ export const ACTIONS_AUDIT = {
   communauteDepubliee: "communaute.depubliee",
   evenementPublie: "evenement.publie",
   evenementDepublie: "evenement.depublie",
+  vitrineDemonstration: "demonstration.vitrine",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];
