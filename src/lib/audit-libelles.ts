@@ -40,6 +40,7 @@ export const DEFINITIONS_AUDIT: Record<string, Definition> = {
   "piece_jointe.deposee": { libelle: "Pièce jointe ajoutée", categorie: "evenements" },
   "piece_jointe.supprimee": { libelle: "Pièce jointe retirée", categorie: "evenements" },
   "presence.retiree": { libelle: "Présence retirée", categorie: "evenements" },
+  "presences.exportees": { libelle: "Liste des présences exportée", categorie: "evenements" },
   "media.depose": { libelle: "Affiche ou photo ajoutée", categorie: "evenements" },
   "inscriptions.reglees": { libelle: "Inscriptions ouvertes ou fermées", categorie: "evenements" },
   "inscription.retiree": { libelle: "Inscription retirée", categorie: "evenements" },
@@ -80,6 +81,7 @@ export const LIBELLES_RESSOURCE: Record<string, string> = {
   reglage: "Réglage",
   journal: "Journal",
   rapport: "Rapport",
+  presence: "Présences",
 };
 
 /** Lien interne vers la ressource, quand elle a une page. Jamais vers un fichier. */

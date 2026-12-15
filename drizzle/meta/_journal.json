@@ -50,6 +50,13 @@
       "when": 1797327082334,
       "tag": "0006_carte",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797369879351,
+      "tag": "0007_presences_contacts",
+      "breakpoints": true
     }
   ]
 }

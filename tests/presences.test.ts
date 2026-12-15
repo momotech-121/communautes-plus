@@ -7,10 +7,13 @@ import type { Db } from "@/db/types";
 import { chargerActeur, ErreurAcces, type Acteur } from "@/lib/authz";
 import type { StatutEvenement } from "@/lib/constantes";
 import { ErreurMetier } from "@/lib/erreurs-metier";
-import { normaliserNom } from "@/lib/validation/presences";
+import { formaterTelephone, normaliserNom, normaliserTelephone } from "@/lib/validation/presences";
 import {
   enregistrerPresence,
   evenementsDuJour,
+  exporterPresences,
+  purgerContactsPresences,
+  statistiquesPresences,
   jetonPresence,
   jetonValide,
   listerPresences,
@@ -194,6 +197,84 @@ describe("liste nominative et bilan", () => {
     expect(vue.droits).toEqual({ retirer: false, reporter: false });
     expect(await codeDe(reporterPresencesDansBilan(db, resp1, duJour))).toBe("interdit");
     expect((await listerPresences(db, admin, duJour)).droits.reporter).toBe(true);
+  });
+});
+
+describe("coordonnées des participants", () => {
+  it("enregistre e-mail et téléphone au format international, tous deux facultatifs", async () => {
+    await enregistrerPresence(
+      db,
+      jeton,
+      presence(autreCommunaute, "Yawa Contact", { email: " Yawa@Exemple.TG ", indicatif: "+228", telephone: "90 12 34 56" }),
+      "10.1.0.1",
+      MAINTENANT,
+    );
+    await enregistrerPresence(db, jeton, presence(autreCommunaute, "Edem Sans Contact", { email: "", telephone: "" }), "10.1.0.1", MAINTENANT);
+    const [avec] = await db.select().from(eventCheckins).where(eq(eventCheckins.nameKey, "yawa contact"));
+    expect(avec).toMatchObject({ email: "yawa@exemple.tg", phone: "+22890123456" });
+    const [sans] = await db.select().from(eventCheckins).where(eq(eventCheckins.nameKey, "edem sans contact"));
+    expect(sans).toMatchObject({ email: null, phone: null });
+  });
+
+  it("refuse un e-mail ou un numéro invalide, et accepte un numéro déjà complet", async () => {
+    const essai = (extra: Record<string, unknown>) =>
+      codeDe(enregistrerPresence(db, jeton, presence(autreCommunaute, "Essai Numéro", extra), "10.1.0.2", MAINTENANT));
+    expect(await essai({ email: "pas-une-adresse" })).toBe("validation");
+    expect(await essai({ indicatif: "+228", telephone: "1234" })).toBe("validation");
+    expect(await essai({ indicatif: "+228", telephone: "=1+1" })).toBe("validation");
+    expect(await essai({ indicatif: "autre", telephone: "151 2345 6789" })).toBe("validation");
+    expect(normaliserTelephone("+33", "06 12 34 56 78")).toEqual({ ok: true, valeur: "+33612345678" });
+    expect(normaliserTelephone("autre", "+49 151 2345 6789")).toEqual({ ok: true, valeur: "+4915123456789" });
+    expect(formaterTelephone("+22890123456")).toBe("+228 90 12 34 56");
+  });
+
+  it("une seconde déclaration complète les coordonnées manquantes sans écraser les existantes", async () => {
+    await enregistrerPresence(db, jeton, presence(autreCommunaute, "Yawa Contact", { email: "autre@pirate.tg", indicatif: "+228", telephone: "99 99 99 99" }), "10.1.0.3", MAINTENANT);
+    await enregistrerPresence(db, jeton, presence(autreCommunaute, "Edem Sans Contact", { email: "edem@exemple.tg" }), "10.1.0.3", MAINTENANT);
+    const [yawa] = await db.select().from(eventCheckins).where(eq(eventCheckins.nameKey, "yawa contact"));
+    expect(yawa).toMatchObject({ email: "yawa@exemple.tg", phone: "+22890123456" });
+    const [edem] = await db.select().from(eventCheckins).where(eq(eventCheckins.nameKey, "edem sans contact"));
+    expect(edem!.email).toBe("edem@exemple.tg");
+  });
+
+  it("la liste donne les coordonnées et les décomptes, dans la portée seulement", async () => {
+    const vue = await listerPresences(db, resp2, autreCommunaute);
+    expect(vue).toMatchObject({ total: 2, avecEmail: 2, avecTelephone: 1 });
+    expect(await codeDe(listerPresences(db, resp1, autreCommunaute))).toBe("introuvable");
+  });
+
+  it("l'export CSV suit la portée, protège le tableur et ne journalise ni nom ni coordonnée", async () => {
+    const csv = await exporterPresences(db, resp2, { evenementId: autreCommunaute });
+    expect(csv.startsWith("﻿Communauté;Événement")).toBe(true);
+    expect(csv).toContain("yawa@exemple.tg");
+    expect(csv).toContain("(+228) 90 12 34 56");
+    expect(await codeDe(exporterPresences(db, resp1, { evenementId: autreCommunaute }))).toBe("introuvable");
+
+    // Export global : l'Institut voit tout, un responsable seulement ses communautés.
+    const tout = await exporterPresences(db, admin);
+    expect(tout).toContain("Yawa Contact");
+    expect(tout).toContain("Kossi Amégah");
+    const sien = await exporterPresences(db, resp1);
+    expect(sien).toContain("Kossi Amégah");
+    expect(sien).not.toContain("Yawa Contact");
+
+    const traces = await db.select().from(auditLogs).where(eq(auditLogs.action, "presences.exportees"));
+    expect(traces.length).toBe(3);
+    expect(JSON.stringify(traces)).not.toMatch(/yawa|exemple\.tg|22890/i);
+  });
+
+  it("les indicateurs sont calculés en base sur la portée", async () => {
+    const s = await statistiquesPresences(db, resp2);
+    expect(s).toMatchObject({ total: 2, avecEmail: 2, avecTelephone: 1, evenements: 1 });
+    expect((await statistiquesPresences(db, admin)).total).toBeGreaterThan(s.total);
+  });
+
+  it("efface les coordonnées un an après la fin de l'événement, en gardant le nom", async () => {
+    await db.update(events).set({ startsAt: h("2025-10-01T09:00:00Z"), endsAt: h("2025-10-01T12:00:00Z") }).where(eq(events.id, autreCommunaute));
+    await purgerContactsPresences(db, MAINTENANT);
+    const lignes = await db.select().from(eventCheckins).where(eq(eventCheckins.eventId, autreCommunaute));
+    expect(lignes).toHaveLength(2);
+    expect(lignes.every((l) => l.email === null && l.phone === null)).toBe(true);
   });
 });
 

@@ -89,6 +89,10 @@ export const eventCheckins = pgTable(
     // Nom normalisé (minuscules, sans accents ni espaces doublés) : une personne, une présence.
     nameKey: text("name_key").notNull(),
     isYouth: boolean("is_youth").notNull(),
+    // Coordonnées facultatives, laissées par la personne pour être recontactée.
+    // Le téléphone est stocké au format international (+22890123456). Effacées un an après l'événement.
+    email: text("email"),
+    phone: text("phone"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("event_checkins_personne_uniq").on(t.eventId, t.nameKey), index("event_checkins_event_idx").on(t.eventId, t.createdAt)],

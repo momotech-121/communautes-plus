@@ -43,6 +43,7 @@ export const ACTIONS_AUDIT = {
   demandeAccesAcceptee: "demande_acces.acceptee",
   demandeAccesRefusee: "demande_acces.refusee",
   presenceRetiree: "presence.retiree",
+  presencesExportees: "presences.exportees",
   mediaDepose: "media.depose",
   inscriptionsReglees: "inscriptions.reglees",
   inscriptionRetiree: "inscription.retiree",

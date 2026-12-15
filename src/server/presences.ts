@@ -4,8 +4,9 @@ import { communities, eventCheckins, events, settings } from "@/db/schema";
 import type { Db } from "@/db/types";
 import { conditionPortee, estAdmin, exiger, introuvable, peutModifierEvenement, type Acteur } from "@/lib/authz";
 import { ErreurMetier } from "@/lib/erreurs-metier";
-import { normaliserNom, schemaPresence } from "@/lib/validation/presences";
+import { formaterTelephone, normaliserNom, schemaPresence } from "@/lib/validation/presences";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
+import { celluleCsv } from "./journal";
 import { consommerTentative, type RegleLimitation } from "./limitation";
 
 // Présences par QR code. Un seul code, affiché à l'Institut, mène à /presence?code=… :
@@ -113,12 +114,44 @@ export async function enregistrerPresence(
     throw new ErreurMetier("Cet événement n'est pas ouvert aux présences aujourd'hui.", { evenementId: "Événement non disponible aujourd'hui." });
   }
 
+  await purgerContactsPresences(db, maintenant);
+  const cleNom = normaliserNom(d.nom);
   const [ajout] = await db
     .insert(eventCheckins)
-    .values({ eventId: d.evenementId, fullName: d.nom.replace(/\s+/g, " "), nameKey: normaliserNom(d.nom), isYouth: d.tranche === "jeune" })
+    .values({
+      eventId: d.evenementId,
+      fullName: d.nom.replace(/\s+/g, " "),
+      nameKey: cleNom,
+      isYouth: d.tranche === "jeune",
+      email: d.email ?? null,
+      phone: d.telephone ?? null,
+    })
     .onConflictDoNothing()
     .returning({ id: eventCheckins.id });
+  if (!ajout && (d.email || d.telephone)) {
+    // Présence déjà déclarée : on complète les coordonnées manquantes, sans jamais écraser
+    // celles déjà données (quelqu'un d'autre ne peut pas remplacer l'adresse d'une personne).
+    await db
+      .update(eventCheckins)
+      .set({
+        email: sql`coalesce(${eventCheckins.email}, ${d.email ?? null})`,
+        phone: sql`coalesce(${eventCheckins.phone}, ${d.telephone ?? null})`,
+      })
+      .where(and(eq(eventCheckins.eventId, d.evenementId), eq(eventCheckins.nameKey, cleNom)));
+  }
   return { statut: ajout ? "enregistree" : "deja_enregistree", evenement: ouvert.titre };
+}
+
+const CONSERVATION_CONTACTS_MS = 365 * 24 * 60 * 60 * 1000;
+
+/** Efface e-mail et téléphone des présences d'événements terminés depuis plus d'un an. Le nom et le décompte restent. */
+export async function purgerContactsPresences(db: Db, maintenant = new Date()) {
+  const limite = new Date(maintenant.getTime() - CONSERVATION_CONTACTS_MS);
+  await db.execute(sql`
+    update event_checkins c set email = null, phone = null
+    from events e
+    where e.id = c.event_id and e.ends_at < ${limite.toISOString()} and (c.email is not null or c.phone is not null)
+  `);
 }
 
 async function evenementAutorise(db: Db, acteur: Acteur, evenementId: string) {
@@ -135,8 +168,16 @@ async function evenementAutorise(db: Db, acteur: Acteur, evenementId: string) {
 /** Liste nominative : responsable de la communauté et Institut seulement (portée vérifiée en SQL). */
 export async function listerPresences(db: Db, acteur: Acteur, evenementId: string) {
   const ev = await evenementAutorise(db, acteur, evenementId);
+  await purgerContactsPresences(db);
   const liste = await db
-    .select({ id: eventCheckins.id, nom: eventCheckins.fullName, jeune: eventCheckins.isYouth, date: eventCheckins.createdAt })
+    .select({
+      id: eventCheckins.id,
+      nom: eventCheckins.fullName,
+      jeune: eventCheckins.isYouth,
+      email: eventCheckins.email,
+      telephone: eventCheckins.phone,
+      date: eventCheckins.createdAt,
+    })
     .from(eventCheckins)
     .where(eq(eventCheckins.eventId, evenementId))
     .orderBy(asc(eventCheckins.createdAt));
@@ -145,8 +186,85 @@ export async function listerPresences(db: Db, acteur: Acteur, evenementId: strin
     liste,
     total: liste.length,
     jeunes: liste.filter((p) => p.jeune).length,
+    avecEmail: liste.filter((p) => p.email).length,
+    avecTelephone: liste.filter((p) => p.telephone).length,
     droits: { retirer: modifiable, reporter: modifiable && ev.status !== "annule" && ev.status !== "brouillon" && liste.length > 0 },
   };
+}
+
+/** Totaux calculés en base sur la portée de la personne : présences, jeunes, coordonnées laissées. */
+export async function statistiquesPresences(db: Db, acteur: Acteur) {
+  await purgerContactsPresences(db);
+  const [s] = await db
+    .select({
+      total: sql<number>`count(*)::int`,
+      jeunes: sql<number>`count(*) filter (where ${eventCheckins.isYouth})::int`,
+      avecEmail: sql<number>`count(${eventCheckins.email})::int`,
+      avecTelephone: sql<number>`count(${eventCheckins.phone})::int`,
+      evenements: sql<number>`count(distinct ${eventCheckins.eventId})::int`,
+    })
+    .from(eventCheckins)
+    .innerJoin(events, eq(events.id, eventCheckins.eventId))
+    .where(conditionPortee(acteur, events.communityId));
+  return s ?? { total: 0, jeunes: 0, avecEmail: 0, avecTelephone: 0, evenements: 0 };
+}
+
+const fmtCsv = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Lome" });
+const fmtJour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Africa/Lome" });
+
+/** « (+228) 90 12 34 56 » : lisible, et un tableur ne le prend ni pour un nombre ni pour une formule. */
+function telephoneCsv(e164: string | null) {
+  if (!e164) return "";
+  const [indicatif, ...reste] = formaterTelephone(e164).split(" ");
+  return reste.length ? `(${indicatif}) ${reste.join(" ")}` : `(${e164})`;
+}
+
+/**
+ * Export CSV des présences, d'un événement ou de tous ceux de la portée de la personne
+ * (toutes les communautés pour l'Institut, les siennes pour un responsable).
+ * Journalisé avec le nombre de lignes seulement, jamais les noms ni les coordonnées.
+ */
+export async function exporterPresences(db: Db, acteur: Acteur, options: { evenementId?: string } = {}) {
+  if (options.evenementId) await evenementAutorise(db, acteur, options.evenementId);
+  await purgerContactsPresences(db);
+  const lignesBase = await db
+    .select({
+      communaute: communities.name,
+      evenement: events.title,
+      jour: events.startsAt,
+      nom: eventCheckins.fullName,
+      jeune: eventCheckins.isYouth,
+      email: eventCheckins.email,
+      telephone: eventCheckins.phone,
+      date: eventCheckins.createdAt,
+    })
+    .from(eventCheckins)
+    .innerJoin(events, eq(events.id, eventCheckins.eventId))
+    .innerJoin(communities, eq(communities.id, events.communityId))
+    .where(and(conditionPortee(acteur, events.communityId), options.evenementId ? eq(events.id, options.evenementId) : undefined))
+    .orderBy(asc(events.startsAt), asc(events.title), asc(eventCheckins.createdAt));
+
+  const lignes = [
+    ["Communauté", "Événement", "Date de l'événement", "Nom", "Tranche d'âge", "Adresse e-mail", "Téléphone", "Présence déclarée le"],
+    ...lignesBase.map((p) => [
+      p.communaute,
+      p.evenement,
+      fmtJour.format(p.jour),
+      p.nom,
+      p.jeune ? "Moins de 25 ans" : "25 ans ou plus",
+      p.email ?? "",
+      telephoneCsv(p.telephone),
+      fmtCsv.format(p.date),
+    ]),
+  ];
+  await journaliser(db, {
+    acteurId: acteur.id,
+    action: ACTIONS_AUDIT.presencesExportees,
+    typeRessource: options.evenementId ? "evenement" : "presence",
+    idRessource: options.evenementId ?? null,
+    metadonnees: { lignes: lignesBase.length, portee: options.evenementId ? "evenement" : "toutes" },
+  });
+  return "﻿" + lignes.map((l) => l.map(celluleCsv).join(";")).join("\r\n") + "\r\n";
 }
 
 /** Retire une présence saisie par erreur ou abusive. */

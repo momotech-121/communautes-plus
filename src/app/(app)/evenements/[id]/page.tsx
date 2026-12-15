@@ -16,6 +16,7 @@ import { chargerEvenement } from "@/server/evenements";
 import { donneesResume } from "@/server/ia";
 import { mediasEvenement, PHOTOS_MAX_PAR_EVENEMENT } from "@/server/medias";
 import { listerPresences } from "@/server/presences";
+import { formaterTelephone } from "@/lib/validation/presences";
 import { listerInscriptions } from "@/server/inscriptions";
 import { GestionInscriptions } from "./inscriptions";
 import { GestionMedias } from "./medias";
@@ -196,7 +197,8 @@ export default async function PageEvenement({ params, searchParams }: { params: 
           ) : (
             <>
               <p className="text-sm">
-                {presences.total} présent(s), dont <span className="font-semibold">{presences.jeunes} de moins de 25 ans</span>.
+                {presences.total} présent(s), dont <span className="font-semibold">{presences.jeunes} de moins de 25 ans</span>.{" "}
+                Coordonnées laissées : {presences.avecEmail} e-mail(s), {presences.avecTelephone} téléphone(s).
                 {e.attendanceCount !== null && e.attendanceCount !== presences.total && (
                   <span className="text-gris"> Le bilan indique {fmt.format(e.attendanceCount)} participant(s).</span>
                 )}
@@ -206,17 +208,35 @@ export default async function PageEvenement({ params, searchParams }: { params: 
                 <ul className="mt-3 max-h-80 divide-y divide-trait overflow-y-auto">
                   {presences.liste.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                      <span>
+                      <span className="min-w-0">
                         {p.nom}
                         <span className="ml-2 text-xs text-gris">
                           {p.jeune ? "moins de 25 ans" : "25 ans ou plus"} · {fmtHeure.format(p.date)}
                         </span>
+                        {(p.email || p.telephone) && (
+                          <span className="block break-words text-xs">
+                            {p.email && (
+                              <a href={`mailto:${p.email}`} className="text-bleu underline underline-offset-2">
+                                {p.email}
+                              </a>
+                            )}
+                            {p.email && p.telephone && " · "}
+                            {p.telephone && (
+                              <a href={`tel:${p.telephone}`} className="text-bleu underline underline-offset-2">
+                                {formaterTelephone(p.telephone)}
+                              </a>
+                            )}
+                          </span>
+                        )}
                       </span>
                       {presences.droits.retirer && <RetirerPresence id={p.id} nom={p.nom} />}
                     </li>
                   ))}
                 </ul>
               </details>
+              <a href={`/api/evenements/${e.id}/presences`} className="btn btn-secondaire self-start" download>
+                Exporter la liste (CSV)
+              </a>
               {presences.droits.reporter && <ReporterPresences id={e.id} total={presences.total} jeunes={presences.jeunes} />}
             </>
           )}

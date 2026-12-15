@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CodeQr } from "@/components/code-qr";
 import { getDb } from "@/db";
-import { evenementsDuJour, jetonPresence } from "@/server/presences";
+import { evenementsDuJour, jetonPresence, statistiquesPresences } from "@/server/presences";
 import { lienPresence } from "@/server/presences-lien";
 import { ouIntrouvable } from "@/server/page";
 import { exigerActeurPage } from "@/server/session";
@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "QR code de présence" };
 
 const fmtHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const fmtNombre = new Intl.NumberFormat("fr-FR");
 
 export default async function PagePresences() {
   const acteur = await exigerActeurPage();
@@ -20,6 +21,8 @@ export default async function PagePresences() {
   const lien = lienPresence(jeton);
   const maintenant = new Date();
   const duJour = await evenementsDuJour(getDb(), maintenant);
+  const stats = await statistiquesPresences(getDb(), acteur);
+  const pourcent = (n: number) => (stats.total === 0 ? "—" : `${Math.round((n / stats.total) * 100)} % des présences`);
 
   return (
     <div className="flex flex-col gap-8">
@@ -28,7 +31,7 @@ export default async function PagePresences() {
         <h1 className="titre-affiche mt-2 text-4xl sm:text-6xl">QR code de présence</h1>
         <p className="mt-3 max-w-2xl text-gris">
           Un seul code, affiché à l&apos;Institut. En le scannant, chaque participant choisit l&apos;événement du jour auquel il
-          assiste et indique son nom et sa tranche d&apos;âge. La présence est rattachée à l&apos;événement, donc à la
+          assiste et indique son nom, sa tranche d&apos;âge et, s&apos;il le souhaite, son e-mail et son téléphone. La présence est rattachée à l&apos;événement, donc à la
           communauté qui l&apos;organise. Les événements d&apos;un autre jour ne sont jamais proposés.
         </p>
       </header>
@@ -72,6 +75,35 @@ export default async function PagePresences() {
             )}
           </section>
 
+          <section className="carte flex flex-col gap-4 p-6" aria-labelledby="titre-base">
+            <h2 id="titre-base" className="surtitre text-gris">
+              Base des présences
+            </h2>
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {[
+                { l: "Présences", v: stats.total, d: `sur ${stats.evenements} événement(s)` },
+                { l: "Moins de 25 ans", v: stats.jeunes, d: pourcent(stats.jeunes) },
+                { l: "Avec e-mail", v: stats.avecEmail, d: pourcent(stats.avecEmail) },
+                { l: "Avec téléphone", v: stats.avecTelephone, d: pourcent(stats.avecTelephone) },
+              ].map((k) => (
+                <div key={k.l}>
+                  <dt className="text-sm text-gris">{k.l}</dt>
+                  <dd className="text-3xl font-semibold tabular-nums">{fmtNombre.format(k.v)}</dd>
+                  <dd className="text-xs text-gris">{k.d}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="flex flex-wrap items-center gap-3">
+              <a href="/api/presences/export" className="btn btn-secondaire" download>
+                Exporter toutes les présences (CSV)
+              </a>
+              <span className="text-xs text-gris">
+                Une ligne par présence : communauté, événement, date, nom, tranche d&apos;âge, e-mail et téléphone. Ouvrable dans
+                Excel ou LibreOffice. Chaque export est inscrit au journal.
+              </span>
+            </div>
+          </section>
+
           <section className="carte p-6 text-sm leading-relaxed" aria-labelledby="titre-regles">
             <h2 id="titre-regles" className="surtitre text-gris">
               Règles appliquées
@@ -79,7 +111,11 @@ export default async function PagePresences() {
             <ul className="mt-4 flex list-disc flex-col gap-2 pl-5">
               <li>Seuls les événements planifiés ou réalisés qui ont lieu aujourd&apos;hui (heure de Lomé) sont proposés.</li>
               <li>Un même nom n&apos;est compté qu&apos;une fois par événement, quelle que soit la façon de l&apos;écrire.</li>
-              <li>Aucun contact ni adresse IP n&apos;est conservé. La liste nominative n&apos;est visible que du responsable de la communauté et de l&apos;Institut.</li>
+              <li>
+                L&apos;e-mail et le téléphone sont facultatifs, donnés avec l&apos;accord de la personne et effacés un an après
+                l&apos;événement. Aucune adresse IP n&apos;est conservée. La liste nominative n&apos;est visible que du responsable de
+                la communauté et de l&apos;Institut.
+              </li>
               <li>Le responsable reporte les décomptes dans le bilan d&apos;un clic, puis l&apos;Institut valide comme d&apos;habitude.</li>
               <li>Si une photo du code circule, régénérez-le : les anciennes affiches cessent aussitôt de fonctionner.</li>
             </ul>

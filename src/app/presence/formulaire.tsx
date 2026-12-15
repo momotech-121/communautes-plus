@@ -2,6 +2,7 @@
 
 import { useActionState, useId, useState } from "react";
 import { Alerte, BoutonEnvoi, Champ } from "@/components/formulaire";
+import { INDICATIF_AUTRE, INDICATIFS } from "@/lib/validation/presences";
 import type { EtatAction } from "@/server/action";
 
 type Evenement = { id: string; titre: string; communaute: string; horaire: string; lieu: string | null };
@@ -17,6 +18,7 @@ export function FormulairePresence({ evenements, action }: { evenements: Eveneme
   }, null);
   const erreurs = etat && !etat.ok ? (etat.champs ?? {}) : {};
   const idConsentement = useId();
+  const idTelephone = useId();
   const seul = evenements.length === 1 ? evenements[0]!.id : undefined;
 
   if (etat?.ok && cle === 0) {
@@ -101,6 +103,61 @@ export function FormulairePresence({ evenements, action }: { evenements: Eveneme
         {erreurs.tranche && <p className="erreur-champ">{erreurs.tranche}</p>}
       </fieldset>
 
+      <fieldset className="flex flex-col gap-4">
+        <legend className="etiquette">
+          Vos coordonnées
+          <span className="aide">Facultatives : pour être prévenu·e des prochains événements de la communauté.</span>
+        </legend>
+        <Champ
+          etiquette="Adresse e-mail"
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          maxLength={254}
+          defaultValue={saisie.email}
+          erreur={erreurs.email}
+        />
+        <div>
+          <label htmlFor={idTelephone} className="etiquette">
+            Téléphone
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <select
+              name="indicatif"
+              aria-label="Indicatif du pays"
+              defaultValue={saisie.indicatif ?? "+228"}
+              className="champ sm:w-48 sm:shrink-0"
+            >
+              {INDICATIFS.map((i) => (
+                <option key={i.code} value={i.code}>
+                  {i.code} {i.pays}
+                </option>
+              ))}
+              <option value={INDICATIF_AUTRE}>Autre pays</option>
+            </select>
+            <input
+              id={idTelephone}
+              name="telephone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              maxLength={30}
+              placeholder="90 12 34 56"
+              defaultValue={saisie.telephone}
+              className="champ min-w-0 sm:flex-1"
+              aria-invalid={erreurs.telephone ? true : undefined}
+              aria-describedby={erreurs.telephone ? `${idTelephone}-erreur` : undefined}
+            />
+          </div>
+          {erreurs.telephone && (
+            <p id={`${idTelephone}-erreur`} className="erreur-champ">
+              {erreurs.telephone}
+            </p>
+          )}
+        </div>
+      </fieldset>
+
       {/* Piège à robots : masqué aux personnes et aux lecteurs d'écran. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>
@@ -122,8 +179,10 @@ export function FormulairePresence({ evenements, action }: { evenements: Eveneme
             aria-invalid={erreurs.consentement ? true : undefined}
           />
           <span>
-            J&apos;accepte que mon nom et ma tranche d&apos;âge servent au bilan de cet événement. Ils ne sont visibles que de la
-            communauté organisatrice et de l&apos;Institut français du Togo, et ne sont jamais publiés.
+            J&apos;accepte que mon nom et ma tranche d&apos;âge servent au bilan de cet événement, et que mes coordonnées, si je
+            les donne, servent à me prévenir des prochains événements. Ces informations ne sont visibles que de la communauté
+            organisatrice et de l&apos;Institut français du Togo, ne sont jamais publiées, et les coordonnées sont effacées un an
+            après l&apos;événement.
           </span>
         </label>
         {erreurs.consentement && <p className="erreur-champ">{erreurs.consentement}</p>}
