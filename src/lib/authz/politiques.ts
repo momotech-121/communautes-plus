@@ -54,6 +54,11 @@ export const peutValiderEvenement = (a: Acteur) => estAdmin(a);
 export const peutModifierEvenement = (a: Acteur, ev: EvenementPourDroits) =>
   estAdmin(a) || (estResponsableDe(a, ev.communityId) && ev.validatedAt === null);
 
+// Publication dans l'espace public : l'Institut, ou le responsable pour sa propre communauté.
+// Publier ne touche pas au bilan, d'où l'absence de condition sur la validation.
+export const peutPublierCommunaute = (a: Acteur, communauteId: string) => estAdmin(a) || estResponsableDe(a, communauteId);
+export const peutPublierEvenement = (a: Acteur, ev: Pick<EvenementPourDroits, "communityId">) => peutPublierCommunaute(a, ev.communityId);
+
 // Conventions : espace réservé à l'Institut, sans exception pour les responsables.
 export const peutAccederAuxConventions = (a: Acteur) => estAdmin(a);
 

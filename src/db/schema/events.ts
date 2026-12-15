@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, index, integer, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { communities } from "./communities";
 import { statutEvenementEnum, typeEvenementEnum } from "./enums";
@@ -30,6 +30,8 @@ export const events = pgTable(
     // Renseignés quand l'Institut valide l'événement déclaré par un responsable.
     validatedAt: timestamp("validated_at", { withTimezone: true }),
     validatedBy: uuid("validated_by").references(() => users.id, { onDelete: "restrict" }),
+    // Publication explicite dans l'agenda public.
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -66,4 +68,24 @@ export const eventAttachments = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("event_attachments_event_idx").on(t.eventId), check("event_attachments_taille", sql`${t.sizeBytes} > 0`)],
+);
+
+// Présences déclarées par les participants en scannant le QR code de l'Institut.
+// Strict nécessaire : un nom (pour éviter les doublons) et la tranche d'âge (pour les
+// jeunes bénéficiaires). Ni contact, ni adresse IP. Visible du seul responsable de la
+// communauté et de l'Institut.
+export const eventCheckins = pgTable(
+  "event_checkins",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    fullName: text("full_name").notNull(),
+    // Nom normalisé (minuscules, sans accents ni espaces doublés) : une personne, une présence.
+    nameKey: text("name_key").notNull(),
+    isYouth: boolean("is_youth").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("event_checkins_personne_uniq").on(t.eventId, t.nameKey), index("event_checkins_event_idx").on(t.eventId, t.createdAt)],
 );

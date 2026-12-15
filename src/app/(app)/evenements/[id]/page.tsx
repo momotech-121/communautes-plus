@@ -14,6 +14,9 @@ import { tailleLisible } from "@/lib/fichiers";
 import { schemaUuid } from "@/lib/validation/comptes";
 import { chargerEvenement } from "@/server/evenements";
 import { donneesResume } from "@/server/ia";
+import { listerPresences } from "@/server/presences";
+import { BasculePublication } from "../../publication";
+import { ReporterPresences, RetirerPresence } from "./presences";
 import { ouIntrouvable } from "@/server/page";
 import { exigerActeurPage } from "@/server/session";
 import { STYLE_STATUT } from "../statut";
@@ -48,6 +51,9 @@ export default async function PageEvenement({ params, searchParams }: { params: 
   // Aperçu des données IA : calculé par le même code que l'envoi réel.
   const ia = e.reportText.trim() && peutUtiliserIa(acteur) ? await donneesResume(getDb(), acteur, e.id) : null;
   const env = getEnv();
+  const presences = await listerPresences(getDb(), acteur, e.id);
+  // Publier ne modifie pas le bilan : permis à l'Institut et au responsable, même après validation.
+  const peutPublier = !f.communauteArchivee && (e.status !== "brouillon" || Boolean(e.publishedAt));
   const taux = e.attendanceCount && e.youthCount !== null ? Math.round((e.youthCount / e.attendanceCount) * 100) : null;
 
   return (
@@ -70,6 +76,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
               <span className={`pastille ${STYLE_STATUT[e.status]}`}>{LIBELLES_STATUT_EVENEMENT[e.status]}</span>
               <span className="pastille bg-fond text-encre">{LIBELLES_TYPE_EVENEMENT[e.type]}</span>
               {e.validatedAt && <span className="pastille bg-bleu text-white">Validé</span>}
+              {e.publishedAt && <span className="pastille bg-rouge text-white">Public</span>}
             </div>
             <h1 className={`titre-affiche mt-3 text-4xl sm:text-6xl ${e.status === "annule" ? "line-through decoration-4" : ""}`}>{e.title}</h1>
             <p className="mt-3 text-lg first-letter:uppercase">
@@ -87,6 +94,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
             {f.droits.valider && <Valider id={e.id} />}
             {f.droits.rouvrir && <Rouvrir id={e.id} />}
             {f.droits.supprimer && <SupprimerBrouillon id={e.id} />}
+            {peutPublier && <BasculePublication id={e.id} publie={Boolean(e.publishedAt)} type="evenement" />}
           </div>
         </div>
         <Link href={`/communautes/${e.communityId}`} className="mt-6 inline-flex items-center gap-3 hover:text-bleu">
@@ -152,7 +160,44 @@ export default async function PageEvenement({ params, searchParams }: { params: 
           )}
         </div>
 
-        <section className="carte flex flex-col gap-5 self-start p-6" aria-labelledby="titre-pieces">
+        <div className="flex flex-col gap-6 self-start">
+        <section id="presences" className="carte flex flex-col gap-4 p-6" aria-labelledby="titre-presences">
+          <h2 id="titre-presences" className="surtitre text-gris">
+            Présences par QR code ({presences.total})
+          </h2>
+          {presences.total === 0 ? (
+            <p className="text-sm text-gris">
+              Aucune présence déclarée. Le jour de l&apos;événement, les participants scannent le QR code affiché à l&apos;Institut.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm">
+                {presences.total} présent(s), dont <span className="font-semibold">{presences.jeunes} de moins de 25 ans</span>.
+                {e.attendanceCount !== null && e.attendanceCount !== presences.total && (
+                  <span className="text-gris"> Le bilan indique {fmt.format(e.attendanceCount)} participant(s).</span>
+                )}
+              </p>
+              <details>
+                <summary className="cursor-pointer text-sm font-semibold text-bleu">Voir la liste</summary>
+                <ul className="mt-3 max-h-80 divide-y divide-trait overflow-y-auto">
+                  {presences.liste.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                      <span>
+                        {p.nom}
+                        <span className="ml-2 text-xs text-gris">
+                          {p.jeune ? "moins de 25 ans" : "25 ans ou plus"} · {fmtHeure.format(p.date)}
+                        </span>
+                      </span>
+                      {presences.droits.retirer && <RetirerPresence id={p.id} nom={p.nom} />}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              {presences.droits.reporter && <ReporterPresences id={e.id} total={presences.total} jeunes={presences.jeunes} />}
+            </>
+          )}
+        </section>
+        <section className="carte flex flex-col gap-5 p-6" aria-labelledby="titre-pieces">
           <h2 id="titre-pieces" className="surtitre text-gris">
             Pièces jointes ({f.pieces.length})
           </h2>
@@ -184,6 +229,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
           {f.droits.deposer && <DepotPiece evenementId={e.id} />}
           {f.droits.modifier && !f.droits.deposer && <p className="text-sm text-gris">Nombre maximal de pièces jointes atteint.</p>}
         </section>
+        </div>
       </div>
     </div>
   );

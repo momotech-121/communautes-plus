@@ -26,6 +26,8 @@ export const communities = pgTable(
       .$onUpdate(() => new Date()),
     // Suppression logique : une communauté archivée garde son historique.
     archivedAt: timestamp("archived_at", { withTimezone: true }),
+    // Publication explicite dans l'espace public. Nul : rien n'est visible sans compte.
+    publishedAt: timestamp("published_at", { withTimezone: true }),
   },
   (t) => [
     // Doublon raisonnable : deux communautés actives ne peuvent pas porter le même nom.

@@ -26,7 +26,7 @@ export const COMPTES_DEMO = {
 } as const;
 
 const TABLES_A_VIDER = [
-  "notifications", "ai_generations", "audit_logs", "settings", "conventions", "event_attachments",
+  "event_checkins", "notifications", "ai_generations", "audit_logs", "settings", "conventions", "event_attachments",
   "events", "community_memberships", "communities", "rate_limits", "sessions", "accounts",
   "verifications", "access_requests", "users",
 ];
@@ -199,6 +199,15 @@ export async function seedDemo(db: Db, options: { motDePasse: string; maintenant
       value: [...SEUILS_ALERTE_PAR_DEFAUT],
       updatedBy: idsUtilisateurs.admin!,
     });
+
+    // Espace public de démonstration : quatre communautés publiées, avec leurs
+    // événements non brouillons. Les autres restent privées, comme par défaut.
+    const PUBLIEES = ["lome-web-demo", "donnees-ia-togo-demo", "filles-et-tech-demo", "cybersecurite-lome-demo"];
+    await tx.execute(sql`update communities set published_at = now() where slug in ${PUBLIEES} and archived_at is null`);
+    await tx.execute(
+      sql`update events set published_at = now() where status <> 'brouillon'
+          and community_id in (select id from communities where published_at is not null)`,
+    );
 
     return { utilisateurs: idsUtilisateurs, communautes: idsCommunautes };
   });

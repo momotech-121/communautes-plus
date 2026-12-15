@@ -42,6 +42,12 @@ export const ACTIONS_AUDIT = {
   demandeAccesRecue: "demande_acces.recue",
   demandeAccesAcceptee: "demande_acces.acceptee",
   demandeAccesRefusee: "demande_acces.refusee",
+  presenceRetiree: "presence.retiree",
+  presenceCodeRegenere: "presence.code_regenere",
+  communautePubliee: "communaute.publiee",
+  communauteDepubliee: "communaute.depubliee",
+  evenementPublie: "evenement.publie",
+  evenementDepublie: "evenement.depublie",
   accesRefuse: "acces.refuse",
 } as const;
 export type ActionAudit = (typeof ACTIONS_AUDIT)[keyof typeof ACTIONS_AUDIT];

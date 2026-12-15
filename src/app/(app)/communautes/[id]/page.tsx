@@ -12,6 +12,7 @@ import { schemaUuid } from "@/lib/validation/comptes";
 import { chargerFicheCommunaute, listerResponsablesAttribuables } from "@/server/communautes";
 import { ouIntrouvable } from "@/server/page";
 import { exigerActeurPage } from "@/server/session";
+import { BasculePublication } from "../../publication";
 import { AjoutResponsable, ControleArchivage, RetraitResponsable } from "./gestion";
 
 export const metadata: Metadata = { title: "Fiche communauté" };
@@ -83,6 +84,7 @@ export default async function PageCommunaute({
                 </span>
               ))}
               {c.status === "inactive" && <span className="pastille bg-fond text-gris">Inactive</span>}
+              {c.publishedAt && !c.archivedAt && <span className="pastille bg-rouge text-white">Publique</span>}
             </div>
             <h1 className="titre-affiche mt-3 text-4xl sm:text-6xl">{c.name}</h1>
             <p className="mt-2 text-gris">
@@ -97,6 +99,7 @@ export default async function PageCommunaute({
                 Modifier
               </Link>
             )}
+            {peutModifier && <BasculePublication id={c.id} publie={Boolean(c.publishedAt)} type="communaute" />}
             {admin && <ControleArchivage id={c.id} nom={c.name} archivee={Boolean(c.archivedAt)} />}
           </div>
         </div>
