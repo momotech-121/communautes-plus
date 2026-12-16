@@ -34,11 +34,11 @@ function Fleche({ sens, ...props }: { sens: "avant" | "apres" } & ButtonHTMLAttr
  * se choisit et filtre les cartes en dessous ; un point par rendez-vous signale les jours
  * occupés. Si les deux semaines affichées sont vides, un bouton mène au prochain rendez-vous.
  *
- * `tous` : les rendez-vous à venir chargés, y compris celui mis en avant en haut de la page.
- * `liste` : ce que montre « Tout voir ». `complet` : faux s'il en existe d'autres, plus
+ * `tous` : les rendez-vous à venir chargés, y compris celui mis en avant en haut de la page ;
+ * « Tout voir » les montre tous, sans en retirer aucun. `complet` : faux s'il en existe d'autres, plus
  * lointains, que la page n'a pas chargés (ils restent dans l'agenda complet).
  */
-export function FriseJours({ tous, liste, aujourdhui, complet }: { tous: EvenementPublic[]; liste: EvenementPublic[]; aujourdhui: string; complet: boolean }) {
+export function FriseJours({ tous, aujourdhui, complet }: { tous: EvenementPublic[]; aujourdhui: string; complet: boolean }) {
   const [choisi, setChoisi] = useState<string | null>(null);
   const [decalage, setDecalage] = useState(0);
   const origine = dateDe(aujourdhui).getTime();
@@ -56,7 +56,7 @@ export function FriseJours({ tous, liste, aujourdhui, complet }: { tous: Eveneme
   const fenetreVide = !jours.some((j) => parJour.has(cleJour(j)));
   const prochainApres = tous.find((e) => cleJour(e.debut) > cleJour(jours[NB_JOURS - 1]!));
 
-  const visibles = choisi ? tous.filter((e) => cleJour(e.debut) === choisi) : liste.slice(0, 6);
+  const visibles = choisi ? tous.filter((e) => cleJour(e.debut) === choisi) : tous.slice(0, 6);
   const suivant = choisi ? tous.find((e) => cleJour(e.debut) > choisi) : undefined;
 
   const deplacer = (n: number) => {
@@ -142,8 +142,8 @@ export function FriseJours({ tous, liste, aujourdhui, complet }: { tous: Eveneme
       <p aria-live="polite" className="text-sm text-gris first-letter:uppercase">
         {choisi
           ? `${fmtJourLong.format(dateDe(choisi))} : ${visibles.length === 0 ? "aucun rendez-vous" : `${visibles.length} rendez-vous`}`
-          : liste.length > 6
-            ? `Les 6 prochains rendez-vous sur ${liste.length}`
+          : tous.length > 6
+            ? `Les 6 prochains rendez-vous sur ${tous.length}`
             : null}
       </p>
 

@@ -53,7 +53,7 @@ export default async function AccueilPublic() {
     communautesPubliques(db),
     albumsPublics(db, { limite: 3, photosParAlbum: 5 }),
   ]);
-  const [vedette, ...suivants] = prochains.lignes;
+  const vedette = prochains.lignes[0];
 
   return (
     <div className="flex flex-col gap-16">
@@ -141,7 +141,6 @@ export default async function AccueilPublic() {
         ) : (
           <FriseJours
             tous={prochains.lignes}
-            liste={suivants}
             complet={prochains.total <= prochains.lignes.length}
             aujourdhui={new Date().toISOString().slice(0, 10)}
           />
