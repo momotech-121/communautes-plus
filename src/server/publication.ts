@@ -6,6 +6,7 @@ import { ErreurMetier } from "@/lib/erreurs-metier";
 import { urlLogo } from "@/lib/logos";
 import type { FiltresAgenda } from "@/lib/validation/agenda";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
+import { colonnesLogo } from "./logos";
 
 // Espace public. Règle unique : n'est visible sans compte que ce qui a été publié
 // explicitement (published_at renseigné), d'une communauté non archivée. Les lectures
@@ -151,13 +152,13 @@ export async function communautesPubliques(db: Db) {
       active: sql<boolean>`${communities.status} = 'active'`,
       latitude: communities.latitude,
       longitude: communities.longitude,
-      logoMaj: communities.logoUpdatedAt,
+      ...colonnesLogo,
     })
     .from(communities)
     .where(communauteVisible)
     .orderBy(asc(communities.name));
   // Adresse du logo par le slug : le portail ne divulgue pas les identifiants internes.
-  return lignes.map(({ logoMaj, ...c }) => ({ ...c, logo: urlLogo(c.slug, logoMaj) }));
+  return lignes.map(({ logoMaj, logoLargeur, logoHauteur, ...c }) => ({ ...c, logo: urlLogo(c.slug, { logoMaj, logoLargeur, logoHauteur }) }));
 }
 
 export async function communautePublique(db: Db, slug: string, maintenant = new Date()) {
@@ -172,7 +173,7 @@ export async function communautePublique(db: Db, slug: string, maintenant = new 
       creeeLe: communities.foundedOn,
       liens: communities.socialLinks,
       active: sql<boolean>`${communities.status} = 'active'`,
-      logoMaj: communities.logoUpdatedAt,
+      ...colonnesLogo,
     })
     .from(communities)
     .where(and(eq(communities.slug, slug), communauteVisible))
@@ -185,11 +186,11 @@ export async function communautePublique(db: Db, slug: string, maintenant = new 
     .where(and(eq(events.communityId, c.id), evenementVisible))
     .orderBy(desc(events.startsAt))
     .limit(30);
-  const { id: _id, logoMaj, ...publique } = c;
+  const { id: _id, logoMaj, logoLargeur, logoHauteur, ...publique } = c;
   void _id;
   return {
     ...publique,
-    logo: urlLogo(c.slug, logoMaj),
+    logo: urlLogo(c.slug, { logoMaj, logoLargeur, logoHauteur }),
     aVenir: evenementsPublics.filter((e) => e.fin >= maintenant).reverse(),
     passes: evenementsPublics.filter((e) => e.fin < maintenant),
   };

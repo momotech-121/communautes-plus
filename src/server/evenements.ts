@@ -19,6 +19,7 @@ import { ErreurMetier } from "@/lib/erreurs-metier";
 import { detecterType, nettoyerNomFichier, PIECES_MAX_PAR_EVENEMENT, TAILLE_MAX_FICHIER } from "@/lib/fichiers";
 import { schemaEvenement, schemaModificationEvenement, TAILLE_PAGE_EVENEMENTS } from "@/lib/validation/evenements";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
+import { colonnesLogo } from "./logos";
 import { clesMediasEvenement } from "./medias";
 import type { Stockage } from "./stockage/types";
 
@@ -113,7 +114,7 @@ export async function chargerEvenement(db: Db, acteur: Acteur, id: string) {
       communaute: communities.name,
       communauteArchivee: communities.archivedAt,
       domaine: sql<string | null>`${communities.domains}[1]`,
-      logoMaj: communities.logoUpdatedAt,
+      ...colonnesLogo,
       createur: createur.name,
       validateur: validateur.name,
     })

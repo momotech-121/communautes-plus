@@ -106,7 +106,7 @@ export default async function PageEvenement({ params, searchParams }: { params: 
           </div>
         </div>
         <Link href={`/communautes/${e.communityId}`} className="mt-6 inline-flex items-center gap-3 hover:text-bleu">
-          <Monogramme nom={f.communaute} domaine={f.domaine ?? undefined} logo={urlLogo(e.communityId, f.logoMaj)} />
+          <Monogramme nom={f.communaute} domaine={f.domaine ?? undefined} logo={urlLogo(e.communityId, f)} />
           <span>
             <span className="block text-xs uppercase tracking-wide text-gris">Organisé par</span>
             <span className="font-bold">{f.communaute}</span>

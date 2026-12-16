@@ -5,6 +5,7 @@ import { ActionConfirmee } from "@/components/action-confirmee";
 import { Alerte } from "@/components/formulaire";
 import { Monogramme } from "@/components/monogramme";
 import { TAILLE_MAX_FICHIER } from "@/lib/fichiers";
+import type { LogoAffiche } from "@/lib/logos";
 import type { EtatAction } from "@/server/action";
 import { actionDeposerLogo, actionRetirerLogo } from "../logo-actions";
 
@@ -30,7 +31,7 @@ async function reduire(fichier: File): Promise<Blob> {
   }
 }
 
-type Props = { communauteId: string; nom: string; domaine?: string; logo: string | null };
+type Props = { communauteId: string; nom: string; domaine?: string; logo: LogoAffiche | null };
 
 /** Carte « Logo » de la fiche : aperçu, envoi d'un nouveau logo, retrait. */
 export function GestionLogo({ communauteId, nom, domaine, logo }: Props) {
@@ -78,7 +79,7 @@ export function GestionLogo({ communauteId, nom, domaine, logo }: Props) {
       </div>
 
       <div className="flex items-center gap-4">
-        <Monogramme nom={nom} domaine={domaine} logo={apercu ?? logo} />
+        <Monogramme nom={nom} domaine={domaine} logo={apercu ? { src: apercu, largeur: null, hauteur: null } : logo} />
         <p className="text-sm">
           {apercu
             ? "Aperçu du nouveau logo, pas encore enregistré. Les marges vides autour du dessin seront retirées."

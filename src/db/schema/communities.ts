@@ -16,6 +16,9 @@ export const communities = pgTable(
     logoKey: text("logo_key"),
     // Date du dernier logo, ajoutée à l'adresse de l'image pour renouveler le cache.
     logoUpdatedAt: timestamp("logo_updated_at", { withTimezone: true }),
+    // Dimensions du logo en pixels : le cadre prend sa taille finale avant que l'image arrive.
+    logoLargeur: integer("logo_largeur"),
+    logoHauteur: integer("logo_hauteur"),
     domains: text("domains").array().notNull().default(sql`'{}'::text[]`),
     foundedOn: date("founded_on", { mode: "string" }),
     location: text("location"),

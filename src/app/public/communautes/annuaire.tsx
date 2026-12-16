@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Monogramme } from "@/components/monogramme";
+import type { LogoAffiche } from "@/lib/logos";
 
-type Communaute = { slug: string; nom: string; description: string | null; domaines: string[]; lieu: string | null; active: boolean; logo: string | null };
+type Communaute = { slug: string; nom: string; description: string | null; domaines: string[]; lieu: string | null; active: boolean; logo: LogoAffiche | null };
 
 const normaliser = (s: string) =>
   s

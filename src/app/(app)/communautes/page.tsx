@@ -135,7 +135,7 @@ export default async function PageCommunautes({ searchParams }: { searchParams: 
                 >
                   <div className="flex items-start gap-4">
                     <ViewTransition name={`communaute-${c.id}`}>
-                      <Monogramme nom={c.nom} domaine={c.domaines[0]} logo={urlLogo(c.id, c.logoMaj)} />
+                      <Monogramme nom={c.nom} domaine={c.domaines[0]} logo={urlLogo(c.id, c)} />
                     </ViewTransition>
                     <div className="min-w-0">
                       <p className="font-bold leading-tight group-hover:text-bleu">{c.nom}</p>

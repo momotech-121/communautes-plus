@@ -64,6 +64,13 @@
       "when": 1797373399045,
       "tag": "0008_logos_communautes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797379582791,
+      "tag": "0009_dimensions_logos",
+      "breakpoints": true
     }
   ]
 }

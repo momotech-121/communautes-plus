@@ -158,11 +158,12 @@ describe("lecture et visibilité", () => {
     const r = await lireLogo(db, stockage, null, { slug: lomeWeb.slug });
     expect(r.publique).toBe(true);
     const fiche = await communautePublique(db, lomeWeb.slug);
-    expect(fiche!.logo).toMatch(new RegExp(`^/api/communautes/${lomeWeb.slug}/logo\\?v=\\d+$`));
+    expect(fiche!.logo!.src).toMatch(new RegExp(`^/api/communautes/${lomeWeb.slug}/logo\\?v=\\d+$`));
+    expect(fiche!.logo).toMatchObject({ largeur: COTE_LOGO * 2, hauteur: Math.round((COTE_LOGO * 2) / 3) });
     // Le portail ne divulgue pas l'identifiant interne.
     expect(JSON.stringify(fiche)).not.toContain(lomeWeb.id);
     const liste = await communautesPubliques(db);
-    expect(liste.find((c) => c.slug === lomeWeb.slug)!.logo).toBe(fiche!.logo);
+    expect(liste.find((c) => c.slug === lomeWeb.slug)!.logo).toEqual(fiche!.logo);
   });
 
   it("une communauté sans logo garde ses initiales (aucune URL)", async () => {
@@ -170,7 +171,7 @@ describe("lecture et visibilité", () => {
     const sansLogo = liste.filter((c) => c.slug !== lomeWeb.slug);
     expect(sansLogo.length).toBeGreaterThan(0);
     expect(sansLogo.every((c) => c.logo === null)).toBe(true);
-    expect(urlLogo("x", null)).toBeNull();
+    expect(urlLogo("x", { logoMaj: null, logoLargeur: null, logoHauteur: null })).toBeNull();
   });
 
   it("retirer le logo remet les initiales et efface le fichier", async () => {
@@ -178,7 +179,7 @@ describe("lecture et visibilité", () => {
     expect(await codeDe(retirerLogo(db, stockage, resp2, lomeWeb.id))).toBe("introuvable");
     await retirerLogo(db, stockage, resp1, lomeWeb.id);
     const [c] = await db.select().from(communities).where(eq(communities.id, lomeWeb.id));
-    expect(c).toMatchObject({ logoKey: null, logoUpdatedAt: null });
+    expect(c).toMatchObject({ logoKey: null, logoUpdatedAt: null, logoLargeur: null, logoHauteur: null });
     expect(await codeDe(stockage.lire(avant!.cle!))).not.toBe("aucune erreur");
     expect((await communautePublique(db, lomeWeb.slug))!.logo).toBeNull();
     expect(await codeDe(lireLogo(db, stockage, admin, { id: lomeWeb.id }))).toBe("introuvable");
@@ -195,9 +196,15 @@ describe("lecture et visibilité", () => {
     expect(c!.logoKey).not.toBe(cle);
     expect(c!.logoUpdatedAt!.getTime()).toBeGreaterThan(0);
     expect(await dimensions(await stockage.lire(c!.logoKey!))).toEqual([320, 107]);
+    expect(c).toMatchObject({ logoLargeur: 320, logoHauteur: 107 });
     expect(await codeDe(stockage.lire(cle))).not.toBe("aucune erreur");
     // Relancé, il ne réécrit rien.
     expect(await recadrerLogos(db, stockage)).toEqual({ total: 1, recadres: 0, echecs: 0 });
+    // Un logo déjà au bon format dont les dimensions manquent les retrouve, sans être réécrit.
+    await db.update(communities).set({ logoLargeur: null, logoHauteur: null }).where(eq(communities.id, lomeWeb.id));
+    expect(await recadrerLogos(db, stockage)).toEqual({ total: 1, recadres: 0, echecs: 0 });
+    const [apres] = await db.select().from(communities).where(eq(communities.id, lomeWeb.id));
+    expect(apres).toMatchObject({ logoKey: c!.logoKey, logoLargeur: 320, logoHauteur: 107 });
     await retirerLogo(db, stockage, admin, lomeWeb.id);
   });
 

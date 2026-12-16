@@ -1,4 +1,5 @@
 import { DOMAINES } from "@/lib/constantes";
+import type { LogoAffiche } from "@/lib/logos";
 import { ImageLogo } from "./image-logo";
 
 // Logo d'une communauté, ou à défaut une pastille typographique : initiales sur la couleur
@@ -42,10 +43,10 @@ const CADRES = {
 } as const;
 
 /** Logo déposé par la communauté s'il existe, sinon ses initiales. */
-export function Monogramme({ nom, domaine, logo, taille = "md" }: { nom: string; domaine?: string; logo?: string | null; taille?: "md" | "xl" }) {
+export function Monogramme({ nom, domaine, logo, taille = "md" }: { nom: string; domaine?: string; logo?: LogoAffiche | null; taille?: "md" | "xl" }) {
   if (!logo) return <Pastille nom={nom} domaine={domaine} taille={taille} />;
   return (
-    <ImageLogo key={logo} src={logo} cadre={CADRES[taille].cadre} image={CADRES[taille].image}>
+    <ImageLogo key={logo.src} logo={logo} cadre={CADRES[taille].cadre} image={CADRES[taille].image}>
       <Pastille nom={nom} domaine={domaine} taille={taille} />
     </ImageLogo>
   );

@@ -25,6 +25,7 @@ import {
 } from "@/lib/validation/communautes";
 import { schemaPosition } from "@/lib/validation/communautes";
 import { ACTIONS_AUDIT, journaliser } from "./audit";
+import { colonnesLogo } from "./logos";
 
 // Répertoire des communautés. Toute lecture passe par conditionPortee : un responsable
 // ne voit que ses communautés, même en forgeant une recherche ou un identifiant.
@@ -63,7 +64,7 @@ export async function listerCommunautes(db: Db, acteur: Acteur, f: FiltresCommun
       slug: communities.slug,
       description: communities.description,
       domaines: communities.domains,
-      logoMaj: communities.logoUpdatedAt,
+      ...colonnesLogo,
       lieu: communities.location,
       statut: communities.status,
       effectif: communities.estimatedMembers,

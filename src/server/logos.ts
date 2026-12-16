@@ -14,6 +14,18 @@ import type { Stockage } from "./stockage/types";
 // sinon réservée à la portée de la personne, comme le reste de la fiche.
 // L'image reçue n'est jamais servie telle quelle : elle est toujours réencodée en WebP.
 
+async function dimensionsDe(octets: Uint8Array) {
+  const m = await sharp(Buffer.from(octets)).metadata();
+  return { largeur: m.width ?? null, hauteur: m.height ?? null };
+}
+
+/** Colonnes à sélectionner pour afficher un logo (voir urlLogo). */
+export const colonnesLogo = {
+  logoMaj: communities.logoUpdatedAt,
+  logoLargeur: communities.logoLargeur,
+  logoHauteur: communities.logoHauteur,
+};
+
 async function communauteGerable(db: Db, acteur: Acteur, communauteId: string) {
   const [c] = await db
     .select({ id: communities.id, archivee: communities.archivedAt, cle: communities.logoKey })
@@ -30,11 +42,15 @@ export async function deposerLogo(db: Db, stockage: Stockage, acteur: Acteur, co
   if (octets.length === 0) throw new ErreurMetier("Choisissez une image.");
   if (octets.length > TAILLE_MAX_FICHIER) throw new ErreurMetier("Image trop lourde : 4 Mo au maximum.");
   const logo = await traiterLogo(octets);
+  const { largeur, hauteur } = await dimensionsDe(logo);
   // Nouvelle clé à chaque dépôt : l'ancien fichier n'est supprimé qu'une fois le nouveau enregistré.
   const cle = `communautes/${communauteId}/${crypto.randomUUID()}`;
   await stockage.deposer(cle, logo, "image/webp");
   try {
-    await db.update(communities).set({ logoKey: cle, logoUpdatedAt: new Date() }).where(eq(communities.id, communauteId));
+    await db
+      .update(communities)
+      .set({ logoKey: cle, logoUpdatedAt: new Date(), logoLargeur: largeur, logoHauteur: hauteur })
+      .where(eq(communities.id, communauteId));
   } catch (e) {
     await stockage.supprimer(cle).catch(() => undefined);
     throw e;
@@ -52,7 +68,10 @@ export async function deposerLogo(db: Db, stockage: Stockage, acteur: Acteur, co
 export async function retirerLogo(db: Db, stockage: Stockage, acteur: Acteur, communauteId: string) {
   const c = await communauteGerable(db, acteur, communauteId);
   if (!c.cle) return;
-  await db.update(communities).set({ logoKey: null, logoUpdatedAt: null }).where(eq(communities.id, communauteId));
+  await db
+    .update(communities)
+    .set({ logoKey: null, logoUpdatedAt: null, logoLargeur: null, logoHauteur: null })
+    .where(eq(communities.id, communauteId));
   await stockage.supprimer(c.cle).catch(() => undefined);
   await journaliser(db, { acteurId: acteur.id, action: ACTIONS_AUDIT.communauteLogoRetire, typeRessource: "communaute", idRessource: communauteId });
 }
@@ -65,20 +84,29 @@ export async function retirerLogo(db: Db, stockage: Stockage, acteur: Acteur, co
  */
 export async function recadrerLogos(db: Db, stockage: Stockage) {
   const lignes = await db
-    .select({ id: communities.id, cle: communities.logoKey })
+    .select({ id: communities.id, cle: communities.logoKey, largeur: communities.logoLargeur, hauteur: communities.logoHauteur })
     .from(communities)
     .where(isNotNull(communities.logoKey));
   let recadres = 0;
   let echecs = 0;
-  for (const { id, cle } of lignes) {
+  for (const { id, cle, largeur, hauteur } of lignes) {
     try {
       const avant = await stockage.lire(cle!);
       const apres = await traiterLogo(avant);
-      const [ma, mb] = await Promise.all([sharp(Buffer.from(avant)).metadata(), sharp(Buffer.from(apres)).metadata()]);
-      if (ma.width === mb.width && ma.height === mb.height) continue;
+      const [da, dp] = await Promise.all([dimensionsDe(avant), dimensionsDe(apres)]);
+      if (da.largeur === dp.largeur && da.hauteur === dp.hauteur) {
+        // Déjà au bon format : on complète seulement les dimensions si elles manquent.
+        if (largeur !== da.largeur || hauteur !== da.hauteur) {
+          await db.update(communities).set({ logoLargeur: da.largeur, logoHauteur: da.hauteur }).where(eq(communities.id, id));
+        }
+        continue;
+      }
       const nouvelle = `communautes/${id}/${crypto.randomUUID()}`;
       await stockage.deposer(nouvelle, apres, "image/webp");
-      await db.update(communities).set({ logoKey: nouvelle, logoUpdatedAt: new Date() }).where(eq(communities.id, id));
+      await db
+        .update(communities)
+        .set({ logoKey: nouvelle, logoUpdatedAt: new Date(), logoLargeur: dp.largeur, logoHauteur: dp.hauteur })
+        .where(eq(communities.id, id));
       await stockage.supprimer(cle!).catch(() => undefined);
       await journaliser(db, {
         acteurId: null,

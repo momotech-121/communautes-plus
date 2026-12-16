@@ -62,7 +62,7 @@ export default async function PageCommunaute({
   const c = f.communaute;
   const liens = RESEAUX.filter((r) => c.socialLinks[r]);
   const peutModifier = f.champsModifiables.length > 0 && !c.archivedAt;
-  const logo = urlLogo(c.id, c.logoUpdatedAt);
+  const logo = urlLogo(c.id, { logoMaj: c.logoUpdatedAt, logoLargeur: c.logoLargeur, logoHauteur: c.logoHauteur });
 
   return (
     <div className="flex flex-col gap-8">
