@@ -22,12 +22,18 @@ const ecrirePile = (pile: string[]) => {
   }
 };
 
+// Largeur d'écran à partir de laquelle la destination s'écrit à côté de « Retour » ;
+// « jamais » quand la place manque (portail public) : elle reste dans l'infobulle et pour
+// les lecteurs d'écran.
+const DETAIL = { md: "md:inline", jamais: "" } as const;
+
 /**
  * Bouton « Retour » commun aux deux espaces. Ramène à la page précédente du site,
  * ou à la page parente quand il n'y a pas d'historique. Absent sur les pages d'accueil
  * quand il n'y a nulle part où revenir.
  */
-export function BoutonRetour({ className = "" }: { className?: string }) {
+
+export function BoutonRetour({ className = "", detail = "md" }: { className?: string; detail?: keyof typeof DETAIL }) {
   const router = useRouter();
   const chemin = usePathname();
   const recherche = useSearchParams().toString();
@@ -63,7 +69,7 @@ export function BoutonRetour({ className = "" }: { className?: string }) {
       {/* Sur téléphone, la flèche seule : le texte reste lu par les lecteurs d'écran. */}
       <span className="sr-only sm:not-sr-only">Retour</span>
       <span className="sr-only"> : {destination.libelle}</span>
-      <span aria-hidden className="hidden max-w-48 truncate font-normal text-gris md:inline">
+      <span aria-hidden className={`hidden max-w-48 truncate font-normal text-gris ${DETAIL[detail]}`}>
         · {destination.libelle}
       </span>
     </button>

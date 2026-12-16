@@ -20,7 +20,7 @@ function actif(chemin: string, href: string, exact = false) {
   return chemin === href || chemin.startsWith(`${href}/`);
 }
 
-/** En-tête du portail public : fixé en haut, onglet courant marqué, menu repliable sur téléphone. */
+/** En-tête du portail public : fixé en haut, onglet courant marqué, menu repliable sur téléphone et tablette. */
 export function EnTetePublic({ connecte }: { connecte: boolean }) {
   const chemin = usePathname();
   // Le menu retient la page où il a été ouvert : il se referme de lui-même quand on en change.
@@ -35,7 +35,7 @@ export function EnTetePublic({ connecte }: { connecte: boolean }) {
   }, []);
 
   const espace = (
-    <Link href={connecte ? "/tableau-de-bord" : "/connexion"} className="btn btn-primaire min-h-10 px-4">
+    <Link href={connecte ? "/tableau-de-bord" : "/connexion"} className="btn btn-primaire min-h-10 whitespace-nowrap px-4">
       {connecte ? "Mon espace" : "Espace responsables"}
     </Link>
   );
@@ -48,11 +48,11 @@ export function EnTetePublic({ connecte }: { connecte: boolean }) {
             <Marque />
           </Link>
           <Suspense>
-            <BoutonRetour />
+            <BoutonRetour detail="jamais" />
           </Suspense>
         </div>
 
-        <nav aria-label="Portail public" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Portail public" className="hidden shrink-0 items-center gap-1 lg:flex">
           {LIENS.map((l) => {
             const courant = actif(chemin, l.href, "exact" in l);
             return (
@@ -60,7 +60,7 @@ export function EnTetePublic({ connecte }: { connecte: boolean }) {
                 key={l.href}
                 href={l.href}
                 aria-current={courant ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-[15px] font-semibold transition-colors ${courant ? "bg-bleu-voile text-bleu" : "text-encre hover:bg-fond hover:text-bleu"}`}
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-[15px] font-semibold transition-colors ${courant ? "bg-bleu-voile text-bleu" : "text-encre hover:bg-fond hover:text-bleu"}`}
               >
                 {l.libelle}
               </Link>
@@ -71,7 +71,7 @@ export function EnTetePublic({ connecte }: { connecte: boolean }) {
 
         <button
           type="button"
-          className="grid size-11 place-items-center rounded-lg border border-trait text-encre md:hidden"
+          className="grid size-11 place-items-center rounded-lg border border-trait text-encre lg:hidden"
           aria-expanded={ouvert}
           aria-controls="menu-public"
           aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
@@ -84,7 +84,7 @@ export function EnTetePublic({ connecte }: { connecte: boolean }) {
       </div>
 
       {ouvert && (
-        <nav id="menu-public" aria-label="Portail public" className="apparition border-t border-trait bg-white px-5 pb-5 pt-2 md:hidden">
+        <nav id="menu-public" aria-label="Portail public" className="apparition border-t border-trait bg-white px-5 pb-5 pt-2 lg:hidden">
           <ul className="flex flex-col">
             {LIENS.map((l) => {
               const courant = actif(chemin, l.href, "exact" in l);
