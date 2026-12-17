@@ -44,6 +44,11 @@ function Chiffre({ valeur, libelle, filet }: { valeur: number; libelle: string; 
   );
 }
 
+// Mosaïque d'un album selon son nombre de photos : une seule occupe toute la largeur, deux se partagent la ligne,
+// à partir de trois la première est grande et les suivantes s'alignent à droite. Aucune colonne ne reste vide et
+// la hauteur reste celle d'une mosaïque complète (deux tiers de la largeur).
+const MOSAIQUE: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3 grid-rows-2" };
+
 export default async function AccueilPublic() {
   const db = getDb();
   const [chiffres, prochains, passes, communautes, albums] = await Promise.all([
@@ -194,7 +199,7 @@ export default async function AccueilPublic() {
             {albums.map((a) => (
               <li key={a.evenementId}>
                 <Link href={`/public/evenements/${a.evenementId}#photos`} className="group block">
-                  <span className="grid grid-cols-3 grid-rows-2 gap-1">
+                  <span className={`grid gap-1 ${MOSAIQUE[Math.min(a.photos.length, 3)]}`}>
                     {a.photos.slice(0, 5).map((p, i) => (
                       // eslint-disable-next-line @next/next/no-img-element -- image servie par la route contrôlée
                       <img
@@ -204,7 +209,7 @@ export default async function AccueilPublic() {
                         loading="lazy"
                         width={p.largeur}
                         height={p.hauteur}
-                        className={`h-full w-full rounded-lg bg-fond object-cover ${i === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`}
+                        className={`h-full w-full rounded-lg bg-fond object-cover ${a.photos.length >= 3 && i === 0 ? "col-span-2 row-span-2 aspect-square" : a.photos.length === 1 ? "aspect-[3/2]" : a.photos.length === 2 ? "aspect-[3/4]" : "aspect-square"}`}
                       />
                     ))}
                   </span>
