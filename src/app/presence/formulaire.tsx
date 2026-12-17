@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
+import { ChampTelephone } from "@/components/champ-telephone";
 import { Alerte, BoutonEnvoi, Champ } from "@/components/formulaire";
-import { INDICATIF_AUTRE, INDICATIFS } from "@/lib/validation/presences";
 import type { EtatAction } from "@/server/action";
 
 type Evenement = { id: string; titre: string; communaute: string; horaire: string; lieu: string | null };
@@ -18,7 +18,6 @@ export function FormulairePresence({ evenements, action }: { evenements: Eveneme
   }, null);
   const erreurs = etat && !etat.ok ? (etat.champs ?? {}) : {};
   const idConsentement = useId();
-  const idTelephone = useId();
   const seul = evenements.length === 1 ? evenements[0]!.id : undefined;
 
   if (etat?.ok && cle === 0) {
@@ -118,44 +117,7 @@ export function FormulairePresence({ evenements, action }: { evenements: Eveneme
           defaultValue={saisie.email}
           erreur={erreurs.email}
         />
-        <div>
-          <label htmlFor={idTelephone} className="etiquette">
-            Téléphone
-          </label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <select
-              name="indicatif"
-              aria-label="Indicatif du pays"
-              defaultValue={saisie.indicatif ?? "+228"}
-              className="champ sm:w-48 sm:shrink-0"
-            >
-              {INDICATIFS.map((i) => (
-                <option key={i.code} value={i.code}>
-                  {i.code} {i.pays}
-                </option>
-              ))}
-              <option value={INDICATIF_AUTRE}>Autre pays</option>
-            </select>
-            <input
-              id={idTelephone}
-              name="telephone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel-national"
-              maxLength={30}
-              placeholder="90 12 34 56"
-              defaultValue={saisie.telephone}
-              className="champ min-w-0 sm:flex-1"
-              aria-invalid={erreurs.telephone ? true : undefined}
-              aria-describedby={erreurs.telephone ? `${idTelephone}-erreur` : undefined}
-            />
-          </div>
-          {erreurs.telephone && (
-            <p id={`${idTelephone}-erreur`} className="erreur-champ">
-              {erreurs.telephone}
-            </p>
-          )}
-        </div>
+        <ChampTelephone indicatif={saisie.indicatif} telephone={saisie.telephone} erreur={erreurs.telephone} />
       </fieldset>
 
       {/* Piège à robots : masqué aux personnes et aux lecteurs d'écran. */}

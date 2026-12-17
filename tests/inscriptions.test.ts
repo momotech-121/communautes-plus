@@ -137,6 +137,24 @@ describe("inscription du public", () => {
     expect(await codeDe(inscrire(db, id, personne(11, { email: "pas-une-adresse" }), "10.0.0.6", MAINTENANT))).toBe("validation");
     expect(await codeDe(inscrire(db, id, personne(11, { consentement: false }), "10.0.0.6", MAINTENANT))).toBe("validation");
     expect(await codeDe(inscrire(db, id, personne(11, { tranche: "" }), "10.0.0.6", MAINTENANT))).toBe("validation");
+    expect(await codeDe(inscrire(db, id, personne(11, { telephone: "90 12" }), "10.0.0.6", MAINTENANT))).toBe("validation");
+  });
+
+  it("enregistre le téléphone au format international, ou rien s'il est laissé vide", async () => {
+    const id = await creer("Téléphone", "2026-12-22T09:00:00Z");
+    await inscrire(db, id, personne(20, { indicatif: "+228", telephone: "90 12 34 56" }), "10.0.0.8", MAINTENANT);
+    await inscrire(db, id, personne(21, { indicatif: "+33", telephone: "06 12 34 56 78" }), "10.0.0.8", MAINTENANT);
+    await inscrire(db, id, personne(22, { telephone: "" }), "10.0.0.8", MAINTENANT);
+    const lignes = await db.select({ email: eventRegistrations.email, tel: eventRegistrations.phone }).from(eventRegistrations).where(eq(eventRegistrations.eventId, id));
+    const tel = Object.fromEntries(lignes.map((l) => [l.email, l.tel]));
+    expect(tel["participant20@exemple.invalid"]).toBe("+22890123456");
+    expect(tel["participant21@exemple.invalid"]).toBe("+33612345678");
+    expect(tel["participant22@exemple.invalid"]).toBeNull();
+    const { liste } = await listerInscriptions(db, resp1, id);
+    expect(liste.find((l) => l.email === "participant20@exemple.invalid")?.telephone).toBe("+22890123456");
+    const csv = await exporterInscriptions(db, resp1, id);
+    expect(csv).toContain("Nom;Adresse e-mail;Téléphone;");
+    expect(csv).toContain(";(+228) 90 12 34 56;");
   });
 });
 

@@ -71,6 +71,13 @@
       "when": 1797379582791,
       "tag": "0009_dimensions_logos",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797466656649,
+      "tag": "0010_telephone_inscriptions",
+      "breakpoints": true
     }
   ]
 }

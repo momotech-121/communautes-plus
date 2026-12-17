@@ -19,6 +19,8 @@ export async function actionInscrire(evenementId: string, _: EtatAction, fd: For
       {
         nom: texte(fd, "nom"),
         email: texte(fd, "email"),
+        indicatif: texte(fd, "indicatif") || "+228",
+        telephone: texte(fd, "telephone"),
         tranche: texte(fd, "tranche"),
         consentement: fd.get("consentement") === "oui",
       },

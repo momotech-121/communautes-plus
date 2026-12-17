@@ -213,7 +213,7 @@ const fmtCsv = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle:
 const fmtJour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Africa/Lome" });
 
 /** « (+228) 90 12 34 56 » : lisible, et un tableur ne le prend ni pour un nombre ni pour une formule. */
-function telephoneCsv(e164: string | null) {
+export function telephoneCsv(e164: string | null) {
   if (!e164) return "";
   const [indicatif, ...reste] = formaterTelephone(e164).split(" ");
   return reste.length ? `(${indicatif}) ${reste.join(" ")}` : `(${e164})`;

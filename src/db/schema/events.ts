@@ -129,7 +129,8 @@ export const eventMedia = pgTable(
 );
 
 // Inscriptions du public à un événement publié. Strict nécessaire : nom, adresse pour
-// que l'organisateur puisse prévenir, tranche d'âge. Visibles du seul responsable de la
+// que l'organisateur puisse prévenir, tranche d'âge ; téléphone facultatif, au format
+// international (+22890123456). Visibles du seul responsable de la
 // communauté et de l'Institut ; effacées un an après la fin de l'événement.
 export const eventRegistrations = pgTable(
   "event_registrations",
@@ -140,6 +141,7 @@ export const eventRegistrations = pgTable(
       .references(() => events.id, { onDelete: "cascade" }),
     fullName: text("full_name").notNull(),
     email: text("email").notNull(),
+    phone: text("phone"),
     isYouth: boolean("is_youth").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

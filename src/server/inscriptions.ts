@@ -8,6 +8,7 @@ import { schemaInscription, schemaReglagesInscription } from "@/lib/validation/i
 import { ACTIONS_AUDIT, journaliser } from "./audit";
 import { celluleCsv } from "./journal";
 import { consommerTentative, type RegleLimitation } from "./limitation";
+import { telephoneCsv } from "./presences";
 
 // Inscriptions du public. Ouvertes événement par événement par l'organisateur, seulement
 // sur un événement publié, avant son début, dans la limite des places. La liste nominative
@@ -92,6 +93,7 @@ export async function inscrire(db: Db, evenementId: string, entree: unknown, ip:
         eventId: evenementId,
         fullName: d.nom.replace(/\s+/g, " "),
         email: d.email,
+        phone: d.telephone ?? null,
         isYouth: d.tranche === "jeune",
       })
       .onConflictDoNothing();
@@ -129,6 +131,7 @@ export async function listerInscriptions(db: Db, acteur: Acteur, evenementId: st
       id: eventRegistrations.id,
       nom: eventRegistrations.fullName,
       email: eventRegistrations.email,
+      telephone: eventRegistrations.phone,
       jeune: eventRegistrations.isYouth,
       date: eventRegistrations.createdAt,
     })
@@ -187,8 +190,8 @@ export async function exporterInscriptions(db: Db, acteur: Acteur, evenementId: 
   const { liste, gerer } = await listerInscriptions(db, acteur, evenementId);
   exiger(gerer);
   const lignes = [
-    ["Nom", "Adresse e-mail", "Tranche d'âge", "Inscription"],
-    ...liste.map((r) => [r.nom, r.email, r.jeune ? "Moins de 25 ans" : "25 ans ou plus", fmtCsv.format(r.date)]),
+    ["Nom", "Adresse e-mail", "Téléphone", "Tranche d'âge", "Inscription"],
+    ...liste.map((r) => [r.nom, r.email, telephoneCsv(r.telephone), r.jeune ? "Moins de 25 ans" : "25 ans ou plus", fmtCsv.format(r.date)]),
   ];
   await journaliser(db, {
     acteurId: acteur.id,

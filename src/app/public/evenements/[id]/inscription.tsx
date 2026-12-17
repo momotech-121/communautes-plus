@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
+import { ChampTelephone } from "@/components/champ-telephone";
 import { Alerte, BoutonEnvoi, Champ } from "@/components/formulaire";
 import type { EtatAction } from "@/server/action";
 
@@ -38,6 +39,7 @@ export function FormulaireInscription({ action, restantes }: { action: Action; r
         defaultValue={saisie.email}
         erreur={erreurs.email}
       />
+      <ChampTelephone aide="Facultatif : pour être joint·e rapidement." indicatif={saisie.indicatif} telephone={saisie.telephone} erreur={erreurs.telephone} />
       <fieldset>
         <legend className="etiquette">Tranche d&apos;âge</legend>
         <div className="mt-2 grid grid-cols-2 gap-2">

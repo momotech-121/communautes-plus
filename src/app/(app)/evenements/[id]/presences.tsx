@@ -1,19 +1,7 @@
 "use client";
 
 import { ActionConfirmee } from "@/components/action-confirmee";
-import { actionReporterPresences, actionRetirerPresence } from "../../presences/actions";
-
-export function RetirerPresence({ id, nom }: { id: string; nom: string }) {
-  return (
-    <ActionConfirmee
-      libelle="Retirer"
-      question={`Retirer la présence de « ${nom} » ?`}
-      confirmer="Retirer"
-      variante="discret"
-      action={() => actionRetirerPresence(id)}
-    />
-  );
-}
+import { actionReporterPresences } from "../../presences/actions";
 
 export function ReporterPresences({ id, total, jeunes }: { id: string; total: number; jeunes: number }) {
   return (

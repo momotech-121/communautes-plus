@@ -1,14 +1,13 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
-import { ActionConfirmee } from "@/components/action-confirmee";
 import { Alerte } from "@/components/formulaire";
-import { actionReglerInscriptions, actionRetirerInscription } from "../../inscriptions-actions";
+import { ListePersonnes, type Personne } from "@/components/liste-personnes";
+import { actionReglerInscriptions } from "../../inscriptions-actions";
 
-type Inscrit = { id: string; nom: string; email: string; jeune: boolean };
 type Props = {
   evenementId: string;
-  liste: Inscrit[];
+  liste: Personne[];
   ouvertes: boolean;
   capacite: number | null;
   publie: boolean;
@@ -71,27 +70,7 @@ export function GestionInscriptions({ evenementId, liste, ouvertes, capacite, pu
           </p>
           <details>
             <summary className="cursor-pointer text-sm font-semibold text-bleu">Voir la liste</summary>
-            <ul className="mt-3 max-h-80 divide-y divide-trait overflow-y-auto">
-              {liste.map((i) => (
-                <li key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <span className="min-w-0">
-                    <span className="block">{i.nom}</span>
-                    <span className="block truncate text-xs text-gris">
-                      {i.email} · {i.jeune ? "moins de 25 ans" : "25 ans ou plus"}
-                    </span>
-                  </span>
-                  {gerer && (
-                    <ActionConfirmee
-                      libelle="Retirer"
-                      question={`Retirer l'inscription de « ${i.nom} » ?`}
-                      confirmer="Retirer"
-                      variante="discret"
-                      action={() => actionRetirerInscription(i.id)}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
+            <ListePersonnes personnes={liste} horodatage="date" retrait={gerer ? "inscription" : undefined} />
           </details>
           {gerer && (
             <a href={`/api/evenements/${evenementId}/inscriptions`} className="btn btn-secondaire self-start" download>
